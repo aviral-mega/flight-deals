@@ -1,6 +1,19 @@
 {
 "items": [
 {
+"id": "69edba75c777",
+"al": "J9",
+"air": "Jazeera Airways",
+"codes": [
+"J9"
+],
+"t": "Jazeera Airways Launches ‘New Year Sale’ with Up to 30% Off All Seats on All Flights",
+"src": "Times Kuwait",
+"u": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPeWJBTW01aWpiZlRFZ3B2RlNFendzY3pCWHFtV054M0toWS1DYlVDbW12U0QzWS1GUFZZbi1ScHJ5N2xjSkJZb1lDYUpDdHdfMC0wdUFUZFY2anBDdVRJRGJNUnpLM3V2eEtkQ09YMEdocnN2TDcyMmowd09lTFNzd05OUnFfT2tQeXZCZFVMY1pyRGdrcU5nbnktVk9jUU9sX2tJNDhKUzBSUQ?oc=5",
+"d": "2026-12-25",
+"home": false
+},
+{
 "id": "c20fdf025d81",
 "al": "VJ",
 "air": "Vietjet",
