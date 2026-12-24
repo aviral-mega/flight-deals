@@ -17,7 +17,7 @@ Rules it applies (all editable in the dashboard):
 * **Budget:** a total of **AED 2,500** for the family, or **AED 900 per person**.
 
 ### How the scan works
-1. **08:00 full scan:** for every route (≈220 airport pairs, plus your watchlist) and **each of the next 10 months**, it asks Travelpayouts for the cheapest **round trips** and the cheapest **one-way fares per day, each direction** (≈6,100 free calls, ≈12 min; paced under the 600-a-minute limit, no daily cap).
+1. **08:00 full scan:** for every route (≈280 airport pairs, plus your watchlist) and **each of the next 10 months**, it asks Travelpayouts for the cheapest **round trips** and the cheapest **one-way fares per day, each direction** (≈6,100 free calls, ≈12 min; paced under the 600-a-minute limit, no daily cap).
    **15:00 / 23:00 / Scan now (light scan):** re-fetches the next 2–3 months for every route, plus all months for watchlist and DEAL routes (≈1,500 calls, 3 min). Later months reuse the morning's fares.
    **✂️ Hacker fares:** cheap one-way legs are paired into trips (often two airlines, e.g. out on Air India Express, back on Air Arabia). From the UAE, the return may land at a different UAE airport (out DXB, back SHJ).
    * Trip length **5–10 days** as standard.
@@ -179,7 +179,7 @@ If it fails in the background, turn on the action's option to open a-Shell.
 
 Results are always sorted **cheapest first** and grouped like this:
 
-The frozen top bar shows when prices were last updated. **Pull down and release** to load the newest prices (this does not start a scan). Every trip is one small row; tap it for booking links, dates and price history. **🏆 Best deals now** (up to 5, DEALs and in-budget fares) comes first.
+The frozen top bar shows when prices were last updated. **Pull down and release** to load the newest prices (this does not start a scan). Every trip is one small row; tap it for booking links, dates and price history. **🏆 Best deals now** comes first: AED 2,000 or less for all 3 (the alert price; AED 1,200 for Near / GCC), easy visa, nonstop or 1 short stop. **🇮🇳 India & Nepal** has its own section grouped by area.
 
 1. **⭐ Priority watchlist**, right under the best deals. It starts with UAE → TRV, IXC → UAE and DEL → UAE.
    * Use **+ Add route** to add any origin → destination (airport code or `UAE`), and **Remove** to drop one. Routes outside the built-in list are scanned from the next search.

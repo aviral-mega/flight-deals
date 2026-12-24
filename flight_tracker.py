@@ -220,7 +220,16 @@ INDIA_DESTINATIONS = [
     ("HYD", "Hyderabad", "India", "home", "Home country"),
     ("MAA", "Chennai", "India", "home", "Home country"),
     ("AMD", "Ahmedabad", "India", "home", "Home country"),
+    ("CCJ", "Kozhikode", "India", "home", "Home country"),
+    ("CNN", "Kannur", "India", "home", "Home country"),
+    ("PNQ", "Pune", "India", "home", "Home country"),
+    ("VNS", "Varanasi", "India", "home", "Home country"),
 ]
+# Dashboard section "India & Nepal": airports grouped by area
+AREAS = [("Kerala", ["TRV", "COK", "CCJ", "CNN"]), ("Delhi", ["DEL"]), ("Chandigarh & Punjab", ["IXC", "ATQ"]),
+         ("Rajasthan", ["JAI"]), ("Mumbai & Pune", ["BOM", "PNQ"]), ("Goa", ["GOI"]),
+         ("Bengaluru, Hyderabad & Chennai", ["BLR", "HYD", "MAA"]), ("Gujarat", ["AMD"]),
+         ("Uttar Pradesh", ["LKO", "VNS"]), ("Nepal \u00b7 no visa needed", ["KTM"])]
 
 GEORGIA_NOTE = "Reported visa-free 90 days with a valid UAE residence permit + travel insurance (30,000 GEL cover); sources conflict, confirm first"
 MALAYSIA_NOTE = "Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel"
@@ -234,7 +243,7 @@ INTERNATIONAL_DESTINATIONS = [
     ("MLE", "Male", "Maldives", "free", "Free 30-day visa on arrival (hotel booking + IMUGA form)"),
     ("MRU", "Mauritius", "Mauritius", "free", "Visa-free on arrival"),
     ("SEZ", "Mahe", "Seychelles", "free", "Free visitor permit on arrival + paid online Travel Authorisation"),
-    ("KTM", "Kathmandu", "Nepal", "free", "No visa needed for Indian citizens"),
+    ("KTM", "Kathmandu", "Nepal", "free", "No visa needed for Indian citizens; carry passports (or voter ID), and the UAE residence for the trip back"),
     ("ALA", "Almaty", "Kazakhstan", "free", "Visa-free up to 14 days per visit"),
     ("NQZ", "Astana", "Kazakhstan", "free", "Visa-free up to 14 days per visit"),
     ("EVN", "Yerevan", "Armenia", "free", "Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"),
@@ -1514,7 +1523,7 @@ def build_dashboard(results, state, settings, path):
         "email_on": bool(secrets.get("RESEND_API_KEY") or secrets.get("SMTP_PASSWORD")),
         "cal": results.get("cal", {}), "calib": {k: v["r"] for k, v in (state.get("calib") or {}).items() if v.get("n")},
         "bag_fees": CONFIG["bag_fee_aed"], "bag_default": CONFIG["bag_fee_default_lcc"],
-        "visa_links": VISA_LINKS, "visa_high": round(CONFIG["visa_high_usd"] * CONFIG["usd_to_currency"]),
+        "areas": AREAS, "visa_links": VISA_LINKS, "visa_high": round(CONFIG["visa_high_usd"] * CONFIG["usd_to_currency"]),
         "visa_fees": {k: round(v * CONFIG["usd_to_currency"]) for k, v in VISA_FEE_USD.items()},
         "school": CONFIG["school_holidays"], "last_full": state.get("last_full"),
         "holidays": CONFIG["public_holidays"], "saver_pct": CONFIG["saver_pct"],
@@ -1632,6 +1641,7 @@ code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);border:1px so
 .l2 i{font-style:normal}@media(max-width:400px){.l2 i{display:none}.l2{font-size:11px;gap:4px}}.rowc.dim{background:transparent;box-shadow:none}.rowc.dim .l1 .city,.rowc.dim .price{color:var(--mute);font-weight:500}.rowc.dim .ic{filter:grayscale(1);opacity:.6}.vz{flex-shrink:0;margin-right:auto;align-self:center;border:0;border-radius:6px;padding:2px 7px;font-size:11px;line-height:14px;background:rgba(120,130,145,.13);color:var(--mute);cursor:pointer;position:relative}.vz:after{content:"";position:absolute;inset:-9px -5px}
 .v-free.vst,.v-voa.vst{background:rgba(16,160,80,.13)}.v-check.vst{background:rgba(200,130,20,.14)}.v-bad.vst,.v-hard.vst{background:rgba(210,60,60,.12)}
 .v-free,.v-voa{background:rgba(16,160,80,.13);color:var(--good)}.v-check{background:rgba(200,130,20,.14);color:var(--warn)}.v-bad,.v-hard{background:rgba(210,60,60,.12);color:#b4524f}@media(prefers-color-scheme:dark){.v-bad,.v-hard{color:#e39a97}}
+.area{font-size:12.5px;font-weight:600;color:var(--mute);margin:9px 3px 3px}.morebtn{width:100%;margin:4px 0;color:var(--acc)}
 #sheet{display:none}#sheet.on{display:flex;position:fixed;inset:0;z-index:20;background:rgba(10,15,25,.45);align-items:flex-end;justify-content:center}.shb{background:var(--card);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}.shb p{margin:8px 0;font-size:14px}.shb ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}.vst{display:inline-block;background:rgba(120,130,145,.13);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;margin-top:8px}
 .rowc[open]{border-color:var(--acc)}.cbody{padding:0 11px 10px;border-top:1px solid var(--line)}.cbody>.meta:first-child{margin-top:7px}
 header{align-items:center;flex-wrap:nowrap;padding:7px 0 3px}h1{font-size:18px}.hbtn .btn{padding:5px 9px;font-size:13px}.hbtn .curt{padding:2px}.curt b{padding:3px 7px}#topbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#upd.on{color:var(--acc);font-weight:600}html,body{overscroll-behavior-y:none}#ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute)}#ptr.sn{transition:height .2s}#ptr.go{color:var(--acc);font-weight:600}
@@ -1901,13 +1911,20 @@ function renderList(){
   .sort((a,b)=>(a.b?fam(a.b):9e9)-(b.b?fam(b.b):9e9));
  const rest=OFF.filter(x=>!anyW(x)&&pass(x)&&(F.showHidden||S.hidden.indexOf(x.k)<0)&&F.tiers.indexOf((D.dests[x.k]||{}).tier)>=0);
  let rows=rowsFor(rest);const isH=k=>(D.dests[k]||{}).tier==='hard',vh=rows.filter(r=>isH(r.k)&&hit(r.k,r.b));rows=rows.filter(r=>!isH(r.k));if(F.below)rows=rows.filter(r=>hit(r.k,r.b));
- const DL=D.deals||{},topR=rows.filter(r=>hit(r.k,r.b)||(DL[r.k]&&!isNear(r.k))).sort((a,b)=>(DL[b.k]?1:0)-(DL[a.k]?1:0)||fam(a.b)-fam(b.b)).slice(0,5);
- const low=rows.filter(r=>topR.indexOf(r)<0),s1=low.filter(r=>!isNear(r.k)),s2=low.filter(r=>isNear(r.k));
+ const DL=D.deals||{},cap=Math.min(+S.alert_max,+S.budget.family||9e9),easy=x=>Math.max(x.so,x.sb)<=1&&Math.max(x.lo,x.lb)<=D.defaults.rules.max_layover_hours*60;
+ const topR=rows.map(r=>{const l=r.l.filter(easy);return l.length?Object.assign({},r,{l:l,b:l[0]}):null}).filter(r=>r&&!vBad(r.k)&&fam(r.b)<=Math.min(cap,limitFam(r.k))).sort((a,b)=>(DL[b.k]?1:0)-(DL[a.k]?1:0)||fam(a.b)-fam(b.b)).slice(0,8);
+ const inTop=k=>topR.some(r=>r.k===k),aOf={};(D.areas||[]).forEach((a,i)=>a[1].forEach(c=>aOf[c]=i));const area=k=>{const m=D.dests[k];return m&&m.group!=='to_uae'?aOf[m.dq]:undefined};
+ const low=rows.filter(r=>!inTop(r.k)),s1=low.filter(r=>!isNear(r.k)&&area(r.k)===undefined),s2=low.filter(r=>isNear(r.k));
+ let ind=rowsFor(OFF.filter(x=>area(x.k)!==undefined&&!isNear(x.k)&&pass(x)&&(F.showHidden||S.hidden.indexOf(x.k)<0)&&F.tiers.indexOf((D.dests[x.k]||{}).tier)>=0)).filter(r=>!inTop(r.k)&&(!F.below||hit(r.k,r.b)));
+ const ar={};ind.forEach(r=>(ar[area(r.k)]=ar[area(r.k)]||[]).push(r));
+ const indH=Object.keys(ar).sort((a,b)=>fam(ar[a][0].b)-fam(ar[b][0].b)).map(i=>'<div class="area">'+esc(D.areas[i][0])+'</div>'+ar[i].map(r=>card(r)).join('')).join('');
+ const ALLM=LS.get('fft-allmain',false)||!!F.q,s1v=ALLM?s1:s1.slice(0,10);
  const hits=rows.filter(r=>hit(r.k,r.b)).length+W.filter(r=>r.b&&hit(r.b.k,r.b)).length;
  const hc=$('#hitcount');if(hc)hc.innerHTML='<b style="color:var(--good)">'+hits+' in budget</b>';
  const wc=W.map(r=>r.b?card(r,r.w,r.i):'<div class="card nodata"><div class="row"><div><div class="city">'+esc(place(r.w.from))+' \u2192 '+esc(place(r.w.to))+'</div><div class="meta">No fares match your filters yet'+(D.demo?'':': widen the filters, or Save and run a new search')+'.</div></div><button class="btn sm danger" data-act="rmw" data-i="'+r.i+'">Remove</button></div></div>').join('');
- $('#list').innerHTML=(topR.length?'<h2 class="sec"><span>\uD83C\uDFC6 Best deals now</span><span class="muted small">tap a row to book</span></h2>'+topR.map(r=>card(r)).join(''):'')+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">No routes yet: add one below.</div>')+alertPanel(rest)
- +'<h2 class="sec"><span>\u2708\ufe0f Section 1 \u00b7 Main deals</span><span class="muted small">'+s1.length+' destinations</span></h2>'+(s1.length?s1.map(r=>card(r)).join(''):'<div class="empty">No fares match. Loosen the filters.</div>')
+ $('#list').innerHTML='<h2 class="sec"><span>\uD83C\uDFC6 Best deals now</span><span class="muted small">'+fmt(cap)+' or less for '+PAX+'</span></h2>'+(topR.length?topR.map(r=>card(r)).join(''):'<div class="empty">Nothing at this price right now with an easy visa and at most 1 short stop.</div>')+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">No routes yet: add one below.</div>')+alertPanel(rest)
+ +'<h2 class="sec"><span>\u2708\ufe0f Section 1 \u00b7 Main deals</span><span class="muted small">'+s1.length+' destinations</span></h2>'+(s1.length?s1v.map(r=>card(r)).join('')+(s1.length>10&&!F.q?'<button class="btn ghost morebtn" data-act="allmain">'+(ALLM?'Show top 10 only':'Show all '+s1.length)+'</button>':''):'<div class="empty">No fares match. Loosen the filters.</div>')
+ +(indH?'<h2 class="sec"><span>\uD83C\uDDEE\uD83C\uDDF3 India & Nepal by area</span><span class="muted small">'+ind.length+' airports</span></h2>'+indH:'')
  +(vh.length?'<h2 class="sec"><span>\uD83D\uDEC2 In budget, but hard visa</span><span class="muted small">no alerts for these</span></h2>'+vh.map(r=>card(r)).join(''):'')
  +'<h2 class="sec"><span>\uD83C\uDFDC\ufe0f Section 2 \u00b7 Near / GCC</span><span class="muted small">grey until '+fmt(S.near_target)+' or less for '+PAX+'</span></h2>'+(s2.length?s2.map(r=>card(r)).join(''):'<div class="empty">Nothing more here with the current filters.</div>')+nearManager()
  +'<div class="note"><b>est.</b> = cached fare for 1 adult \u00d7 '+M.toFixed(1)+' (child \u2248 '+Math.round((M-D.adults)/Math.max(NK,1)*100)+'% of adult), corrected per route by what live checks found.'+(S.true_cost?' <b>True cost</b> adds a checked bag each way on low-cost airlines and visa fees (estimates).':'')+' <b>LIVE</b> = checked on Google Flights for exactly '+D.adults+' adults + '+NK+' child. Per person = adult fare. Always confirm on Google Flights / Skyscanner before booking. Visa notes are a guide only.</div>'+credit();
@@ -2097,6 +2114,7 @@ function act(a,ds,el){const r=R();switch(a){
  case'air':tog(r.hidden_airlines,ds.v);touch();renderDeals();break;
  case'maxPrice':F.maxPrice=el.value?toFam(ux(+el.value)):0;saveF();renderDeals();break;
  case'month':F.month=el.value;saveF();renderDeals();break;
+ case'allmain':LS.set('fft-allmain',!LS.get('fft-allmain',false));renderList();break;
  case'vinfo':openVisa(ds.k);break;case'vclose':closeVisa();break;case'super':S.alert_super=S.alert_super===false;touch();render();break;
  case'tier':tog(F.tiers,ds.v);saveF();renderDeals();break;
  case'below':F.below=!F.below;saveF();renderDeals();break;
