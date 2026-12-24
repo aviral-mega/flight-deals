@@ -1,6 +1,6 @@
 # ✈️ Family Flight Deal Tracker
 
-*Travel system tracker.*
+*Program created by Aviral.*
 
 Finds the cheapest **round-trip** flights for **2 adults + 1 child** and pushes alerts to your iPhone.
 
@@ -100,7 +100,7 @@ Everything runs on **GitHub** for free: Actions does the scans, Pages hosts the 
    * **Variables** tab → `REPORT_URL` = your app link from step 3.
 5. **Actions** tab → enable workflows → **Flight deals → Run workflow** (mode `scan`). The first prices are ready in about 12–15 min.
 6. **GitHub token for the app** (lets *Scan now* and *Save* work): your profile picture → **Settings → Developer settings → Fine-grained tokens → Generate** → *Only select repositories*: `flight-deals` → permissions **Contents: Read and write** and **Actions: Read and write**. Copy it.
-7. **iPhone:** open the app link in **Safari** → **Share → Add to Home Screen** → open **Flight Deals** from the Home Screen.
+7. **iPhone:** open the app link in **Safari** → **Share → Add to Home Screen** → open **Aviral Flights** from the Home Screen.
 8. In the app: **⚙️ Settings → Sync** → enter `username/flight-deals` and the token → **Save & test**. (The Home Screen app has its own storage, so do this inside it.)
 9. **⚙️ Settings → 🔔 Notifications:**
    1. **Create push keys** → **Copy key** → in GitHub add the secret `VAPID_PRIVATE_KEY` with that value → tap *I saved it*.
@@ -267,7 +267,7 @@ Everything else is in the `CONFIG` block at the top of `flight_tracker.py`:
 | `No TRAVELPAYOUTS_TOKEN found` | Add it to `secrets.json`, the `SECRETS` block, or the GitHub secret |
 | `Travelpayouts rejected the token` | Copy the token again from the Travelpayouts dashboard; make sure you joined the Aviasales program |
 | Few or no results | Widen the filters (days, trip length, layover); don't use `--quick` |
-| No iPhone push | Open the app **from the Home Screen** (not Safari). Needs iOS 16.4+. In ⚙️ Settings → 🔔 Notifications, all rows should be ✓. Check iPhone **Settings → Notifications → Flight Deals**. Then tap **Send test push** |
+| No iPhone push | Open the app **from the Home Screen** (not Safari). Needs iOS 16.4+. In ⚙️ Settings → 🔔 Notifications, all rows should be ✓. Check iPhone **Settings → Notifications → Aviral Flights**. Then tap **Send test push** |
 | "Server key ✗ not set" | Add the `VAPID_PRIVATE_KEY` secret, then run a scan (the app shows ✓ after the next scan) |
 | Lost the private key | Notifications → **New keys**, then update the secret and tap Enable again |
 | No daily email | Actions → run with mode `email` and read the log. Resend without your own domain only sends to your signup email. For Gmail, use an **app password**, not your normal password |
@@ -279,4 +279,4 @@ Everything else is in the `CONFIG` block at the top of `flight_tracker.py`:
 
 ---
 
-*Travel system tracker.*
+*Program created by Aviral.*

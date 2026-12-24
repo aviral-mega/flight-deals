@@ -1366,7 +1366,7 @@ def noscript_html(results):
 
 
 PWA_MANIFEST = {
-    "name": "Family Flight Deals", "short_name": "Flight Deals", "start_url": "./", "scope": "./",
+    "name": "Family Flight Deals", "short_name": "Aviral Flights", "start_url": "./", "scope": "./",
     "display": "standalone", "background_color": "#0e1116", "theme_color": "#0a66f0",
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
               {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
@@ -1479,12 +1479,12 @@ def write_csv(results, path):
                         a[5], a[8], a[14] or "", a[7], a[10], a[11], a[9], m.get("tier"), m.get("visa")])
 
 
-CREDIT = "Travel system tracker"
+CREDIT = "Program created by Aviral"
 
 DASHBOARD_TEMPLATE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Flight Deals"><meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-title" content="Aviral Flights"><meta name="theme-color" content="#0e1116">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
 <title>Family Flight Deals</title>
 <style>
@@ -1494,7 +1494,8 @@ DASHBOARD_TEMPLATE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf
 body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 a{color:var(--acc)}button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:860px;margin:auto;padding:0 12px}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 10px;padding:calc(14px + env(safe-area-inset-top)) 0 6px}
+html{scroll-padding-top:calc(32px + env(safe-area-inset-top))}#topbar{position:sticky;top:0;z-index:6;padding:calc(3px + env(safe-area-inset-top)) 10px 3px;background:#0e1116;color:#dbe4f0;font-size:11.5px;line-height:16px;text-align:center;letter-spacing:.2px}#topbar b{color:#fff}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 10px;padding:12px 0 6px}
 h1{font-size:20px;margin:0}h2{font-size:16px;margin:20px 0 8px}.sub,.muted{color:var(--mute);font-size:12.5px}.small{font-size:12px}
 h2.sec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:22px 2px 6px;font-size:17px}h2.sec .muted{font-weight:400}
 .demo{font-size:11px;background:var(--warn);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:middle}
@@ -1562,6 +1563,7 @@ code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);border:1px so
 .cc.hb{box-shadow:0 0 0 2px var(--good) inset}.cc.sc:after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px;background:#7c3aed}
 </style></head><body>
 <noscript>__NOSCRIPT__</noscript>
+<div id="topbar">✈️ Program created by <b>Aviral</b></div>
 <div class="wrap" id="app"></div>
 <nav id="nav"></nav><div id="toast"></div>
 <script>window.FFT_SERVER=null;</script>
@@ -1881,7 +1883,7 @@ function schoolPanel(){return'<h2>\uD83C\uDF92 School holidays</h2><div class="p
  +'<div class="inl"><button class="btn sm" data-act="schadd">+ Add a break</button><button class="btn sm ghost" data-act="schreset">Reset to UAE 2026\u201327</button></div></div>'}
 function pushPanel(){const P=S.push,sup=!!SWREG&&'PushManager'in window&&'Notification'in window,mine=LS.get('fft-mysub',''),on=!!mine&&P.subs.some(x=>x.endpoint===mine),priv=LS.get('fft-vapid-priv',''),gh=GH.repo&&GH.token;
  let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> for budget hits and \uD83D\uDD25 DEALs (route, total price, dates + dashboard link). Free Web Push: no extra app.</div>';
- if(!sup){h+='<div class="note" style="margin:10px 0 0">'+(IOS&&!STANDALONE?'<b>iPhone:</b> open this page in <b>Safari</b> \u2192 Share \u2192 <b>Add to Home Screen</b>. Then open <b>Flight Deals</b> from the Home Screen and come back here (iOS 16.4+).':(location.protocol!=='https:'?'Push needs the GitHub Pages (https) link of this dashboard.':'This browser does not support Web Push.'))+'</div></div>';return h}
+ if(!sup){h+='<div class="note" style="margin:10px 0 0">'+(IOS&&!STANDALONE?'<b>iPhone:</b> open this page in <b>Safari</b> \u2192 Share \u2192 <b>Add to Home Screen</b>. Then open <b>Aviral Flights</b> from the Home Screen and come back here (iOS 16.4+).':(location.protocol!=='https:'?'Push needs the GitHub Pages (https) link of this dashboard.':'This browser does not support Web Push.'))+'</div></div>';return h}
  h+='<table style="margin-top:8px"><tr><td>This device</td><td class="n">'+(on?'<span class="ok">\u2713 on</span>':'<span class="muted">off</span>')+'</td></tr>'
  +'<tr><td>Devices signed up</td><td class="n">'+P.subs.length+'</td></tr>'
  +'<tr><td>Server key (GitHub secret)</td><td class="n">'+(D.push_server?'<span class="ok">\u2713 set</span>':'<span class="no">\u2717 not set</span>')+'</td></tr>'
@@ -1898,7 +1900,7 @@ async function makeKeys(){if(S.push.subs.length&&!confirm('New keys sign out all
  S.push={vapid_public:b64u(new Uint8Array(await crypto.subtle.exportKey('raw',k.publicKey))),subs:[]};LS.set('fft-vapid-priv',(await crypto.subtle.exportKey('jwk',k.privateKey)).d);LS.set('fft-mysub','');touch();render();
  toast('Keys created \u2713 Copy the private key into GitHub, then tap Enable.',8000)}
 async function pushOn(){try{if(!(GH.repo&&GH.token)){toast('Connect GitHub first (below).',6000);return}
- const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications are blocked. iPhone: Settings \u2192 Notifications \u2192 Flight Deals \u2192 Allow.',8000);return}
+ const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications are blocked. iPhone: Settings \u2192 Notifications \u2192 Aviral Flights \u2192 Allow.',8000);return}
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
  if(sub&&sub.options&&sub.options.applicationServerKey&&b64u(new Uint8Array(sub.options.applicationServerKey))!==S.push.vapid_public){await sub.unsubscribe();sub=null}
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(S.push.vapid_public)});
