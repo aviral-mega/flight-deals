@@ -27,7 +27,7 @@ Rules it applies (all editable in the dashboard):
 3. With a SerpApi key, it re-checks the best deals **live** on Google Flights (watchlist first) for the exact family price.
 4. It keeps the **best price of the day** per route across the 3 daily scans (08:00 / 15:00 / 23:00 UAE time).
 5. **🔥 DEAL** = a fare at least **15% below its 30-day average**, or 15% cheaper than the previous scan (a sudden promo fare).
-6. **Instant iPhone push** only when a fare is within budget or is a DEAL, and **only after a live Google Flights check confirms it** (so stale cached prices never alert you). The same fare isn't repeated for 7 days unless it gets 3%+ cheaper. At most 7 live checks a day (≈210 of the free 250 a month).
+6. **Instant iPhone push** only for your **⭐ priority watchlist** routes, when the total for all 3 is **AED 2,000 or less** (change it in **🔔 Alert me** on the Deals tab, where you also add, remove and get suggested routes). DEALs elsewhere show in the app only. With a SerpApi key, the fare is first confirmed live on Google Flights; without one, the alert is an estimate. The same fare isn't repeated for 7 days unless it gets 3%+ cheaper.
 7. **One email at 23:15** with the day's best prices (Watchlist / Section 1 / Section 2), new drops highlighted, and an **Open Live Dashboard** button.
 
 **Extras in the dashboard:**
@@ -181,7 +181,7 @@ Results are always sorted **cheapest first** and grouped like this:
 3. **🏜️ Section 2 · Near / GCC**: Oman, Saudi Arabia, Bahrain, Qatar and Jordan. **Manage Section 2** moves any city or whole country between the two sections.
 
 **Controls (⚙️ Filters & budget)**
-* **Budget:** total for 3 and/or per person. Cards within budget get a green ✓ and trigger alerts.
+* **Budget:** total for 3 and/or per person. Cards within budget get a green ✓. (Phone alerts use the separate **🔔 Alert me** price.)
 * **Price toggle:** "Total price · 3 passengers" or "Price per person".
 * **Days:** pick any days; "All days" / "Preferred only" shortcuts. When the cheapest fare isn't on Thu/Fri, the card also shows the best Thu/Fri option.
 * **Trip length**, **month**, **max price**, **visa type**, **search**.

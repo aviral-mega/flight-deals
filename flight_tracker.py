@@ -108,6 +108,8 @@ CONFIG = {
     # OR the adult fare is <= budget_adult (both editable in the dashboard).
     "budget_family": 2500,
     "budget_adult": 900,
+    # Phone alerts: ONLY for watchlist (priority) routes whose total for the family is at or below this
+    "alert_max_total": 2000,
     # DEAL = fare >= this % below its 30-day average, or a sudden drop of this % since the last scan
     "alert_drop_pct": 15,
     "deal_avg_days": 30,
@@ -1438,7 +1440,7 @@ def build_dashboard(results, state, settings, path):
                      "dash_max": CONFIG["dashboard_max_days"], "dash_lay": CONFIG["dashboard_max_layover_hours"],
                      "budget": {"family": CONFIG["budget_family"], "adult": CONFIG["budget_adult"]},
                      "near": CONFIG["near_destinations"], "watch": CONFIG["watchlist"],
-                     "drop_pct": CONFIG["alert_drop_pct"], "school": DEFAULT_SCHOOL},
+                     "drop_pct": CONFIG["alert_drop_pct"], "school": DEFAULT_SCHOOL, "alert_max": CONFIG["alert_max_total"]},
         "preferred": CONFIG["preferred_weekdays"], "uae": UAE_CODES, "airlines": AIRLINES, "low_cost": LOW_COST,
         "credit": CREDIT, "scan_months": CONFIG["scan_months"],
         "places": dict([(d[0], d[1]) for d in INDIA_DESTINATIONS + INTERNATIONAL_DESTINATIONS + UAE_DESTINATIONS]
@@ -1590,14 +1592,14 @@ const cx=v=>v*FXR[CUR],ux=v=>v/FXR[CUR],SYM=()=>CUR==='INR'?'\u20B9':CUR;
 const clone=o=>JSON.parse(JSON.stringify(o));
 function autoRepo(){const h=location.hostname;if(!/\.github\.io$/.test(h))return'';const o=h.split('.')[0],r=location.pathname.split('/').filter(Boolean)[0];return o+'/'+(r&&r.indexOf('.html')<0?r:h)}
 const DR=D.defaults.rules;
-const DEF=()=>({push:{vapid_public:'',subs:[]},true_cost:false,visa:{},school:clone(D.school||D.defaults.school),mode:'family',budget:clone(D.defaults.budget),targets:{dest:{}},hidden:[],near:D.defaults.near.slice(),watch:clone(D.defaults.watch),drop_pct:D.defaults.drop_pct,rules:clone(DR),saved_at:''});
+const DEF=()=>({push:{vapid_public:'',subs:[]},true_cost:false,visa:{},school:clone(D.school||D.defaults.school),mode:'family',budget:clone(D.defaults.budget),targets:{dest:{}},hidden:[],near:D.defaults.near.slice(),watch:clone(D.defaults.watch),drop_pct:D.defaults.drop_pct,alert_max:D.defaults.alert_max,rules:clone(DR),saved_at:''});
 let S=Object.assign(DEF(),LS.get('fft3-settings',{}));
 const EMB=D.settings||{};
 if(EMB.saved_at&&EMB.saved_at>(S.saved_at||''))S=Object.assign(S,clone(EMB));
 S.budget=Object.assign(clone(D.defaults.budget),S.budget);S.targets=Object.assign({dest:{}},S.targets);S.targets.dest=S.targets.dest||{};
 S.rules=Object.assign(clone(DR),S.rules);S.rules.hidden_airlines=S.rules.hidden_airlines||[];
 ['hidden','near','watch'].forEach(f=>{if(!Array.isArray(S[f]))S[f]=DEF()[f]});
-if(!Array.isArray(S.school))S.school=DEF().school;if(!S.visa||typeof S.visa!=='object')S.visa={};
+if(!(+S.alert_max>0))S.alert_max=D.defaults.alert_max;if(!Array.isArray(S.school))S.school=DEF().school;if(!S.visa||typeof S.visa!=='object')S.visa={};
 if(!S.push||typeof S.push!=='object')S.push={vapid_public:'',subs:[]};if(!Array.isArray(S.push.subs))S.push.subs=[];
 {const EP=EMB.push||{};if(!S.push.vapid_public&&EP.vapid_public)S.push=clone(EP);else if(EP.vapid_public&&EP.vapid_public===S.push.vapid_public)(EP.subs||[]).forEach(x=>{if(!S.push.subs.some(y=>y.endpoint===x.endpoint))S.push.subs.push(x)})}
 const R=()=>S.rules;
@@ -1790,11 +1792,19 @@ function renderList(){
  const hits=rows.filter(r=>hit(r.k,r.b)).length+W.filter(r=>r.b&&hit(r.b.k,r.b)).length;
  const hc=$('#hitcount');if(hc)hc.innerHTML='<b style="color:var(--good)">'+hits+' under budget</b>';
  const wc=W.map(r=>r.b?card(r,r.w,r.i):'<div class="card nodata"><div class="row"><div><div class="city">'+esc(place(r.w.from))+' \u2192 '+esc(place(r.w.to))+'</div><div class="meta">No fares match your filters yet'+(D.demo?'':': widen the filters, or Save and run a new search')+'.</div></div><button class="btn sm danger" data-act="rmw" data-i="'+r.i+'">Remove</button></div></div>').join('');
- $('#list').innerHTML=dealsStrip()+'<h2 class="sec"><span>\u2b50 Watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">No routes yet: add one below.</div>')+addRouteForm()
+ $('#list').innerHTML=dealsStrip()+alertPanel(rest)+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">No routes yet: add one below.</div>')+addRouteForm()
  +'<h2 class="sec"><span>\u2708\ufe0f Section 1 \u00b7 Main deals</span><span class="muted small">'+s1.length+' destinations</span></h2>'+(s1.length?s1.map(r=>card(r)).join(''):'<div class="empty">No fares match. Loosen the filters.</div>')
  +'<h2 class="sec"><span>\uD83C\uDFDC\ufe0f Section 2 \u00b7 Near / GCC</span><span class="muted small">'+s2.length+' destinations</span></h2>'+nearManager()+(s2.length?s2.map(r=>card(r)).join(''):'<div class="empty">Nothing here with the current filters.</div>')
  +'<div class="note"><b>est.</b> = cached fare for 1 adult \u00d7 '+M.toFixed(1)+' (child \u2248 '+Math.round((M-D.adults)/Math.max(NK,1)*100)+'% of adult), corrected per route by what live checks found.'+(S.true_cost?' <b>True cost</b> adds a checked bag each way on low-cost airlines and visa fees (estimates).':'')+' <b>LIVE</b> = checked on Google Flights for exactly '+D.adults+' adults + '+NK+' child. Per person = adult fare. Always confirm on Google Flights / Skyscanner before booking. Visa notes are a guide only.</div>'+credit();
  const nm=$('#nearmgr');if(nm)nm.addEventListener('toggle',()=>LS.set('fft-nopen',nm.open));fillCals()}
+function alertPanel(rest){const lim=k=>{const t=+S.targets.dest[k]||0;return t?Math.min(t,S.alert_max):S.alert_max};
+ const pn=c=>c==='UAE'?'UAE':(D.places[c]||c),on=S.push.subs.length&&D.push_server;let near=0;
+ const sg=rowsFor(rest.filter(x=>(D.dests[x.k]||{}).group!=='to_uae'&&x.k.indexOf('q:')!==0)).filter(r=>!isNear(r.k)||++near<=2).slice(0,6);
+ return'<div class="panel alp"><b>\uD83D\uDD14 Alert me</b> <span class="muted small">only for these routes, when the total for '+PAX+' is at or below</span>'
+ +'<div class="inl"><label class="lbl" for="almax">'+SYM()+'</label><input id="almax" type="number" inputmode="numeric" data-act="almax" value="'+Math.round(cx(S.alert_max))+'" style="max-width:110px"><span class="small '+(on?'ok':'muted')+'">'+(on?'\u2713 Notifications on':'Notifications are off: turn on in \u2699\ufe0f Settings')+'</span></div>'
+ +'<div class="chips wrap">'+S.watch.map((w,i)=>'<button class="chip sm on" data-act="rmw" data-i="'+i+'" aria-label="Remove '+esc(pn(w.from)+' to '+pn(w.to))+'">'+esc(pn(w.from))+' \u2192 '+esc(pn(w.to))+' \u2715</button>').join('')+'</div>'
+ +(sg.length?'<div class="lbl" style="margin-top:10px">\uD83D\uDCA1 Suggested: cheapest now for '+PAX+'. Tap to add</div><div class="chips wrap">'+sg.map(r=>'<button class="chip sm" data-act="addwk" data-k="'+esc(r.k)+'">\uFF0B '+esc(dname(r.k))+' '+fmt(fam(r.b))+(fam(r.b)<=lim(r.k)?' \u2713':'')+'</button>').join('')+'</div>':'')
+ +(dirty?'<div class="muted small" style="margin-top:8px">Tap <b>Save</b> (top right) so the cloud scans use your changes.</div>':'')+'</div>'}
 function dealsStrip(){const dl=D.deals||{},ks=Object.keys(dl).filter(k=>D.dests[k]&&S.hidden.indexOf(k)<0);if(!ks.length)return'';
  const best={};rowsFor(OFF.filter(x=>dl[x.k]&&pass(x,true))).forEach(r=>best[r.k]=r.b);const it=ks.filter(k=>best[k]).sort((a,b)=>fam(best[a])-fam(best[b]));if(!it.length)return'';
  return'<div class="panel dealbox"><b>\uD83D\uDD25 Deals today</b> <span class="muted small">'+S.drop_pct+'%+ below the 30-day average, or a sudden promo drop</span>'
@@ -1882,7 +1892,7 @@ function schoolPanel(){return'<h2>\uD83C\uDF92 School holidays</h2><div class="p
  +S.school.map((h,i)=>'<div class="inl"><input type="text" data-act="schn" data-i="'+i+'" value="'+esc(h.name)+'" style="max-width:140px"><input type="date" data-act="schf" data-i="'+i+'" value="'+esc(h.from)+'" style="max-width:150px"><input type="date" data-act="scht" data-i="'+i+'" value="'+esc(h.to)+'" style="max-width:150px"><button class="btn sm danger" data-act="schrm" data-i="'+i+'">\u2715</button></div>').join('')
  +'<div class="inl"><button class="btn sm" data-act="schadd">+ Add a break</button><button class="btn sm ghost" data-act="schreset">Reset to UAE 2026\u201327</button></div></div>'}
 function pushPanel(){const P=S.push,sup=!!SWREG&&'PushManager'in window&&'Notification'in window,mine=LS.get('fft-mysub',''),on=!!mine&&P.subs.some(x=>x.endpoint===mine),priv=LS.get('fft-vapid-priv',''),gh=GH.repo&&GH.token;
- let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> for budget hits and \uD83D\uDD25 DEALs (route, total price, dates + dashboard link). Free Web Push: no extra app.</div>';
+ let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> for your \u2b50 priority routes at '+fmt(S.alert_max)+' or less for '+PAX+' (route, total price, dates + dashboard link). Free Web Push: no extra app.</div>';
  if(!sup){h+='<div class="note" style="margin:10px 0 0">'+(IOS&&!STANDALONE?'<b>iPhone:</b> open this page in <b>Safari</b> \u2192 Share \u2192 <b>Add to Home Screen</b>. Then open <b>Aviral Flights</b> from the Home Screen and come back here (iOS 16.4+).':(location.protocol!=='https:'?'Push needs the GitHub Pages (https) link of this dashboard.':'This browser does not support Web Push.'))+'</div></div>';return h}
  h+='<table style="margin-top:8px"><tr><td>This device</td><td class="n">'+(on?'<span class="ok">\u2713 on</span>':'<span class="muted">off</span>')+'</td></tr>'
  +'<tr><td>Devices signed up</td><td class="n">'+P.subs.length+'</td></tr>'
@@ -1908,12 +1918,12 @@ async function pushOn(){try{if(!(GH.repo&&GH.token)){toast('Connect GitHub first
  toast('\uD83D\uDD14 Push is on for this '+devName()+' \u2713',5000)}catch(e){toast('Could not enable push: '+e.message,8000)}}
 async function pushOff(){try{const mine=LS.get('fft-mysub','');const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
  S.push.subs=S.push.subs.filter(x=>x.endpoint!==mine&&(!sub||x.endpoint!==sub.endpoint));LS.set('fft-mysub','');touch();await sync();render();toast('Push turned off on this device')}catch(e){toast(e.message,6000)}}
-function exportS(){return{version:3,saved_at:S.saved_at||new Date().toISOString(),push:S.push,true_cost:!!S.true_cost,visa:S.visa,school:S.school,mode:S.mode,budget:S.budget,targets:S.targets,hidden:S.hidden,near:S.near,watch:S.watch,drop_pct:S.drop_pct,rules:S.rules}}
+function exportS(){return{version:3,saved_at:S.saved_at||new Date().toISOString(),alert_max:+S.alert_max||D.defaults.alert_max,push:S.push,true_cost:!!S.true_cost,visa:S.visa,school:S.school,mode:S.mode,budget:S.budget,targets:S.targets,hidden:S.hidden,near:S.near,watch:S.watch,drop_pct:S.drop_pct,rules:S.rules}}
 function renderSettings(){const r=R(),where=SRV?'Connected to the tracker on this device: Save and Search work directly.':(GH.repo&&GH.token?'GitHub connected: Save commits settings.json; Search starts the GitHub workflow.':'Offline file: Save copies your settings so you can paste them into settings.json.');
  $('#body').innerHTML='<h2>Alerts</h2><div class="panel"><div class="inl" style="justify-content:space-between;margin:0"><span>Alerts follow my Deals filters</span>'+chipT('rules',r.use_for_alerts?'On':'Off',r.use_for_alerts)+'</div>'
  +'<div class="muted small" style="margin-top:6px">'+(r.use_for_alerts?'Alerting on '+(r.weekdays.length===7?'any day':r.weekdays.map(i=>WD[i]).join('/'))+', '+r.min_days+'\u2013'+r.max_days+' day trips, '+(r.direct_only?'direct only':'layover \u2264 '+r.max_layover_hours+' h')+(r.hide_low_cost?', no low-cost':'')+(r.hidden_airlines.length?', '+r.hidden_airlines.length+' airlines hidden':'')+'.':'Off: alerts use the script defaults.')+'</div>'
  +'<div class="inl"><label class="lbl">\uD83D\uDD25 DEAL = at least</label><input type="number" inputmode="numeric" data-act="drop" value="'+S.drop_pct+'" style="max-width:80px"> <span class="muted small">% below the 30-day average, or that much cheaper than the previous scan</span></div>'
- +'<div class="muted small" style="margin-top:6px">Push only when a fare is within budget (total \u2264 '+fmt(S.budget.family)+' or per person \u2264 '+fmt(S.budget.adult)+') or is a DEAL. The same fare is not pushed again for 7 days unless it gets 3%+ cheaper.</div></div>'
+ +'<div class="muted small" style="margin-top:6px">Push only for your \u2b50 priority routes, when the total for '+PAX+' is \u2264 '+fmt(S.alert_max)+' (change it on the Deals tab). \uD83D\uDD25 DEALs elsewhere show in the app only. The same fare is not pushed again for 7 days unless it gets 3%+ cheaper.</div></div>'
  +pushPanel()+schoolPanel()
  +'<h2>Sync</h2><div class="panel"><div class="small">'+where+'</div>'
  +'<div class="grid"><div class="ctl full"><label>GitHub repository (owner/name)</label><input type="text" id="ghrepo" value="'+esc(GH.repo)+'" placeholder="yourname/flight-deals" autocapitalize="off" autocorrect="off"></div>'
@@ -1961,6 +1971,7 @@ function act(a,ds,el){const r=R();switch(a){
   toast('Prices in '+(CUR==='INR'?'Indian rupees':CUR)+' \u00b7 1 AED = \u20B9'+FXR.INR.toFixed(2)+(D.fx&&D.fx.date?' ('+fd(D.fx.date)+')':' (approx.)'),3500);break}
  case'tab':TAB=ds.v;LS.set('fft3-tab',TAB);render();window.scrollTo(0,0);break;
  case'mode':S.mode=ds.v;touch();render();break;
+ case'almax':if(+el.value>0){S.alert_max=Math.round(ux(+el.value));touch();render()}break;
  case'bfam':if(+el.value>0){S.budget.family=Math.round(ux(+el.value));touch();render()}break;
  case'badult':if(+el.value>0){S.budget.adult=Math.round(ux(+el.value));touch();render()}break;
  case'wd':tog(r.weekdays,+ds.v);if(!r.weekdays.length)r.weekdays=PREF.slice();r.weekdays.sort();touch();renderDeals();break;
@@ -2001,6 +2012,7 @@ function act(a,ds,el){const r=R();switch(a){
  case'schrm':S.school.splice(+ds.i,1);touch();render();break;
  case'schadd':{const t=new Date().toISOString().slice(0,10);S.school.push({name:'Break',from:t,to:t});touch();render();break}
  case'schreset':S.school=clone(D.defaults.school);touch();render();break;
+ case'almax':break;
  case'rules':r.use_for_alerts=!r.use_for_alerts;touch();render();break;
  case'drop':if(+el.value>0&&+el.value<100){S.drop_pct=Math.round(+el.value);touch();render()}break;
  case'sync':sync();break;case'run':runNow('scan');break;case'pushtest':runNow('test');break;
@@ -2088,6 +2100,7 @@ def clean_settings(s):
         "favorites": [str(x)[:40] for x in (s.get("favorites") or [])][:300],
         "hidden": [str(x)[:40] for x in (s.get("hidden") or [])][:300],
         "drop_pct": num(s.get("drop_pct"), 100) or CONFIG["alert_drop_pct"],
+        "alert_max": num(s.get("alert_max")) or CONFIG["alert_max_total"],
     }
     if (s.get("version") or 0) < 3 and out["drop_pct"] == 10:  # old default -> new DEAL rule (15%)
         out["drop_pct"] = CONFIG["alert_drop_pct"]
@@ -2202,9 +2215,20 @@ def detect_deal(k, price, state, today=None):
     return None
 
 
+def alert_limit(key, settings):
+    """Family total at or below which a priority route is pushed (its own target if that is lower)."""
+    mx = float((settings or {}).get("alert_max") or CONFIG["alert_max_total"])
+    own = (((settings or {}).get("targets") or {}).get("dest") or {}).get(key)
+    return min(mx, float(own)) if own else mx
+
+
 def find_alerts(by_dest, state, settings):
-    """Alerts ONLY for budget hits or DEALs. The same fare is pushed again only after
-    realert_days, or when it gets 3%+ cheaper. Returns ([(offer, reason)], {key: deal reason})."""
+    """Alerts ONLY for priority (watchlist) routes at or below the alert price for the whole family.
+    The same fare is pushed again only after realert_days, or when it gets 3%+ cheaper.
+    DEALs elsewhere are shown in the dashboard, not pushed.
+    Returns ([(offer, reason)], {key: deal reason})."""
+    watch = (settings or {}).get("watch")
+    watch = CONFIG["watchlist"] if watch is None else watch
     hidden = set((settings or {}).get("hidden") or [])
     today = today_gst()
     sent = state.setdefault("alerted", {})
@@ -2215,10 +2239,10 @@ def find_alerts(by_dest, state, settings):
         deal = detect_deal(k, price, state, today)
         if deal:
             deals[k] = deal
-        limit = target_for(k, o["group"], settings)
-        under = limit and cost_for_budget(o, settings) <= limit
         new_best[k] = {"price": price, "dep": str(o["dep"]), "ret": str(o["ret"]), "seen": str(today)}
-        if k in hidden or not (deal or under):
+        limit = alert_limit(k, settings)
+        o = next((x for x in lst if in_watch(x, watch)), None)  # cheapest fare on a priority route
+        if k in hidden or not o or cost_for_budget(o, settings) > limit:
             continue
         last = sent.get(k) or {}
         fresh = (not last or effective_price(o) <= last.get("price", 9e9) * 0.97 or
@@ -2226,7 +2250,8 @@ def find_alerts(by_dest, state, settings):
                  (today - dt.date.fromisoformat(last.get("date", "2000-01-01"))).days >= CONFIG["realert_days"] or
                  (deal and not last.get("deal")))
         if fresh:
-            alerts.append((o, deal or "within your %s budget%s" % (money(limit), " (incl. bags + visa)" if (settings or {}).get("true_cost") else "")))
+            alerts.append((o, (deal + " \u00b7 " if deal else "") + "under your %s alert price%s" % (
+                money(limit), " (incl. bags + visa)" if (settings or {}).get("true_cost") else "")))
             sent[k] = {"price": effective_price(o), "date": str(today), "deal": bool(deal)}
     for k, v in (state.get("best") or {}).items():  # keep destinations that had no fares this run
         new_best.setdefault(k, v)
@@ -2253,9 +2278,9 @@ def confirm_alerts(alerts, deals, key, state, settings, log=print):
             kept.append((o, reason))
             continue
         live = v.get("price")
-        limit = target_for(k, o["group"], settings)
+        limit = alert_limit(k, settings)
         extra = extra_cost(o, settings) if settings.get("true_cost") else 0
-        ok = live and (live + extra <= limit or (reason.startswith("DEAL") and live <= o["family_est"] * 1.15))
+        ok = live and live + extra <= limit
         if ok:
             kept.append((o, reason + " \u00b7 \u2713 live price confirmed"))
         else:
@@ -2680,12 +2705,18 @@ def run(args, ctx=None):
             for o in gl:
                 log("  " + offer_line(o))
 
-    # Deals + alerts (only budget hits and DEALs; deduplicated)
+    # Deals + alerts (only priority routes under the alert price; deduplicated)
     if args.demo:
         state = demo_state(by_dest)
         alerts, deals = [], {}
     else:
+        # Nobody to push to yet (notifications not set up)? Then don't mark fares as already sent.
+        can_push = bool((secrets.get("VAPID_PRIVATE_KEY") and (settings.get("push") or {}).get("subs"))
+                        or secrets.get("NTFY_TOPIC") or secrets.get("TELEGRAM_BOT_TOKEN"))
+        sent_before = dict(state.get("alerted") or {})
         alerts, deals = find_alerts(by_dest, state, settings)
+        if not can_push:
+            state["alerted"] = sent_before
         if alerts and key and CONFIG["confirm_before_push"] and not args.no_verify and not args.no_notify:
             alerts = confirm_alerts(alerts, deals, key, state, settings, log)
         update_daily(state, by_dest, deals)
@@ -2707,7 +2738,7 @@ def run(args, ctx=None):
         else:
             notify(title, ["%s (%s)" % (offer_line(o), r) for o, r in alerts[:8]], {}, click=click, log=lambda *a: None)
     elif not alerts:
-        log("\nNo new budget hits or deals this run.")
+        log("\nNo new priority-route fares under the alert price this run.")
 
     today = today_gst()
     want_digest = args.digest or (CONFIG["digest_weekday"] is not None and today.weekday() == CONFIG["digest_weekday"]
