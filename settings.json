@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "saved_at": "2026-12-24T13:06:45.000Z",
+  "saved_at": "2026-12-24T15:33:39.000Z",
   "alert_max": 2200,
   "alert_super": true,
   "daily_push": true,
@@ -85,6 +85,10 @@
     {
       "from": "DEL",
       "to": "UAE"
+    },
+    {
+      "from": "UAE",
+      "to": "TBS"
     }
   ],
   "drop_pct": 15,
