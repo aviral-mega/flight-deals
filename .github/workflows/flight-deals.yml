@@ -61,7 +61,7 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          REPORT_URL: ${{ vars.REPORT_URL }}
+          REPORT_URL: ${{ vars.REPORT_URL || 'https://aviral-mega.github.io/flight-deals/' }}
           MODE: ${{ github.event.inputs.mode || 'scan' }}
           SCHEDULE: ${{ github.event.schedule }}
           FROM_CODE: ${{ github.event.inputs.from }}
