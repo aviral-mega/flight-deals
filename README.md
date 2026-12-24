@@ -87,6 +87,7 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 - Favourites are checked for 10 months (one Friday and one Tuesday night a month, a different week each day). Well-rated UAE hotels are checked in turn, and the cheapest ones are followed daily.
 - Budget: AED 150 a night, or AED 200 with breakfast. Both can be changed in the app, and each favourite can have its own target.
 - Add any hotel by name, or by pasting its Tripadvisor link (any country).
+- Once a day, with the morning scan, every signed-up phone gets one summary push: best flights, priority routes and hotels (Settings → Notifications → Morning summary).
 - Push alerts: a favourite at or below its target, or a hotel rated 4.2+ that drops into the budget.
 - Source: Xotelo (free, no key, unofficial). It gives room prices for 2 adults only, with no breakfast, child or tax details, so confirm on the booking site.
 

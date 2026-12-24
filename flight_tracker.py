@@ -1683,7 +1683,7 @@ const cx=v=>v*FXR[CUR],ux=v=>v/FXR[CUR],SYM=()=>CUR==='INR'?'\u20B9':CUR;
 const clone=o=>JSON.parse(JSON.stringify(o));
 function autoRepo(){const h=location.hostname;if(!/\.github\.io$/.test(h))return'';const o=h.split('.')[0],r=location.pathname.split('/').filter(Boolean)[0];return o+'/'+(r&&r.indexOf('.html')<0?r:h)}
 const DR=D.defaults.rules;
-const DEF=()=>({push:{vapid_public:'',subs:[]},true_cost:false,visa:{},school:clone(D.school||D.defaults.school),mode:'family',budget:clone(D.defaults.budget),targets:{dest:{}},hidden:[],near:D.defaults.near.slice(),near_v:2,near_target:D.defaults.near_target,watch:clone(D.defaults.watch),drop_pct:D.defaults.drop_pct,alert_max:D.defaults.alert_max,alert_super:true,rules:clone(DR),saved_at:''});
+const DEF=()=>({push:{vapid_public:'',subs:[]},true_cost:false,visa:{},school:clone(D.school||D.defaults.school),mode:'family',budget:clone(D.defaults.budget),targets:{dest:{}},hidden:[],near:D.defaults.near.slice(),near_v:2,near_target:D.defaults.near_target,watch:clone(D.defaults.watch),drop_pct:D.defaults.drop_pct,alert_max:D.defaults.alert_max,alert_super:true,daily_push:true,rules:clone(DR),saved_at:''});
 const upN=o=>{if(o&&Array.isArray(o.near)&&!(o.near_v>=2)){['KWI','DMM','MED','AHB','ULH'].forEach(c=>{if(o.near.indexOf(c)<0)o.near.push(c)});o.near=o.near.filter(c=>c!=='AMM');o.near_v=2}return o};
 let S=Object.assign(DEF(),upN(LS.get('fft3-settings',{})));
 const EMB=D.settings||{};
@@ -2023,7 +2023,7 @@ function schoolPanel(){return'<h2>\uD83C\uDF92 School holidays</h2><div class="p
  +S.school.map((h,i)=>'<div class="inl"><input type="text" data-act="schn" data-i="'+i+'" value="'+esc(h.name)+'" style="max-width:140px"><input type="date" data-act="schf" data-i="'+i+'" value="'+esc(h.from)+'" style="max-width:150px"><input type="date" data-act="scht" data-i="'+i+'" value="'+esc(h.to)+'" style="max-width:150px"><button class="btn sm danger" data-act="schrm" data-i="'+i+'">\u2715</button></div>').join('')
  +'<div class="inl"><button class="btn sm" data-act="schadd">+ Add a break</button><button class="btn sm ghost" data-act="schreset">Reset to UAE 2026\u201327</button></div></div>'}
 function pushPanel(){const P=S.push,sup=!!SWREG&&'PushManager'in window&&'Notification'in window,mine=LS.get('fft-mysub',''),on=!!mine&&P.subs.some(x=>x.endpoint===mine),priv=LS.get('fft-vapid-priv',''),gh=GH.repo&&GH.token;
- let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> when a round trip for '+PAX+' is '+fmt(S.alert_max)+' or less, nonstop or 1 short stop: your \u2b50 priority routes'+(S.alert_super!==false?' and \uD83D\uDD25 super deals to easy-visa places':'')+'. Free Web Push: no extra app.</div>';
+ let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> when a round trip for '+PAX+' is '+fmt(S.alert_max)+' or less, nonstop or 1 short stop: your \u2b50 priority routes'+(S.alert_super!==false?' and \uD83D\uDD25 super deals to easy-visa places':'')+'. Hotels follow your targets on the Hotels tab.'+(S.daily_push!==false?' Plus one \u2600\ufe0f summary each morning with the best flights and hotels.':'')+'</div>';
  if(!sup){h+='<div class="note" style="margin:10px 0 0">'+(IOS&&!STANDALONE?'<b>iPhone:</b> open this page in <b>Safari</b> \u2192 Share \u2192 <b>Add to Home Screen</b>. Then open <b>Aviral Travel</b> from the Home Screen and come back here (iOS 16.4+).':(location.protocol!=='https:'?'Push needs the GitHub Pages (https) link of this dashboard.':'This browser does not support Web Push.'))+'</div></div>';return h}
  h+='<table style="margin-top:8px"><tr><td>This device</td><td class="n">'+(on?'<span class="ok">\u2713 on</span>':'<span class="muted">off</span>')+'</td></tr>'
  +'<tr><td>Devices signed up</td><td class="n">'+P.subs.length+'</td></tr>'
@@ -2033,7 +2033,7 @@ function pushPanel(){const P=S.push,sup=!!SWREG&&'PushManager'in window&&'Notifi
  if(!gh)h+='<div class="note" style="margin:10px 0 0">First connect GitHub below'+(STANDALONE?' (the Home Screen app has its own storage: enter the repo and token again here)':'')+', so the cloud scan knows about this device.</div>';
  if(!P.vapid_public)h+='<div class="inl"><button class="btn pri" data-act="vkeys">1. Create push keys (one time)</button></div>';
  else h+='<div class="inl">'+(on?'<button class="btn" data-act="pushoff">Turn off on this device</button>':'<button class="btn pri" data-act="pushon">\uD83D\uDD14 Enable on this '+esc(devName())+'</button>')+'<button class="btn" data-act="pushtest">Send test push</button></div>';
- if(P.vapid_public&&gh){h+=P.subs.map((x,i)=>'<div class="alt"><span>'+esc(x.name||'Device')+(x.endpoint===mine?' (this one)':'')+' <span class="muted">'+(x.until?(Date.parse(x.until)>Date.now()?'until '+gst(x.until,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'expired'):'no end date')+'</span></span>'+(x.endpoint===mine?'':'<button class="btn sm danger" data-act="devrm" data-i="'+i+'">Remove</button>')+'</div>').join('')
+ if(P.vapid_public&&gh){h+='<div class="inl">'+chipT('dailyp','\u2600\ufe0f Morning summary: '+(S.daily_push!==false?'on':'off'),S.daily_push!==false)+'<span class="muted small">Goes to every phone below. Tap Save after changing it.</span></div>'+P.subs.map((x,i)=>'<div class="alt"><span>'+esc(x.name||'Device')+(x.endpoint===mine?' (this one)':'')+' <span class="muted">'+(x.until?(Date.parse(x.until)>Date.now()?'until '+gst(x.until,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'expired'):'no end date')+'</span></span>'+(x.endpoint===mine?'':'<button class="btn sm danger" data-act="devrm" data-i="'+i+'">Remove</button>')+'</div>').join('')
   +'<details class="more" data-k="adddev"'+(OPEN.has('adddev')?' open':'')+'><summary>+ Add another phone</summary><div class="muted small" style="margin-top:6px">On that phone: open this app from its Home Screen \u2192 Settings \u2192 Notifications \u2192 Allow, then send you the request. Paste the whole message here.</div><textarea id="devcode" placeholder="Paste the request message" style="min-height:64px;margin-top:6px"></textarea><div class="inl"><button class="btn pri" data-act="devok" data-v="0">Approve</button><button class="btn" data-act="devok" data-v="1">For 1 day</button></div></details>'}
  if(priv)h+='<div class="lbl" style="margin-top:12px">2. Private key: copy it into GitHub \u2192 repo <b>Settings \u2192 Secrets and variables \u2192 Actions \u2192 New repository secret</b>, name <code>VAPID_PRIVATE_KEY</code></div><div class="keybox">'+esc(priv)+'</div>'
   +'<div class="inl"><button class="btn sm" data-act="copykey">Copy key</button><button class="btn sm ghost" data-act="forgetkey">I saved it: remove from this browser</button></div>';
@@ -2070,7 +2070,7 @@ async function pushOn(){try{if(!(GH.repo&&GH.token)){toast('Connect GitHub first
  toast('\uD83D\uDD14 Push is on for this '+devName()+' \u2713',5000)}catch(e){toast('Could not enable push: '+e.message,8000)}}
 async function pushOff(){try{const mine=LS.get('fft-mysub','');const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();if(!GH.token){LS.set('fft-mysub','');LS.set('fft-req','');render();toast('Alerts turned off on this device');return}
  S.push.subs=S.push.subs.filter(x=>x.endpoint!==mine&&(!sub||x.endpoint!==sub.endpoint));LS.set('fft-mysub','');touch();await sync();render();toast('Push turned off on this device')}catch(e){toast(e.message,6000)}}
-function exportS(){return{version:3,saved_at:S.saved_at||new Date().toISOString(),alert_max:+S.alert_max||D.defaults.alert_max,alert_super:S.alert_super!==false,push:S.push,true_cost:!!S.true_cost,visa:S.visa,school:S.school,mode:S.mode,budget:S.budget,targets:S.targets,hidden:S.hidden,near:S.near,near_v:2,near_target:+S.near_target||D.defaults.near_target,watch:S.watch,drop_pct:S.drop_pct,rules:S.rules,hotels:S.hotels}}
+function exportS(){return{version:3,saved_at:S.saved_at||new Date().toISOString(),alert_max:+S.alert_max||D.defaults.alert_max,alert_super:S.alert_super!==false,daily_push:S.daily_push!==false,push:S.push,true_cost:!!S.true_cost,visa:S.visa,school:S.school,mode:S.mode,budget:S.budget,targets:S.targets,hidden:S.hidden,near:S.near,near_v:2,near_target:+S.near_target||D.defaults.near_target,watch:S.watch,drop_pct:S.drop_pct,rules:S.rules,hotels:S.hotels}}
 function renderSettings(){const r=R(),where=SRV?'Connected to the tracker on this device: Save and Search work directly.':(GH.repo&&GH.token?'GitHub connected: Save commits settings.json; Search starts the GitHub workflow.':'Offline file: Save copies your settings so you can paste them into settings.json.');
  $('#body').innerHTML='<h2>Alerts</h2><div class="panel"><div class="inl" style="justify-content:space-between;margin:0"><span>Alerts follow my Deals filters</span>'+chipT('rules',r.use_for_alerts?'On':'Off',r.use_for_alerts)+'</div>'
  +'<div class="muted small" style="margin-top:6px">'+(r.use_for_alerts?'Alerting on '+(r.weekdays.length===7?'any day':r.weekdays.map(i=>WD[i]).join('/'))+', '+r.min_days+'\u2013'+r.max_days+' day trips, '+(r.direct_only?'direct only':'layover \u2264 '+r.max_layover_hours+' h')+(r.hide_low_cost?', no low-cost':'')+(r.hidden_airlines.length?', '+r.hidden_airlines.length+' airlines hidden':'')+'.':'Off: alerts use the script defaults.')+'</div>'
@@ -2171,7 +2171,7 @@ function act(a,ds,el){const r=R();if(/^h(beach|fri|area|more|run|add|rm|tgt|bud|
  case'rules':r.use_for_alerts=!r.use_for_alerts;touch();render();break;
  case'drop':if(+el.value>0&&+el.value<100){S.drop_pct=Math.round(+el.value);touch();render()}break;
  case'sync':sync();break;case'run':runNow('scan');break;case'pushtest':runNow('test');break;
- case'reqon':reqOn();break;case'reqsend':reqSend();break;case'reqcopy':copyText(LS.get('fft-req','')).then(ok=>toast(ok?'Copied \u2713':'Copy failed'));break;case'devok':devOk(+ds.v);break;case'devrm':devRm(+ds.i);break;
+ case'dailyp':S.daily_push=S.daily_push===false;touch();render();break;case'reqon':reqOn();break;case'reqsend':reqSend();break;case'reqcopy':copyText(LS.get('fft-req','')).then(ok=>toast(ok?'Copied \u2713':'Copy failed'));break;case'devok':devOk(+ds.v);break;case'devrm':devRm(+ds.i);break;
  case'vkeys':makeKeys().catch(e=>toast('Key error: '+e.message,6000));break;case'pushon':pushOn();break;case'pushoff':pushOff();break;
  case'copykey':copyText(LS.get('fft-vapid-priv','')).then(ok=>toast(ok?'Key copied \u2713':'Select the key and copy it'));break;
  case'forgetkey':if(confirm('Saved it as the VAPID_PRIVATE_KEY secret in GitHub?')){LS.set('fft-vapid-priv','');render()}break;
@@ -2179,7 +2179,7 @@ function act(a,ds,el){const r=R();if(/^h(beach|fri|area|more|run|add|rm|tgt|bud|
   if(!GH.repo||!GH.token){toast('Saved. Add repo + token to enable sync.');render();break}
   gh('').then(x=>{toast(x.ok?'GitHub connected \u2713':'Repository not found: check the name and token access',6000);render()}).catch(e=>toast(e.message,6000));break;
  case'copy':copyText(JSON.stringify(exportS(),null,1)).then(ok=>toast(ok?'Copied':'Select the text and copy it'));break;
- case'import':try{const j=JSON.parse($('#imp').value);['mode','budget','targets','hidden','near','near_v','near_target','watch','drop_pct','rules','true_cost','visa','school','hotels'].forEach(f=>{if(j[f]!=null)S[f]=j[f]});
+ case'import':try{const j=JSON.parse($('#imp').value);['mode','budget','targets','hidden','near','near_v','near_target','watch','drop_pct','rules','true_cost','visa','school','hotels','daily_push'].forEach(f=>{if(j[f]!=null)S[f]=j[f]});
   S.budget=Object.assign(clone(D.defaults.budget),S.budget);S.targets=Object.assign({dest:{}},S.targets);S.rules=Object.assign(clone(DR),S.rules);touch();render();toast('Imported \u2713')}catch(e){toast('That is not valid settings JSON')}break;
  case'resetAll':if(confirm('Reset budget, watchlist, filters and GitHub login in this browser?')){Object.keys(localStorage).filter(k=>k.indexOf('fft')===0).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}break}}
 function rerender(){if(TAB==='deals')renderList();else render()}
@@ -2315,6 +2315,7 @@ def clean_settings(s):
         "drop_pct": num(s.get("drop_pct"), 100) or CONFIG["alert_drop_pct"],
         "alert_max": num(s.get("alert_max")) or CONFIG["alert_max_total"],
         "alert_super": s.get("alert_super") is not False and CONFIG["alert_super"],
+        "daily_push": s.get("daily_push") is not False,
     }
     if (s.get("version") or 0) < 3 and out["drop_pct"] == 10:  # old default -> new DEAL rule (15%)
         out["drop_pct"] = CONFIG["alert_drop_pct"]
@@ -2535,6 +2536,50 @@ def find_alerts(by_dest, state, settings):
         del sent[k]
     alerts.sort(key=lambda x: (not x[1].startswith("DEAL"), effective_price(x[0])))
     return alerts, deals
+
+
+def daily_summary(by_dest, settings, hotels, url=None):
+    """One push a day with today's best prices: deals at the alert price, priority routes and hotels.
+    hotels: docs/hotels.json. Returns a push item, or None when there is nothing to show."""
+    n0 = lambda v: "{:,.0f}".format(v)
+    day = lambda d: dt.date.fromisoformat(str(d)).strftime("%d %b").lstrip("0")
+    st, lines, top, prio = settings or {}, [], [], []
+    hidden, watch = set(st.get("hidden") or []), CONFIG["watchlist"] if st.get("watch") is None else st["watch"]
+    cost = lambda x: cost_for_budget(x, st)
+    for k, lst in by_dest.items():
+        o = None if k in hidden or visa_hard(lst[0], st) else pick_fare(lst, st, alert_limit(k, st))
+        if o:
+            top.append(o)
+    top.sort(key=cost)
+    for w in watch:
+        L = [x for lst in by_dest.values() for x in lst if in_watch(x, [w])]
+        if L:
+            o = min(L, key=cost)
+            if not any(o is t for t in top[:3]):
+                prio.append((cost(o), "%s\u2192%s" % (w["from"], w["to"])))
+    if by_dest:
+        lines.append("\u2708\ufe0f " + (" \u00b7 ".join("%s %s (%s)" % (o["city"] if o["group"] != "to_uae" else o["origin"] + "\u2192UAE",
+                                                                  n0(cost(o)), day(o["dep"])) for o in top[:3])
+                                    or "No return trip under %s today" % money(st.get("alert_max") or CONFIG["alert_max_total"])))
+    if prio:
+        lines.append("\u2b50 " + " \u00b7 ".join("%s %s" % (n, n0(p)) for p, n in sorted(prio)[:4]))
+    H, hs = (hotels or {}).get("hotels") or {}, st.get("hotels") or {}
+    names = {a[0]: a[1] for a in (hotels or {}).get("names") or []}
+    fav = {f.get("k") for f in (hs.get("fav") if isinstance(hs.get("fav"), list) else (hotels or {}).get("fav") or [])}
+    best = []
+    for k, h in H.items():
+        o = min((x for x in h.get("o") or [] if x[0] > str(today_gst())), key=lambda x: x[1], default=None)
+        if o:
+            best.append((o[1], names.get(k, "Hotel"), o[0], k in fav))
+    best.sort()
+    inb = [x for x in best if x[0] <= (hs.get("budget") or 150) and not x[3]][:2]
+    for icon, L in (("\U0001F3E8", inb), ("\U0001F3E8\u2b50", [x for x in best if x[3]][:3])):
+        if L:
+            lines.append(icon + " " + " \u00b7 ".join("%s %s (%s)" % (n[:26].strip(), n0(p), day(d)) for p, n, d, _ in L))
+    if not lines or (not top and not prio and not best):
+        return None
+    return {"title": "\u2600\ufe0f Today's best prices (%s)" % CONFIG["currency"], "body": "\n".join(lines),
+            "url": url or "./", "tag": "daily"}
 
 
 def confirm_alerts(alerts, deals, key, state, settings, log=print):
@@ -3014,6 +3059,14 @@ def run(args, ctx=None):
             notify(title, ["%s (%s)" % (offer_line(o), r) for o, r in alerts[:8]], {}, click=click, log=lambda *a: None)
     elif not alerts:
         log("\nNo new priority-route fares under the alert price this run.")
+
+    # One summary a day to every phone, with the morning scan (or the next one if GitHub skipped it)
+    if (not args.demo and not args.no_notify and settings.get("daily_push", True) and
+            state.get("last_daily") != str(today_gst()) and 6 <= dt.datetime.now(GST).hour < 17):
+        item = daily_summary(by_dest, settings, load_json(os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "hotels.json"), {}), click)
+        if item and send_webpush(settings, secrets, [item], log=log, settings_path=P["settings"]):
+            state["last_daily"] = str(today_gst())
+            log("Daily summary sent.")
 
     today = today_gst()
     want_digest = args.digest or (CONFIG["digest_weekday"] is not None and today.weekday() == CONFIG["digest_weekday"]
