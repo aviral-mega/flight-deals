@@ -46,6 +46,7 @@ import datetime as dt
 import html
 import json
 import os
+import re
 import random
 import sys
 import threading
@@ -1067,6 +1068,8 @@ def send_webpush(settings, secrets, items, log=print, state_path=None, settings_
     """items: [{"title", "body", "url", "tag"}]. Returns number of notifications delivered."""
     priv = (secrets.get("VAPID_PRIVATE_KEY") or "").strip()
     subs = ((settings or {}).get("push") or {}).get("subs") or []
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    subs = [x for x in subs if not x.get("until") or x["until"][:19] > now]
     if not priv or not subs:
         if subs and not priv:
             log("  ! Web Push: add the VAPID_PRIVATE_KEY secret (dashboard: Settings -> Notifications).")
@@ -1104,7 +1107,7 @@ def send_webpush(settings, secrets, items, log=print, state_path=None, settings_
             except Exception as e:
                 log("  ! Web Push failed: %s" % str(e)[:160])
     if dead and settings_path:
-        settings["push"]["subs"] = [x for x in subs if x["endpoint"] not in dead]
+        settings["push"]["subs"] = [x for x in settings["push"]["subs"] if x["endpoint"] not in dead]
         save_json(settings, settings_path)
     if sent:
         log("  Web Push sent: %d notification%s." % (sent, "" if sent == 1 else "s"))
@@ -1432,10 +1435,10 @@ def noscript_html(results):
 
 
 PWA_MANIFEST = {
-    "name": "Family Flight Deals", "short_name": "Aviral Flights", "start_url": "./", "scope": "./",
+    "name": "Aviral Flights & Hotels", "short_name": "Aviral Travel", "start_url": "./", "scope": "./",
     "display": "standalone", "background_color": "#0e1116", "theme_color": "#0a66f0",
-    "icons": [{"src": "icon-192.png?v=2", "sizes": "192x192", "type": "image/png"},
-              {"src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
+    "icons": [{"src": "icon-192.png?v=3", "sizes": "192x192", "type": "image/png"},
+              {"src": "icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
 }
 
 SERVICE_WORKER = r"""// Family Flight Deals: offline copy + Web Push. Travel system tracker
@@ -1559,9 +1562,9 @@ CREDIT = "Program created by Aviral"
 DASHBOARD_TEMPLATE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Aviral Flights"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#171c24" media="(prefers-color-scheme:dark)">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" href="icon-192.png?v=2">
-<title>Family Flight Deals</title>
+<meta name="apple-mobile-web-app-title" content="Aviral Travel"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#171c24" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?v=3"><link rel="icon" type="image/png" href="icon-192.png?v=3">
+<title>Aviral Flights &amp; Hotels</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#141c26;--mute:#5d6a7a;--line:#e1e6ee;--acc:#0a66f0;--good:#0d8a4a;--bad:#c2410c;--warn:#a15c00;--hit:#e8f7ee;--pref:#7c3aed}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171c24;--ink:#e7ecf2;--mute:#95a2b3;--line:#273041;--acc:#5aa2ff;--good:#3fcf8a;--bad:#ff8a5c;--warn:#f0a43a;--hit:#13291f;--pref:#b794f6}}
@@ -1690,7 +1693,7 @@ S.rules=Object.assign(clone(DR),S.rules);S.rules.hidden_airlines=S.rules.hidden_
 ['hidden','near','watch'].forEach(f=>{if(!Array.isArray(S[f]))S[f]=DEF()[f]});
 if(!(+S.near_target>0))S.near_target=D.defaults.near_target;if(!(+S.alert_max>0))S.alert_max=D.defaults.alert_max;if(!Array.isArray(S.school))S.school=DEF().school;if(!S.visa||typeof S.visa!=='object')S.visa={};
 if(!S.push||typeof S.push!=='object')S.push={vapid_public:'',subs:[]};if(!Array.isArray(S.push.subs))S.push.subs=[];
-{const EP=EMB.push||{};if(!S.push.vapid_public&&EP.vapid_public)S.push=clone(EP);else if(EP.vapid_public&&EP.vapid_public===S.push.vapid_public)(EP.subs||[]).forEach(x=>{if(!S.push.subs.some(y=>y.endpoint===x.endpoint))S.push.subs.push(x)})}
+{const EP=EMB.push||{};if(!S.push.vapid_public&&EP.vapid_public)S.push=clone(EP);else if(EP.vapid_public&&EP.vapid_public===S.push.vapid_public)(EP.subs||[]).forEach(x=>{if(LS.get('fft-revoked',[]).indexOf(x.endpoint)<0&&!S.push.subs.some(y=>y.endpoint===x.endpoint))S.push.subs.push(x)})}
 const R=()=>S.rules;
 const defF=()=>({tiers:Object.keys(D.tiers),month:'',q:'',maxPrice:0,below:false,showHidden:false});
 let F=Object.assign(defF(),LS.get('fft3-filters',{}));if(!F.tv){if(F.tiers.indexOf('hard')<0)F.tiers.push('hard');F.tv=1}
@@ -2021,30 +2024,51 @@ function schoolPanel(){return'<h2>\uD83C\uDF92 School holidays</h2><div class="p
  +'<div class="inl"><button class="btn sm" data-act="schadd">+ Add a break</button><button class="btn sm ghost" data-act="schreset">Reset to UAE 2026\u201327</button></div></div>'}
 function pushPanel(){const P=S.push,sup=!!SWREG&&'PushManager'in window&&'Notification'in window,mine=LS.get('fft-mysub',''),on=!!mine&&P.subs.some(x=>x.endpoint===mine),priv=LS.get('fft-vapid-priv',''),gh=GH.repo&&GH.token;
  let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> when a round trip for '+PAX+' is '+fmt(S.alert_max)+' or less, nonstop or 1 short stop: your \u2b50 priority routes'+(S.alert_super!==false?' and \uD83D\uDD25 super deals to easy-visa places':'')+'. Free Web Push: no extra app.</div>';
- if(!sup){h+='<div class="note" style="margin:10px 0 0">'+(IOS&&!STANDALONE?'<b>iPhone:</b> open this page in <b>Safari</b> \u2192 Share \u2192 <b>Add to Home Screen</b>. Then open <b>Aviral Flights</b> from the Home Screen and come back here (iOS 16.4+).':(location.protocol!=='https:'?'Push needs the GitHub Pages (https) link of this dashboard.':'This browser does not support Web Push.'))+'</div></div>';return h}
+ if(!sup){h+='<div class="note" style="margin:10px 0 0">'+(IOS&&!STANDALONE?'<b>iPhone:</b> open this page in <b>Safari</b> \u2192 Share \u2192 <b>Add to Home Screen</b>. Then open <b>Aviral Travel</b> from the Home Screen and come back here (iOS 16.4+).':(location.protocol!=='https:'?'Push needs the GitHub Pages (https) link of this dashboard.':'This browser does not support Web Push.'))+'</div></div>';return h}
  h+='<table style="margin-top:8px"><tr><td>This device</td><td class="n">'+(on?'<span class="ok">\u2713 on</span>':'<span class="muted">off</span>')+'</td></tr>'
  +'<tr><td>Devices signed up</td><td class="n">'+P.subs.length+'</td></tr>'
  +'<tr><td>Server key (GitHub secret)</td><td class="n">'+(D.push_server?'<span class="ok">\u2713 set</span>':'<span class="no">\u2717 not set</span>')+'</td></tr>'
  +'<tr><td>Daily email '+esc(D.email_time||'')+' GST</td><td class="n">'+(D.email_on?'<span class="ok">\u2713 on</span>'+(D.last_email?' <span class="muted small">last '+esc(D.last_email)+'</span>':''):'<span class="no">\u2717 not set</span>')+'</td></tr></table>';
+ if(!gh&&GP&&GP.vapid_public)return h+'</table>'+guestPanel(mine)+'</div>';
  if(!gh)h+='<div class="note" style="margin:10px 0 0">First connect GitHub below'+(STANDALONE?' (the Home Screen app has its own storage: enter the repo and token again here)':'')+', so the cloud scan knows about this device.</div>';
  if(!P.vapid_public)h+='<div class="inl"><button class="btn pri" data-act="vkeys">1. Create push keys (one time)</button></div>';
  else h+='<div class="inl">'+(on?'<button class="btn" data-act="pushoff">Turn off on this device</button>':'<button class="btn pri" data-act="pushon">\uD83D\uDD14 Enable on this '+esc(devName())+'</button>')+'<button class="btn" data-act="pushtest">Send test push</button></div>';
+ if(P.vapid_public&&gh){h+=P.subs.map((x,i)=>'<div class="alt"><span>'+esc(x.name||'Device')+(x.endpoint===mine?' (this one)':'')+' <span class="muted">'+(x.until?(Date.parse(x.until)>Date.now()?'until '+gst(x.until,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'expired'):'no end date')+'</span></span>'+(x.endpoint===mine?'':'<button class="btn sm danger" data-act="devrm" data-i="'+i+'">Remove</button>')+'</div>').join('')
+  +'<details class="more" data-k="adddev"'+(OPEN.has('adddev')?' open':'')+'><summary>+ Add another phone</summary><div class="muted small" style="margin-top:6px">On that phone: open this app from its Home Screen \u2192 Settings \u2192 Notifications \u2192 Allow, then send you the request. Paste the whole message here.</div><textarea id="devcode" placeholder="Paste the request message" style="min-height:64px;margin-top:6px"></textarea><div class="inl"><button class="btn pri" data-act="devok" data-v="0">Approve</button><button class="btn" data-act="devok" data-v="1">For 1 day</button></div></details>'}
  if(priv)h+='<div class="lbl" style="margin-top:12px">2. Private key: copy it into GitHub \u2192 repo <b>Settings \u2192 Secrets and variables \u2192 Actions \u2192 New repository secret</b>, name <code>VAPID_PRIVATE_KEY</code></div><div class="keybox">'+esc(priv)+'</div>'
   +'<div class="inl"><button class="btn sm" data-act="copykey">Copy key</button><button class="btn sm ghost" data-act="forgetkey">I saved it: remove from this browser</button></div>';
  if(P.vapid_public)h+='<div class="inl"><button class="btn sm ghost danger" data-act="vkeys">New keys (signs out all devices)</button></div>';
  return h+'</div>'}
+/* A phone without the GitHub token asks for alerts; the owner pastes its request and approves it. */
+let GP=null;
+async function guestLoad(){const rp=GH.repo||autoRepo();if(GH.token||!rp||SRV)return;const old=JSON.stringify(GP);if(!GP&&S.push.vapid_public)GP=clone(S.push);
+ try{const r=await fetch('https://raw.githubusercontent.com/'+rp+'/'+(GH.branch||'main')+'/settings.json?t='+Date.now());if(r.ok)GP=(await r.json()).push||GP}catch(e){}
+ if(TAB==='settings'&&JSON.stringify(GP)!==old&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))render()}
+function guestPanel(mine){const x=((GP||{}).subs||[]).find(y=>y.endpoint===mine),ok=x&&!(x.until&&Date.parse(x.until)<Date.now()),req=LS.get('fft-req','');
+ if(ok)return'<div class="note" style="margin:10px 0 0"><span class="ok">\u2713 Approved.</span> This phone gets the alerts'+(x.until?' until '+gst(x.until,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'.</div><div class="inl"><button class="btn" data-act="pushoff">Turn off on this device</button></div>';
+ if(mine&&req)return'<div class="small" style="margin-top:10px"><b>Step 2 of 2:</b> send this request to Aviral, who approves it. This phone gets the alerts after that.</div><div class="inl"><button class="btn pri" data-act="reqsend">Send request</button><button class="btn" data-act="reqcopy">Copy</button></div>';
+ return'<div class="small" style="margin-top:10px"><b>Step 1 of 2:</b> let this phone show alerts.</div><div class="inl"><button class="btn pri" data-act="reqon">\uD83D\uDD14 Allow on this '+esc(devName())+'</button></div>'}
+async function subscribe(key){const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications are blocked. iPhone: Settings \u2192 Notifications \u2192 Aviral Travel \u2192 Allow.',8000);return null}
+ const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ if(sub&&sub.options&&sub.options.applicationServerKey&&b64u(new Uint8Array(sub.options.applicationServerKey))!==key){await sub.unsubscribe();sub=null}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(key)});return sub.toJSON()}
+async function reqOn(){try{const j=await subscribe(GP.vapid_public);if(!j)return;LS.set('fft-mysub',j.endpoint);
+ LS.set('fft-req','Please allow flight and hotel alerts on my '+devName()+'. Copy this whole message into the app: Settings > Notifications > Add another phone.\n\nFFT1.'+b64u(new TextEncoder().encode(JSON.stringify({e:j.endpoint,p:j.keys.p256dh,a:j.keys.auth,n:devName(),v:GP.vapid_public.slice(0,16)}))));render()}catch(e){toast('Could not enable alerts: '+e.message,8000)}}
+async function reqSend(){const t=LS.get('fft-req','');if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else toast(await copyText(t)?'Request copied: paste it in a message':'Copy failed',5000)}
+async function devOk(days){const m=(($('#devcode')||{}).value||'').match(/FFT1\.([A-Za-z0-9_-]+)/);let c=null;try{c=JSON.parse(new TextDecoder().decode(ub64(m[1])))}catch(e){}
+ if(!c||!/^https:\/\//.test(c.e||'')||!c.p||!c.a){toast('That is not a full request message. Copy all of it and paste again.',6000);return}
+ if(c.v!==S.push.vapid_public.slice(0,16)){toast('That request was made with older keys. Ask for a new one.',6000);return}
+ const nm=String(c.n||'Phone').slice(0,20),old=S.push.subs.filter(x=>x.endpoint!==c.e),sub={endpoint:c.e,keys:{p256dh:c.p,auth:c.a},name:nm+' '+(old.length+1)};if(days)sub.until=new Date(Date.now()+days*864e5).toISOString();
+ LS.set('fft-revoked',LS.get('fft-revoked',[]).filter(x=>x!==c.e));S.push.subs=old.concat([sub]);touch();await sync();render();if(!dirty)toast('Approved \u2713 Tap Send test push to check both phones.',7000)}
+async function devRm(i){const x=S.push.subs[i];if(!x||!confirm('Stop alerts on '+(x.name||'this device')+'?'))return;LS.set('fft-revoked',LS.get('fft-revoked',[]).concat([x.endpoint]).slice(-50));S.push.subs.splice(i,1);touch();await sync();render();if(!dirty)toast('Removed: it gets no more alerts.')}
 async function makeKeys(){if(S.push.subs.length&&!confirm('New keys sign out all '+S.push.subs.length+' device(s). Continue?'))return;
  const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
  S.push={vapid_public:b64u(new Uint8Array(await crypto.subtle.exportKey('raw',k.publicKey))),subs:[]};LS.set('fft-vapid-priv',(await crypto.subtle.exportKey('jwk',k.privateKey)).d);LS.set('fft-mysub','');touch();render();
  toast('Keys created \u2713 Copy the private key into GitHub, then tap Enable.',8000)}
 async function pushOn(){try{if(!(GH.repo&&GH.token)){toast('Connect GitHub first (below).',6000);return}
- const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications are blocked. iPhone: Settings \u2192 Notifications \u2192 Aviral Flights \u2192 Allow.',8000);return}
- const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
- if(sub&&sub.options&&sub.options.applicationServerKey&&b64u(new Uint8Array(sub.options.applicationServerKey))!==S.push.vapid_public){await sub.unsubscribe();sub=null}
- if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(S.push.vapid_public)});
- const j=sub.toJSON();S.push.subs=S.push.subs.filter(x=>x.endpoint!==j.endpoint).concat([{endpoint:j.endpoint,keys:j.keys,name:devName()}]);LS.set('fft-mysub',j.endpoint);touch();await sync();render();
+ const j=await subscribe(S.push.vapid_public);if(!j)return;LS.set('fft-revoked',LS.get('fft-revoked',[]).filter(x=>x!==j.endpoint));S.push.subs=S.push.subs.filter(x=>x.endpoint!==j.endpoint).concat([{endpoint:j.endpoint,keys:j.keys,name:devName()}]);LS.set('fft-mysub',j.endpoint);touch();await sync();render();
  toast('\uD83D\uDD14 Push is on for this '+devName()+' \u2713',5000)}catch(e){toast('Could not enable push: '+e.message,8000)}}
-async function pushOff(){try{const mine=LS.get('fft-mysub','');const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
+async function pushOff(){try{const mine=LS.get('fft-mysub','');const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();if(!GH.token){LS.set('fft-mysub','');LS.set('fft-req','');render();toast('Alerts turned off on this device');return}
  S.push.subs=S.push.subs.filter(x=>x.endpoint!==mine&&(!sub||x.endpoint!==sub.endpoint));LS.set('fft-mysub','');touch();await sync();render();toast('Push turned off on this device')}catch(e){toast(e.message,6000)}}
 function exportS(){return{version:3,saved_at:S.saved_at||new Date().toISOString(),alert_max:+S.alert_max||D.defaults.alert_max,alert_super:S.alert_super!==false,push:S.push,true_cost:!!S.true_cost,visa:S.visa,school:S.school,mode:S.mode,budget:S.budget,targets:S.targets,hidden:S.hidden,near:S.near,near_v:2,near_target:+S.near_target||D.defaults.near_target,watch:S.watch,drop_pct:S.drop_pct,rules:S.rules,hotels:S.hotels}}
 function renderSettings(){const r=R(),where=SRV?'Connected to the tracker on this device: Save and Search work directly.':(GH.repo&&GH.token?'GitHub connected: Save commits settings.json; Search starts the GitHub workflow.':'Offline file: Save copies your settings so you can paste them into settings.json.');
@@ -2097,7 +2121,7 @@ const code3=v=>{const m=String(v||'').toUpperCase().match(/[A-Z0-9]{3}/);return 
 function act(a,ds,el){const r=R();if(/^h(beach|fri|area|more|run|add|rm|tgt|bud|bf|age)$/.test(a)){hAct(a,ds,el);return}switch(a){
  case'cur':{CUR=CUR==='INR'?BASE:'INR';LS.set('fft-cur',CUR);const y=window.scrollY;render();window.scrollTo(0,y);
   toast('Prices in '+(CUR==='INR'?'Indian rupees':CUR)+' \u00b7 1 AED = \u20B9'+FXR.INR.toFixed(2)+(D.fx&&D.fx.date?' ('+fd(D.fx.date)+')':' (approx.)'),3500);break}
- case'tab':TAB=ds.v;LS.set('fft3-tab',TAB);render();window.scrollTo(0,0);break;
+ case'tab':TAB=ds.v;LS.set('fft3-tab',TAB);render();window.scrollTo(0,0);if(TAB==='settings')guestLoad();break;
  case'mode':S.mode=ds.v;touch();render();break;
  case'neart':{const v=Math.round(ux(+el.value));if(v>0){S.near_target=v;touch()}rerender();break}
  case'almax':if(+el.value>0){S.alert_max=Math.round(ux(+el.value));touch();render()}break;
@@ -2147,6 +2171,7 @@ function act(a,ds,el){const r=R();if(/^h(beach|fri|area|more|run|add|rm|tgt|bud|
  case'rules':r.use_for_alerts=!r.use_for_alerts;touch();render();break;
  case'drop':if(+el.value>0&&+el.value<100){S.drop_pct=Math.round(+el.value);touch();render()}break;
  case'sync':sync();break;case'run':runNow('scan');break;case'pushtest':runNow('test');break;
+ case'reqon':reqOn();break;case'reqsend':reqSend();break;case'reqcopy':copyText(LS.get('fft-req','')).then(ok=>toast(ok?'Copied \u2713':'Copy failed'));break;case'devok':devOk(+ds.v);break;case'devrm':devRm(+ds.i);break;
  case'vkeys':makeKeys().catch(e=>toast('Key error: '+e.message,6000));break;case'pushon':pushOn();break;case'pushoff':pushOff();break;
  case'copykey':copyText(LS.get('fft-vapid-priv','')).then(ok=>toast(ok?'Key copied \u2713':'Select the key and copy it'));break;
  case'forgetkey':if(confirm('Saved it as the VAPID_PRIVATE_KEY secret in GitHub?')){LS.set('fft-vapid-priv','');render()}break;
@@ -2225,7 +2250,7 @@ const TABS=[['deals','\u2708\ufe0f','Flights'],['hotels','\uD83C\uDFE8','Hotels'
 function render(){updTop();$('#app').innerHTML=header()+'<div id="body"></div>';
  $('#nav').innerHTML=TABS.map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('');
  ({deals:renderDeals,hotels:renderHotels,targets:renderTargets,history:renderHistory,settings:renderSettings}[TAB]||renderDeals)()}
-render();watchScan();
+render();watchScan();if(TAB==='settings')guestLoad();
 })();
 </script></body></html>"""
 
@@ -2302,6 +2327,8 @@ def clean_settings(s):
                 eps.add(ep)
                 subs.append({"endpoint": ep, "keys": {"p256dh": str(k["p256dh"])[:200], "auth": str(k["auth"])[:100]},
                              "name": str(x.get("name") or "")[:40]})
+                if re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z", str(x.get("until") or "")):
+                    subs[-1]["until"] = x["until"]  # approved for a limited time
         except Exception:
             continue
     if isinstance(s.get("hotels"), dict):  # Hotels tab (used by hotel_tracker.py)
