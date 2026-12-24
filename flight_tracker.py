@@ -40,6 +40,7 @@ Usage:
 """
 
 import argparse
+import base64
 import concurrent.futures
 import csv
 import datetime as dt
@@ -982,12 +983,26 @@ def link_skyscanner(o):
         CONFIG["adults"])
     if kids:
         url += "&childrenv2=" + kids
-    return url
+    return url + "&currency=%s&market=AE&locale=en-GB" % CONFIG["currency"]
+
+
+def google_flights(*legs):
+    """Google Flights search with the airports, dates and family filled in. legs: (from, to, date), one or two."""
+    def field(f, b):
+        return bytes(([(f << 3 | 2) & 127 | 128, f >> 4] if f > 15 else [f << 3 | 2]) + [len(b)]) + b
+
+    def airport(c):
+        return b"\x08\x01" + field(2, c.encode())
+    b = b"\x08\x1c\x10\x02" + b"".join(
+        field(3, field(2, d.isoformat().encode()) + field(13, airport(o)) + field(14, airport(t))) for o, t, d in legs)
+    b += b"\x40\x01" * CONFIG["adults"] + b"\x40\x02" * n_children() + b"\x48\x01\x70\x01"
+    b += field(16, b"\x08" + b"\xff" * 9 + b"\x01") + b"\x98\x01" + (b"\x01" if len(legs) == 2 else b"\x02")
+    return "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=%s&tfs=%s" % (
+        CONFIG["currency"], base64.urlsafe_b64encode(b).decode().rstrip("="))
 
 
 def link_google_ow(origin, dest, day):
-    q = "Flights from %s to %s on %s one way for %d adults and %d child" % (origin, dest, day.isoformat(), CONFIG["adults"], n_children())
-    return "https://www.google.com/travel/flights?hl=en&curr=%s&q=%s" % (CONFIG["currency"], urllib.parse.quote(q))
+    return google_flights((origin, dest, day))
 
 
 def link_google(o):
@@ -996,15 +1011,13 @@ def link_google(o):
         return v["url"]
     if o.get("pair"):
         return link_google_ow(o["origin"], o["dest"], o["dep"])
-    q = "Flights from %s to %s on %s through %s for %d adults and %d child" % (
-        o["origin"], o["dest"], o["dep"].isoformat(), o["ret"].isoformat(), CONFIG["adults"], n_children())
-    return "https://www.google.com/travel/flights?hl=en&curr=%s&q=%s" % (CONFIG["currency"], urllib.parse.quote(q))
+    return google_flights((o["origin"], o["dest"], o["dep"]), (o["dest"], o["origin"], o["ret"]))
 
 
 def link_aviasales(o):
     pax = "%d%s" % (CONFIG["adults"], n_children() or "")
-    return "https://www.aviasales.com/search/%s%s%s%s%s" % (
-        o["origin"], o["dep"].strftime("%d%m"), o["dest"], o["ret"].strftime("%d%m"), pax)
+    return "https://www.aviasales.com/search/%s%s%s%s%s?currency=%s" % (  # lower case only
+        o["origin"], o["dep"].strftime("%d%m"), o["dest"], o["ret"].strftime("%d%m"), pax, CONFIG["currency"].lower())
 
 
 # =============================================================================
@@ -1730,12 +1743,17 @@ const isNear=k=>{const m=D.dests[k];return!!m&&S.near.indexOf(m.dq)>=0};
 function stopsTxt(x){if(!(x.so+x.sb))return'Direct both ways';const l=Math.max(x.lo,x.lb);return'Stops '+x.so+' out / '+x.sb+' back'+(l?' \u00b7 ~'+hm(l)+' layover':'')}
 function ago(iso){if(!iso)return'never';const s=(Date.now()-Date.parse(iso))/1e3;if(s<90)return'just now';if(s<5400)return Math.round(s/60)+' min ago';if(s<129600)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' days ago'}
 const ymd6=s=>s.slice(2,4)+s.slice(5,7)+s.slice(8,10),dm=s=>s.slice(8,10)+s.slice(5,7);
-function sky(x){if(isRU(x))return avia(x);let u='https://www.skyscanner.ae/transport/flights/'+x.o.toLowerCase()+'/'+x.d.toLowerCase()+'/'+ymd6(x.dep)+'/'+ymd6(x.ret)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=1';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u}
-function gow(o,d,day){return'https://www.google.com/travel/flights?hl=en&curr='+CUR+'&q='+encodeURIComponent('Flights from '+o+' to '+d+' on '+day+' one way for '+D.adults+' adults and '+NK+' child')}
-function skyow(o,d,day){if(isRU({o:o,d:d}))return aviaow(o,d,day);let u='https://www.skyscanner.ae/transport/flights/'+o.toLowerCase()+'/'+d.toLowerCase()+'/'+ymd6(day)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=0';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u}
-const RUS=new Set('MOW SVO DME VKO ZIA LED KZN AER SVX OVB UFA KUF VOG MRV KRR ROV MCX GRV KGD KJA IKT VVO KHV CEK GOJ PEE TJM OMS'.split(' ')),isRU=x=>RUS.has(x.o)||RUS.has(x.d),aviaow=(o,d,day)=>'https://www.aviasales.com/search/'+o+dm(day)+d+D.adults+(NK||'');
-function goog(x){if(isRU(x)&&!x.pr)return avia(x);if(x.lu)return x.lu;if(x.pr)return gow(x.o,x.d,x.dep);return'https://www.google.com/travel/flights?hl=en&curr='+CUR+'&q='+encodeURIComponent('Flights from '+x.o+' to '+x.d+' on '+x.dep+' through '+x.ret+' for '+D.adults+' adults and '+NK+' child')}
-const avia=x=>'https://www.aviasales.com/search/'+x.o+dm(x.dep)+x.d+dm(x.ret)+D.adults+(NK||'');
+function sky(x){if(isRU(x))return avia(x);let u='https://www.skyscanner.ae/transport/flights/'+x.o.toLowerCase()+'/'+x.d.toLowerCase()+'/'+ymd6(x.dep)+'/'+ymd6(x.ret)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=1';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u+skc()}
+/* every booking link opens in the currency picked in the app */
+const skc=()=>'&currency='+CUR+'&market=AE&locale=en-GB',avc=()=>'?currency='+CUR.toLowerCase();
+function gfl(L){const F=(f,b)=>(f>15?[(f<<3|2)&127|128,f>>4]:[f<<3|2]).concat(b.length,b),T=x=>x.split('').map(c=>c.charCodeAt(0)),A=c=>[8,1].concat(F(2,T(c)));let b=[8,28,16,2];
+ L.forEach(l=>{b=b.concat(F(3,F(2,T(l[2])).concat(F(13,A(l[0])),F(14,A(l[1])))))});for(let i=0;i<D.adults;i++)b.push(64,1);for(let i=0;i<NK;i++)b.push(64,2);
+ b=b.concat([72,1,112,1],F(16,[8,255,255,255,255,255,255,255,255,255,1]),[152,1,L.length>1?1:2]);return'https://www.google.com/travel/flights/search?hl=en&gl=ae&curr='+CUR+'&tfs='+b64u(new Uint8Array(b))}
+function gow(o,d,day){return gfl([[o,d,day]])}
+function skyow(o,d,day){if(isRU({o:o,d:d}))return aviaow(o,d,day);let u='https://www.skyscanner.ae/transport/flights/'+o.toLowerCase()+'/'+d.toLowerCase()+'/'+ymd6(day)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=0';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u+skc()}
+const RUS=new Set('MOW SVO DME VKO ZIA LED KZN AER SVX OVB UFA KUF VOG MRV KRR ROV MCX GRV KGD KJA IKT VVO KHV CEK GOJ PEE TJM OMS'.split(' ')),isRU=x=>RUS.has(x.o)||RUS.has(x.d),aviaow=(o,d,day)=>'https://www.aviasales.com/search/'+o+dm(day)+d+D.adults+(NK||'')+avc();
+function goog(x){if(isRU(x)&&!x.pr)return avia(x);if(x.lu)return x.lu;if(x.pr)return gow(x.o,x.d,x.dep);return gfl([[x.o,x.d,x.dep],[x.d,x.o,x.ret]])}
+const avia=x=>'https://www.aviasales.com/search/'+x.o+dm(x.dep)+x.d+dm(x.ret)+D.adults+(NK||'')+avc();
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||3200)}
 const hist=k=>D.history[k]||[];
 function trend(k){const h=hist(k);if(h.length<2)return null;const a=h[h.length-2][1],b=h[h.length-1][1],lo=Math.min.apply(null,h.map(e=>e[1]));return{pct:(b-a)/a*100,low:b<=lo&&h.length>2}}

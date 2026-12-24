@@ -90,6 +90,7 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 - Once a day, with the morning scan, every signed-up phone gets one summary push: best flights, priority routes and hotels (Settings → Notifications → Morning summary).
 - Push alerts: a favourite at or below its target, or a hotel rated 4.2+ that drops into the budget.
 - Source: Xotelo (free, no key, unofficial). It gives room prices for 2 adults only, with no breakfast, child or tax details, so confirm on the booking site: links open Google Hotels with the date and family filled in (Booking.com search links open an empty page).
+- Flight links carry the airports, dates, family and the currency picked in the app (AED or INR).
 - Labels (beach hotel, beach resort, desert resort, resort, near the beach, city) come from the name and map position.
 
 ## 2. Get your free keys (10 min)

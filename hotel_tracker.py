@@ -39,7 +39,6 @@ CFG = {
     "value_hotels": 45,            # cheapest well-rated hotels followed every day
     "discover_per_day": 140,       # part of the shortlist price-checked per daily scan
     "keep_days": 10,               # forget a price that was not seen again for this long
-    "drop_pct": 20,
     "realert_days": 7,
     "max_push": 4,
 }
@@ -104,9 +103,9 @@ def kind_of(name, typ, lat, lon):
     beach = bool(re.search(r"\bbeach\b", n)) and not re.search(r"creek beach|beach walk|beach view", n)
     if resort and (beach or near_coast(lat, lon, 0.6)):
         return "br"
-    if beach or near_coast(lat, lon, 0.3):
+    if beach:
         return "bh"
-    return "r" if resort else "nb" if near_coast(lat, lon) else "c"
+    return "r" if resort else "nb" if near_coast(lat, lon, 0.6) else "c"
 
 
 def area_of(url):
@@ -261,7 +260,6 @@ def find_alerts(st, cat, S, today):
         if not c or not h:
             continue
         was, target = prev.get(k), (fav.get(k) or {}).get("t") or S["budget"]
-        drop = bool(was and c[0] <= was * (1 - CFG["drop_pct"] / 100.0))
         p, d = preferred(st, k, target)
         if p > target or (k not in fav and not (h["r"] >= 4.2 and was and was > target)):
             continue
@@ -273,7 +271,7 @@ def find_alerts(st, cat, S, today):
         out.append((k in fav, p, {"title": "\U0001F3E8 %s AED %d est." % (h["n"], p),
                                   "body": "%s, 1 night \u00b7 %s%s%s \u00b7 %s \u00b7 check taxes and breakfast" % (
                                       day.strftime("%a %d %b %y"), h["a"], KINDS.get(h.get("g"), ""), " \u00b7 rated %s" % h["r"] if h["r"] else "",
-                                      "%d%% cheaper than before" % round(100 - 100.0 * c[0] / was) if drop else "at or under your AED %d target" % target),
+                                      "at or under your AED %d target" % target),
                                   "url": "./?tab=hotels", "tag": "hotel:" + k}))
     st["best"] = {**prev, **{k: cheapest(st, k)[0] for k in st["prices"] if cheapest(st, k)}}
     out.sort(key=lambda x: (not x[0], x[1]))
@@ -316,6 +314,9 @@ def scan(args):
     S = clean(settings.get("hotels"))
     if not any("g" in h for h in st["catalogue"].values()) or str(today - dt.timedelta(days=7)) >= st.get("cat_date", ""):
         st["catalogue"], st["cat_date"] = catalogue(st["catalogue"]), str(today)
+    for h in st["catalogue"].values():  # older lists called every hotel by the coast a beach hotel
+        if h.get("g") == "bh" and "beach" not in h["n"].lower():
+            h["g"] = "nb"
     cat = dict(st["catalogue"])
     if not cat:
         log("! The hotel price source did not answer. Nothing changed.")
