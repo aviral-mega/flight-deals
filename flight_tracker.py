@@ -1486,7 +1486,7 @@ CREDIT = "Program created by Aviral"
 DASHBOARD_TEMPLATE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Aviral Flights"><meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-title" content="Aviral Flights"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#171c24" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
 <title>Family Flight Deals</title>
 <style>
@@ -1563,6 +1563,15 @@ code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);border:1px so
 .calg a span{display:block;font-size:9.5px;font-weight:400;color:var(--mute)}
 .cc.l0{background:rgba(16,160,80,.30)}.cc.l1{background:rgba(120,190,60,.24)}.cc.l2{background:rgba(240,190,40,.24)}.cc.l3{background:rgba(240,130,40,.26)}.cc.l4{background:rgba(220,50,50,.22)}
 .cc.hb{box-shadow:0 0 0 2px var(--good) inset}.cc.sc:after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px;background:#7c3aed}
+.rowc{padding:0;margin:5px 0;border-radius:11px}.rowc>summary{list-style:none;cursor:pointer;padding:7px 11px}.rowc>summary::-webkit-details-marker{display:none}
+.l1,.l2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.l1 .city,.l2>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.l1 .city{font-size:14.5px;line-height:20px}.l1 .city .muted{font-weight:400}.ic{font-size:11px;letter-spacing:1px}
+.l1 .price{font-size:16px;line-height:20px;flex-shrink:0}.l2{font-size:12px;line-height:16px;color:var(--mute)}.l2>span:last-child{flex-shrink:0}.rowc.hit{box-shadow:none;border-left:3px solid var(--good);border-color:var(--line) var(--line) var(--line) var(--good)}
+.l2 i{font-style:normal}@media(max-width:400px){.l2 i{display:none}.l2{font-size:11px;gap:4px}}.rowc[open]{border-color:var(--acc)}.cbody{padding:0 11px 10px;border-top:1px solid var(--line)}.cbody>.meta:first-child{margin-top:7px}
+header{align-items:center;flex-wrap:nowrap;padding:7px 0 3px}h1{font-size:18px}.hbtn .btn{padding:5px 9px;font-size:13px}.hbtn .curt{padding:2px}.curt b{padding:3px 7px}.scanbar{font-size:12px;margin:0 2px 2px}
+.sbar{padding:7px;margin:5px 0}.sbar .btn{padding:8px 11px;flex-shrink:0}.srow .sside:has(.sfull){flex:0 0 auto}.sfull{padding:9px 10px}.swap{width:34px;height:34px;font-size:16px}
+.chips.top{padding:3px 0;align-items:center}.chips.top .seg{width:auto;flex-shrink:0;border-radius:999px}.chips.top .seg button{padding:4px 10px;font-size:13px;white-space:nowrap}
+.panel{padding:8px 11px;margin:5px 0;border-radius:11px}.panel>summary{font-size:14px}.panel>summary .muted{font-weight:400}h2.sec{margin:12px 2px 4px;font-size:15px}.alp .panel{margin-top:10px}
+nav{padding-top:4px}nav button b{font-size:18px;line-height:22px}#topbar{background:var(--card);color:var(--mute);border-bottom:1px solid var(--line)}#topbar b{color:var(--ink)}
 </style></head><body>
 <noscript>__NOSCRIPT__</noscript>
 <div id="topbar">✈️ Program created by <b>Aviral</b></div>
@@ -1683,18 +1692,16 @@ function nextScan(){const g=new Date(Date.now()+4*36e5),now=g.getUTCHours()*60+g
  if(!t.length)return'';const i=t.findIndex(x=>x>now);return i<0?D.schedule[0]+' tomorrow':D.schedule[i]}
 function scanLine(){const sc=LS.get('fft-scan',0);if(sc&&Date.now()-sc<30*6e4)return'<div class="scanbar on" id="scanbar">\u27F3 Scanning in the cloud\u2026 started '+Math.max(1,Math.round((Date.now()-sc)/6e4))+' min ago. This page refreshes when the new prices are live.</div>';
  const rn=D.runs||[],tr=D.today_runs||[],last=[rn.length?rn[rn.length-1].t:D.generated,tr[tr.length-1]].filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
- return'<div class="scanbar" id="scanbar">Last scan <b>'+(last?gst(last,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' GST</b> ('+ago(last)+')':'never</b>')
- +(tr.length>1?' \u00b7 today '+tr.map(t=>gst(t)).join(', '):'')+(nextScan()?' \u00b7 next '+nextScan()+' GST':'')+'</div>'}
+ return'<div class="scanbar" id="scanbar">Updated <b>'+(last?gst(last,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</b> ('+ago(last)+')':'never</b>')
+ +(nextScan()?' \u00b7 next '+nextScan()+' GST':'')+'</div>'}
 function header(){
- return'<header><div><h1>\u2708\ufe0f Flight Deals '+(D.demo?'<span class="demo">DEMO</span>':'')+'</h1><div class="sub">'+D.adults+' adults + '+NK+' child \u00b7 '+D.scan_months+' months \u00b7 3 scans/day</div></div>'
- +'<div class="hbtn"><button class="btn curt" data-act="cur" title="Show prices in AED or Indian rupees" aria-label="Currency: '+CUR+'"><b'+(CUR!=='INR'?' class="on"':'')+'>AED</b><b'+(CUR==='INR'?' class="on"':'')+'>\u20B9</b></button><button class="btn" data-act="run">\u27F3 Scan now</button><button id="savebtn" class="btn '+(dirty?'pri':'ghost')+'" data-act="sync">'+(dirty?'\u25CF Save':'Saved')+'</button></div></header>'+scanLine()}
+ return'<header><div><h1>Flight Deals '+(D.demo?'<span class="demo">DEMO</span>':'')+'</h1></div>'
+ +'<div class="hbtn"><button class="btn curt" data-act="cur" title="Show prices in AED or Indian rupees" aria-label="Currency: '+CUR+'"><b'+(CUR!=='INR'?' class="on"':'')+'>AED</b><b'+(CUR==='INR'?' class="on"':'')+'>\u20B9</b></button><button class="btn" data-act="run" aria-label="Scan now">\u27F3 Scan</button><button id="savebtn" class="btn '+(dirty?'pri':'ghost')+'" data-act="sync">'+(dirty?'\u25CF Save':'Saved')+'</button></div></header>'+scanLine()}
 
 function controls(){const r=R(),months=Array.from(new Set(OFF.map(x=>x.dep.slice(0,7)))).sort(),n=nActive(),dr=range(D.defaults.dash_min,D.defaults.dash_max);
  const cnt={};OFF.forEach(x=>{if(x.al)cnt[x.al]=(cnt[x.al]||0)+1});const als=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
- return seg('mode',[['family','Total price \u00b7 '+PAX+' passengers'],['adult','Price per person']],S.mode)
- +'<div class="budget">\uD83C\uDFAF Budget: total \u2264 <b>'+fmt(S.budget.family)+'</b> or per person \u2264 <b>'+fmt(S.budget.adult)+'</b> \u00b7 <span id="hitcount"></span></div>'
- +'<div class="chips">'+chipT('school','\uD83C\uDF92 School holidays only',r.school_only)+chipT('holiday','\uD83C\uDF89 Around public holidays',r.holiday_only)+chipT('truecost','\uD83D\uDCBC True cost: + bags & visa',S.true_cost)+'</div>'
- +'<details class="panel" id="fpanel"'+(LS.get('fft-fopen',false)?' open':'')+'><summary>\u2699\ufe0f Filters & budget'+(n?'<span class="count">'+n+'</span>':'')+'</summary><div class="grid">'
+ return'<div class="chips top">'+seg('mode',[['family','Total for '+PAX],['adult','Per person']],S.mode)+chipT('school','\uD83C\uDF92 School holidays',r.school_only)+chipT('holiday','\uD83C\uDF89 Public holidays',r.holiday_only)+chipT('truecost','\uD83D\uDCBC + bags & visa',S.true_cost)+'</div>'
+ +'<details class="panel" id="fpanel"'+(LS.get('fft-fopen',false)?' open':'')+'><summary>\u2699\ufe0f Filters'+(n?'<span class="count">'+n+'</span>':'')+' <span class="muted">\u2264 '+fmt(S.budget.family)+' or '+fmt(S.budget.adult)+' each \u00b7 <span id="hitcount"></span></span></summary><div class="grid">'
  +'<div class="ctl"><label>Budget: total for '+PAX+' ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="bfam" value="'+Math.round(cx(S.budget.family))+'"></div>'
  +'<div class="ctl"><label>Budget: per person ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="badult" value="'+Math.round(cx(S.budget.adult))+'"></div>'
  +'<div class="ctl full"><label>Departure days \u00b7 '+PREF.map(i=>WD[i]).join('/')+' preferred</label><div class="chips wrap">'+WD.map((w,i)=>'<button class="chip sm '+(r.weekdays.indexOf(i)>=0?'on':'')+'" data-act="wd" data-v="'+i+'">'+w+(PREF.indexOf(i)>=0?' \u2b50':'')+'</button>').join('')
@@ -1713,8 +1720,9 @@ function controls(){const r=R(),months=Array.from(new Set(OFF.map(x=>x.dep.slice
  +'<div class="ctl full"><button class="btn ghost" data-act="resetF">Reset filters</button><div class="muted small" style="margin-top:6px">'+(r.use_for_alerts?'Alerts use these days, trip length, layover and airline filters.':'Alerts use the script defaults (Settings).')+'</div></div>'
  +'</div></details>'}
 
+const pn=c=>c==='UAE'?'UAE':(D.places[c]||c);
 function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),pref=PREF.indexOf(b.wd)>=0,own=S.targets.dest[k],hid=S.hidden.indexOf(k)>=0;
- const title=w?esc(place(w.from))+' \u2192 '+esc(place(w.to)):esc(m.city)+(m.country&&m.country!==m.city?' <span class="muted">'+esc(m.country)+'</span>':'');
+ const ok=w?'w:'+w.from+w.to:k,title=w?esc(pn(w.from))+' \u2192 '+esc(pn(w.to)):m.group==='to_uae'?esc(dname(k)):esc(m.city)+(m.country&&m.country!==m.city?' <span class="muted">'+esc(m.country)+'</span>':'');
  let bd='';if(D.deals&&D.deals[k])bd+='<span class="b deal" title="'+esc(D.deals[k])+'">\uD83D\uDD25 DEAL</span>';if(pref)bd+='<span class="b pref">\u2b50 '+WD[b.wd]+' \u00b7 preferred day</span>';
  bd+='<span class="b t-'+m.tier+'">'+esc(D.tiers[m.tier]||m.tier)+'</span>';
  bd+=h?'<span class="b hit">\u2713 Under '+(own?'your target':'budget')+'</span>':'<span class="b">'+fmt(dv(fam(b)-lim))+' over '+(own?'target':'budget')+'</span>';
@@ -1730,10 +1738,11 @@ function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),
  const pb=pref?null:r.l.find(x=>PREF.indexOf(x.wd)>=0);
  const alts=r.l.slice(1,9).map(a=>'<div class="alt"><span>'+(PREF.indexOf(a.wd)>=0?'\u2b50':'')+WD[a.wd]+' '+fd(a.dep)+' \u2192 '+fd(a.ret)+' \u00b7 '+a.days+'d \u00b7 '+(a.so+a.sb?'1 stop':'direct')+(a.pr?' \u00b7 \u2702\ufe0f':'')+(a.sv?' \u00b7 \u26a1':'')+(w?' \u00b7 '+esc(a.o)+'\u2192'+esc(a.d):'')+'</span><a href="'+esc(goog(a))+'" target="_blank" rel="noopener">'+fmt(val(a))+'</a></div>').join('');
  const hp=hpts(k,1),lp=hpts(k,2);
- return'<div class="card'+(h?' hit':'')+'"><div class="row"><div><div class="city">'+title+'</div>'
- +'<div class="meta"><b>'+esc(b.o)+' \u2192 '+esc(b.d)+'</b>'+(b.pr&&(b.pr[0]!==b.d||b.pr[1]!==b.o)?' \u00b7 back <b>'+esc(b.pr[0])+' \u2192 '+esc(b.pr[1])+'</b>':'')+' \u00b7 '+WD[b.wd]+' '+fdy(b.dep)+' \u2192 '+WD[wdOf(b.ret)]+' '+fdy(b.ret)+' \u00b7 '+b.days+' days</div>'
- +'<div class="meta">'+stopsTxt(b)+(b.la?' \u00b7 '+esc(b.la):(b.al?' \u00b7 '+esc(an(b.al)):''))+(b.ly?' \u00b7 via '+esc(b.ly):'')+'</div></div>'
- +'<div class="pr"><div class="price">'+fmt(val(b))+'</div><div class="sub">'+(b.lp?'<span class="live">LIVE</span> ':'est. ')+unit()+'</div></div></div>'
+ const ic=(D.deals&&D.deals[k]?'\uD83D\uDD25':'')+(pref?'\u2b50':'')+(b.pr?'\u2702\ufe0f':'')+(b.sv?'\u26a1':'')+(schoolFit(b.dep,b.ret)?'\uD83C\uDF92':'')+(holIn(b.dep,b.ret,hcc(k)).length?'\uD83C\uDF89':'');
+ return'<details class="card rowc'+(h?' hit':'')+'" data-k="c:'+esc(ok)+'"'+(OPEN.has('c:'+ok)?' open':'')+'><summary><div class="l1"><span class="city">'+title+(ic?' <span class="ic">'+ic+'</span>':'')+'</span><span class="price">'+fmt(val(b))+'</span></div>'
+ +'<div class="l2"><span>'+esc(b.o)+'\u2192'+esc(b.d)+' \u00b7 '+WD[b.wd]+' '+fd(b.dep)+' \u2013 '+fd(b.ret)+' \u00b7 '+b.days+'d \u00b7 '+(b.so+b.sb?(Math.max(b.so,b.sb)>1?Math.max(b.so,b.sb)+' stops':'1 stop'):'direct')+'</span><span class="'+(h?'ok':'')+'">'+(b.lp?'LIVE':h?'\u2713<i> in budget</i>':fmt(dv(fam(b)-lim))+' over')+'</span></div></summary>'
+ +'<div class="cbody"><div class="meta"><b>'+esc(b.o)+' \u2192 '+esc(b.d)+'</b>'+(b.pr&&(b.pr[0]!==b.d||b.pr[1]!==b.o)?' \u00b7 back <b>'+esc(b.pr[0])+' \u2192 '+esc(b.pr[1])+'</b>':'')+' \u00b7 '+WD[b.wd]+' '+fdy(b.dep)+' \u2192 '+WD[wdOf(b.ret)]+' '+fdy(b.ret)+' \u00b7 '+b.days+' days</div>'
+ +'<div class="meta">'+stopsTxt(b)+(b.la?' \u00b7 '+esc(b.la):(b.al?' \u00b7 '+esc(an(b.al)):''))+(b.ly?' \u00b7 via '+esc(b.ly):'')+' \u00b7 '+(b.lp?'<span class="live">LIVE</span> ':'est. ')+unit()+'</div>'
  +'<div class="badges">'+bd+'</div>'+(D.deals&&D.deals[k]?'<div class="prefalt" style="color:#e11d48">'+esc(D.deals[k])+'</div>':'')
  +(pb?'<div class="prefalt">\u2b50 Best on '+PREF.map(i=>WD[i]).join('/')+': <a href="'+esc(goog(pb))+'" target="_blank" rel="noopener">'+fmt(val(pb))+' \u00b7 '+WD[pb.wd]+' '+fd(pb.dep)+' \u2192 '+fd(pb.ret)+'</a> (+'+fmt(val(pb)-val(b))+')</div>':'')
  +(hp.length>1?chart([{pts:hp,color:COL[m.group]||'#888'}],{mini:true,w:300,h:30}):'')
@@ -1747,7 +1756,7 @@ function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),
  +(D.calib&&D.calib[k]?'<div class="muted small">Family estimate \u00d7'+D.calib[k].toFixed(2)+', learned from live Google Flights checks on this route.</div>':'')
  +'<div class="inl"><label class="lbl">My target for '+esc(m.city)+' ('+(S.mode==='adult'?'per person':'total')+')</label><input type="number" inputmode="numeric" data-act="dtarget" data-k="'+esc(k)+'" value="'+(own?Math.round(cx(dv(own))):'')+'" placeholder="budget"></div>'
  +'<div class="inl">'+(w&&wi<0?(S.watch.some(x=>x.from===w.from&&x.to===w.to)?'<span class="muted small">\u2b50 In your watchlist</span>':'<button class="btn sm" data-act="addwq" data-f="'+esc(w.from)+'" data-t="'+esc(w.to)+'">\u2b50 Add to watchlist</button>'):w?'<button class="btn sm danger" data-act="rmw" data-i="'+wi+'">Remove from watchlist</button>':'<button class="btn sm ghost" data-act="hide" data-k="'+esc(k)+'">'+(hid?'Unhide':'Hide')+'</button><button class="btn sm ghost" data-act="addwk" data-k="'+esc(k)+'">\u2b50 Add to watchlist</button>')+'</div>'
- +'<div class="muted small" style="margin-top:8px">Visa: '+esc(m.visa)+'</div></details></div>'}
+ +'<div class="muted small" style="margin-top:8px">Visa: '+esc(m.visa)+'</div></details></div></details>'}
 
 function addRouteForm(){const froms=['UAE'].concat(UAE.filter(c=>c!=='DWC'&&c!=='FJR'),Object.keys(D.places).filter(c=>!isU(c)));
  const tos=['UAE'].concat(Object.keys(D.places));
@@ -1788,38 +1797,34 @@ function renderList(){
   .sort((a,b)=>(a.b?fam(a.b):9e9)-(b.b?fam(b.b):9e9));
  const rest=OFF.filter(x=>!anyW(x)&&pass(x)&&(F.showHidden||S.hidden.indexOf(x.k)<0)&&F.tiers.indexOf((D.dests[x.k]||{}).tier)>=0);
  let rows=rowsFor(rest);if(F.below)rows=rows.filter(r=>hit(r.k,r.b));
- const s1=rows.filter(r=>!isNear(r.k)),s2=rows.filter(r=>isNear(r.k));
+ const DL=D.deals||{};let nn=0;const topR=rows.filter(r=>hit(r.k,r.b)||DL[r.k]).sort((a,b)=>(DL[b.k]?1:0)-(DL[a.k]?1:0)||fam(a.b)-fam(b.b)).filter(r=>!isNear(r.k)||++nn<=2).slice(0,5);
+ const low=rows.filter(r=>topR.indexOf(r)<0),s1=low.filter(r=>!isNear(r.k)),s2=low.filter(r=>isNear(r.k));
  const hits=rows.filter(r=>hit(r.k,r.b)).length+W.filter(r=>r.b&&hit(r.b.k,r.b)).length;
- const hc=$('#hitcount');if(hc)hc.innerHTML='<b style="color:var(--good)">'+hits+' under budget</b>';
+ const hc=$('#hitcount');if(hc)hc.innerHTML='<b style="color:var(--good)">'+hits+' in budget</b>';
  const wc=W.map(r=>r.b?card(r,r.w,r.i):'<div class="card nodata"><div class="row"><div><div class="city">'+esc(place(r.w.from))+' \u2192 '+esc(place(r.w.to))+'</div><div class="meta">No fares match your filters yet'+(D.demo?'':': widen the filters, or Save and run a new search')+'.</div></div><button class="btn sm danger" data-act="rmw" data-i="'+r.i+'">Remove</button></div></div>').join('');
- $('#list').innerHTML=dealsStrip()+alertPanel(rest)+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">No routes yet: add one below.</div>')+addRouteForm()
+ $('#list').innerHTML=(topR.length?'<h2 class="sec"><span>\uD83C\uDFC6 Best deals now</span><span class="muted small">tap a row to book</span></h2>'+topR.map(r=>card(r)).join(''):'')+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">No routes yet: add one below.</div>')+alertPanel(rest)
  +'<h2 class="sec"><span>\u2708\ufe0f Section 1 \u00b7 Main deals</span><span class="muted small">'+s1.length+' destinations</span></h2>'+(s1.length?s1.map(r=>card(r)).join(''):'<div class="empty">No fares match. Loosen the filters.</div>')
- +'<h2 class="sec"><span>\uD83C\uDFDC\ufe0f Section 2 \u00b7 Near / GCC</span><span class="muted small">'+s2.length+' destinations</span></h2>'+nearManager()+(s2.length?s2.map(r=>card(r)).join(''):'<div class="empty">Nothing here with the current filters.</div>')
+ +'<h2 class="sec"><span>\uD83C\uDFDC\ufe0f Section 2 \u00b7 Near / GCC</span><span class="muted small">'+s2.length+' destinations</span></h2>'+(s2.length?s2.map(r=>card(r)).join(''):'<div class="empty">Nothing more here with the current filters.</div>')+nearManager()
  +'<div class="note"><b>est.</b> = cached fare for 1 adult \u00d7 '+M.toFixed(1)+' (child \u2248 '+Math.round((M-D.adults)/Math.max(NK,1)*100)+'% of adult), corrected per route by what live checks found.'+(S.true_cost?' <b>True cost</b> adds a checked bag each way on low-cost airlines and visa fees (estimates).':'')+' <b>LIVE</b> = checked on Google Flights for exactly '+D.adults+' adults + '+NK+' child. Per person = adult fare. Always confirm on Google Flights / Skyscanner before booking. Visa notes are a guide only.</div>'+credit();
- const nm=$('#nearmgr');if(nm)nm.addEventListener('toggle',()=>LS.set('fft-nopen',nm.open));fillCals()}
+ const nm=$('#nearmgr');if(nm)nm.addEventListener('toggle',()=>LS.set('fft-nopen',nm.open));const ap=$('#alp');if(ap)ap.addEventListener('toggle',()=>LS.set('fft-aopen',ap.open));fillCals()}
 function alertPanel(rest){const lim=k=>{const t=+S.targets.dest[k]||0;return t?Math.min(t,S.alert_max):S.alert_max};
- const pn=c=>c==='UAE'?'UAE':(D.places[c]||c),on=S.push.subs.length&&D.push_server;let near=0;
+ const on=S.push.subs.length&&D.push_server;let near=0;
  const sg=rowsFor(rest.filter(x=>(D.dests[x.k]||{}).group!=='to_uae'&&x.k.indexOf('q:')!==0)).filter(r=>!isNear(r.k)||++near<=2).slice(0,6);
- return'<div class="panel alp"><b>\uD83D\uDD14 Alert me</b> <span class="muted small">only for these routes, when the total for '+PAX+' is at or below</span>'
+ return'<details class="panel alp" id="alp"'+(LS.get('fft-aopen',false)?' open':'')+'><summary>\uD83D\uDD14 Alerts & routes <span class="muted">'+S.watch.length+' route'+(S.watch.length===1?'':'s')+' \u00b7 '+fmt(S.alert_max)+' or less'+(on?'':' \u00b7 off')+'</span></summary><div class="muted small" style="margin-top:6px">Alert me only for these routes, when the total for '+PAX+' is at or below:</div>'
  +'<div class="inl"><label class="lbl" for="almax">'+SYM()+'</label><input id="almax" type="number" inputmode="numeric" data-act="almax" value="'+Math.round(cx(S.alert_max))+'" style="max-width:110px"><span class="small '+(on?'ok':'muted')+'">'+(on?'\u2713 Notifications on':'Notifications are off: turn on in \u2699\ufe0f Settings')+'</span></div>'
  +'<div class="chips wrap">'+S.watch.map((w,i)=>'<button class="chip sm on" data-act="rmw" data-i="'+i+'" aria-label="Remove '+esc(pn(w.from)+' to '+pn(w.to))+'">'+esc(pn(w.from))+' \u2192 '+esc(pn(w.to))+' \u2715</button>').join('')+'</div>'
  +(sg.length?'<div class="lbl" style="margin-top:10px">\uD83D\uDCA1 Suggested: cheapest now for '+PAX+'. Tap to add</div><div class="chips wrap">'+sg.map(r=>'<button class="chip sm" data-act="addwk" data-k="'+esc(r.k)+'">\uFF0B '+esc(dname(r.k))+' '+fmt(fam(r.b))+(fam(r.b)<=lim(r.k)?' \u2713':'')+'</button>').join('')+'</div>':'')
- +(dirty?'<div class="muted small" style="margin-top:8px">Tap <b>Save</b> (top right) so the cloud scans use your changes.</div>':'')+'</div>'}
-function dealsStrip(){const dl=D.deals||{},ks=Object.keys(dl).filter(k=>D.dests[k]&&S.hidden.indexOf(k)<0);if(!ks.length)return'';
- const best={};rowsFor(OFF.filter(x=>dl[x.k]&&pass(x,true))).forEach(r=>best[r.k]=r.b);const it=ks.filter(k=>best[k]).sort((a,b)=>fam(best[a])-fam(best[b]));if(!it.length)return'';
- return'<div class="panel dealbox"><b>\uD83D\uDD25 Deals today</b> <span class="muted small">'+S.drop_pct+'%+ below the 30-day average, or a sudden promo drop</span>'
- +it.map(k=>{const b=best[k];return'<div class="alt"><span>'+esc(dname(k))+' \u00b7 '+WD[b.wd]+' '+fd(b.dep)+' \u2192 '+fd(b.ret)+'</span><a href="'+esc(goog(b))+'" target="_blank" rel="noopener"><b>'+fmt(val(b))+'</b></a></div>'}).join('')+'</div>'}
+ +(dirty?'<div class="muted small" style="margin-top:8px">Tap <b>Save</b> (top right) so the cloud scans use your changes.</div>':'')+addRouteForm()+'</details>'}
 let SB=Object.assign({uae:true,rev:false,uaeCode:'',dest:''},LS.get('fft-sb',{})),SQ=null;
 function resolveCode(v){v=String(v||'').trim();if(!v)return'';const m=v.match(/^([A-Za-z]{3})(?![A-Za-z])/);
  if(m&&(D.places[m[1].toUpperCase()]||/^[A-Za-z]{3}$/.test(v)||/\u2014/.test(v)))return m[1].toUpperCase();const lv=v.toLowerCase();
  const c=Object.keys(D.places).find(c=>D.places[c].toLowerCase().indexOf(lv)===0);if(c)return c;
  const k=Object.keys(D.dests).find(k=>(D.dests[k].country||'').toLowerCase()===lv);return k?D.dests[k].dq:''}
 function sbSides(){const u=SB.uae?'UAE':(resolveCode(SB.uaeCode)||'UAE'),d=resolveCode(SB.dest);return SB.rev?{from:d,to:u}:{from:u,to:d}}
-function searchBar(){const us='<div class="sside">'+(SB.uae?'<button class="chip on sfull" data-act="sbuae" title="Tap to pick one UAE airport">\uD83C\uDDE6\uD83C\uDDEA All UAE airports</button>'
+function searchBar(){const us='<div class="sside">'+(SB.uae?'<button class="chip on sfull" data-act="sbuae" title="Tap to pick one UAE airport">\uD83C\uDDE6\uD83C\uDDEA All UAE</button>'
   :'<div class="sin"><input id="sbuae" value="'+esc(SB.uaeCode)+'" placeholder="DXB, SHJ, AUH\u2026" autocapitalize="characters" autocorrect="off"><button class="chip sm" data-act="sbuae">All</button></div>')+'</div>';
  const ds='<div class="sside"><input id="sbdest" type="search" list="sbl" value="'+esc(SB.dest)+'" placeholder="'+(SB.rev?'From: IXC, Delhi\u2026':'To: Kochi, TRV\u2026')+'" autocorrect="off" enterkeyhint="search"></div>';
- return'<div class="panel sbar"><div class="srow">'+(SB.rev?ds:us)+'<button class="swap" data-act="sbswap" title="Swap direction" aria-label="Swap direction">\u21C4</button>'+(SB.rev?us:ds)+'</div>'
- +'<div class="srow2"><span class="muted small">'+(SB.rev?'To the UAE':'From the UAE')+' \u00b7 10 months \u00b7 round trips + \u2702\ufe0f one-way combos</span><button class="btn pri" data-act="sbgo">\uD83D\uDD0E Search</button></div>'
+ return'<div class="panel sbar"><div class="srow">'+(SB.rev?ds:us)+'<button class="swap" data-act="sbswap" title="Swap direction" aria-label="Swap direction">\u21C4</button>'+(SB.rev?us:ds)+'<button class="btn pri" data-act="sbgo">Search</button></div>'
  +'<datalist id="sbl">'+Object.keys(D.places).filter(c=>!isU(c)).map(c=>'<option value="'+c+' \u2014 '+esc(D.places[c])+'"></option>').join('')+'</datalist></div><div id="sres">'+(SQ?sresHtml():'')+'</div>'}
 function searchRows(q){const seen={},w={from:q.from,to:q.to};
  return OFF.concat(CUST).filter(x=>{const m=D.dests[x.k];if(!m||!(mEnd(w.from,x.o,m.oq)&&mEnd(w.to,x.d,m.dq))||!pass(x,true))return false;
@@ -1836,7 +1841,7 @@ function sresHtml(){const q=SQ,l=searchRows(q),w={from:q.from,to:q.to};
 function renderSres(){const el=$('#sres');if(el){el.innerHTML=SQ?sresHtml():'';fillCals()}}
 function doSearch(){const di=$('#sbdest'),ui=$('#sbuae');if(di)SB.dest=di.value;if(ui)SB.uaeCode=ui.value;LS.set('fft-sb',SB);const q=sbSides();
  if(!q.from||!q.to){toast('Type a city or 3-letter airport code, e.g. Kochi or TRV');return}if(q.from===q.to){toast('Pick two different places');return}
- SQ={from:q.from,to:q.to};OPEN.add('w:'+q.from+q.to);renderSres();if(!searchRows(SQ).length&&canLive())liveSearch();
+ SQ={from:q.from,to:q.to};OPEN.add('c:w:'+q.from+q.to);renderSres();if(!searchRows(SQ).length&&canLive())liveSearch();
  const el=$('#sres');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function mergeCustom(res){Object.assign(D.dests,res.dests);D.cal=Object.assign(D.cal||{},res.cal);CUST=CUST.filter(x=>!res.dests[x.k]).concat(res.offers.map(mapO))}
 async function liveSearch(){const q=SQ;if(!q||q.busy)return;q.busy=true;q.status='Searching all 10 months: round trips + one-way combos\u2026';renderSres();
@@ -2032,7 +2037,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='sbdest'||e.target.id==='sbuae')){e.preventDefault();doSearch()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='sbdest'){SB.dest=t.value;LS.set('fft-sb',SB)}if(t.id==='sbuae'){SB.uaeCode=t.value;LS.set('fft-sb',SB)}if(!t.dataset)return;if(t.dataset.act==='q'){clearTimeout(qT);qT=setTimeout(()=>{F.q=t.value;saveF();renderList()},250)}
  if(t.dataset.act==='lay'){const l=$('#laylbl');if(l)l.textContent='Max layover: '+t.value+' h'}});
-document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('more')){if(d.open){OPEN.add(d.dataset.k);fillCals()}else OPEN.delete(d.dataset.k)}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&(d.classList.contains('more')||d.classList.contains('rowc'))){if(d.open){OPEN.add(d.dataset.k);fillCals()}else OPEN.delete(d.dataset.k)}},true);
 const TABS=[['deals','\u2708\ufe0f','Deals'],['targets','\uD83C\uDFAF','Budget'],['history','\uD83D\uDCC8','History'],['settings','\u2699\ufe0f','Settings']];
 function render(){$('#app').innerHTML=header()+'<div id="body"></div>';
  $('#nav').innerHTML=TABS.map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('');
