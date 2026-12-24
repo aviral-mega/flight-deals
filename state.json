@@ -80,6 +80,12 @@
    "ret": "2027-02-17",
    "seen": "2026-12-24"
   },
+  "intl:AHB": {
+   "dep": "2026-12-31",
+   "price": 2917,
+   "ret": "2027-01-06",
+   "seen": "2026-12-24"
+  },
   "intl:ALA": {
    "dep": "2026-12-30",
    "price": 3332,
@@ -104,6 +110,12 @@
    "ret": "2027-01-28",
    "seen": "2026-12-24"
   },
+  "intl:BSZ": {
+   "dep": "2027-01-30",
+   "price": 4750,
+   "ret": "2027-02-09",
+   "seen": "2026-12-24"
+  },
   "intl:BUS": {
    "dep": "2027-02-26",
    "price": 3344,
@@ -120,6 +132,12 @@
    "dep": "2027-04-03",
    "price": 3387,
    "ret": "2027-04-11",
+   "seen": "2026-12-24"
+  },
+  "intl:DMM": {
+   "dep": "2027-02-01",
+   "price": 2523,
+   "ret": "2027-02-11",
    "seen": "2026-12-24"
   },
   "intl:DOH": {
@@ -165,9 +183,9 @@
    "seen": "2026-12-24"
   },
   "intl:HRG": {
-   "dep": "2027-01-13",
-   "price": 3654,
-   "ret": "2027-01-22",
+   "dep": "2027-01-09",
+   "price": 3674,
+   "ret": "2027-01-15",
    "seen": "2026-12-24"
   },
   "intl:JED": {
@@ -194,10 +212,22 @@
    "ret": "2027-01-08",
    "seen": "2026-12-24"
   },
+  "intl:KWI": {
+   "dep": "2026-12-27",
+   "price": 1224,
+   "ret": "2027-01-01",
+   "seen": "2026-12-24"
+  },
   "intl:MCT": {
    "dep": "2026-12-30",
    "price": 2056,
    "ret": "2027-01-06",
+   "seen": "2026-12-24"
+  },
+  "intl:MED": {
+   "dep": "2027-01-10",
+   "price": 2311,
+   "ret": "2027-01-15",
    "seen": "2026-12-24"
   },
   "intl:MLE": {
@@ -214,7 +244,7 @@
   },
   "intl:MOW": {
    "dep": "2026-12-31",
-   "price": 1586,
+   "price": 1578,
    "ret": "2027-01-09",
    "seen": "2026-12-24"
   },
@@ -232,7 +262,7 @@
   },
   "intl:NQZ": {
    "dep": "2027-02-09",
-   "price": 4428,
+   "price": 4440,
    "ret": "2027-02-15",
    "seen": "2026-12-24"
   },
@@ -243,9 +273,9 @@
    "seen": "2026-12-24"
   },
   "intl:SEZ": {
-   "dep": "2027-01-21",
-   "price": 6061,
-   "ret": "2027-01-31",
+   "dep": "2027-01-06",
+   "price": 5687,
+   "ret": "2027-01-16",
    "seen": "2026-12-24"
   },
   "intl:SGN": {
@@ -270,6 +300,12 @@
    "dep": "2027-01-24",
    "price": 3387,
    "ret": "2027-01-29",
+   "seen": "2026-12-24"
+  },
+  "intl:ULH": {
+   "dep": "2027-01-20",
+   "price": 2450,
+   "ret": "2027-01-27",
    "seen": "2026-12-24"
   },
   "intl:ZNZ": {
@@ -609,6 +645,31 @@
      "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20AUH%20to%20TRV%20on%202027-02-09%20one%20way%20for%202%20adults%20and%201%20child",
      "url2": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20TRV%20to%20DXB%20on%202027-02-17%20one%20way%20for%202%20adults%20and%201%20child"
     },
+    "intl:AHB": {
+     "airline": "SV",
+     "city": "Abha",
+     "days": 6,
+     "deal": null,
+     "dep": "2026-12-31",
+     "dest": "AHB",
+     "dest_query": "AHB",
+     "est": 2917,
+     "group": "intl",
+     "hol": [
+      "New Year"
+     ],
+     "live": false,
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": true,
+     "price": 2917,
+     "ret": "2027-01-06",
+     "saver": false,
+     "stops": 2,
+     "t": "2026-12-24T08:28:38+00:00",
+     "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20DXB%20to%20AHB%20on%202026-12-31%20one%20way%20for%202%20adults%20and%201%20child",
+     "url2": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20AHB%20to%20DXB%20on%202027-01-06%20one%20way%20for%202%20adults%20and%201%20child"
+    },
     "intl:ALA": {
      "airline": "G9",
      "city": "Almaty",
@@ -705,6 +766,29 @@
      "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20DXB%20to%20BKK%20on%202027-01-21%20through%202027-01-28%20for%202%20adults%20and%201%20child",
      "url2": null
     },
+    "intl:BSZ": {
+     "airline": "C6",
+     "city": "Bishkek",
+     "days": 10,
+     "deal": null,
+     "dep": "2027-01-30",
+     "dest": "BSZ",
+     "dest_query": "BSZ",
+     "est": 4750,
+     "group": "intl",
+     "hol": [],
+     "live": false,
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": true,
+     "price": 4750,
+     "ret": "2027-02-09",
+     "saver": false,
+     "stops": 2,
+     "t": "2026-12-24T08:28:38+00:00",
+     "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20DXB%20to%20BSZ%20on%202027-01-30%20one%20way%20for%202%20adults%20and%201%20child",
+     "url2": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20BSZ%20to%20DXB%20on%202027-02-09%20one%20way%20for%202%20adults%20and%201%20child"
+    },
     "intl:BUS": {
      "airline": "PC",
      "city": "Batumi",
@@ -773,6 +857,29 @@
      "t": "2026-12-24T07:53:25+00:00",
      "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20DXB%20to%20CMB%20on%202027-04-03%20through%202027-04-11%20for%202%20adults%20and%201%20child",
      "url2": null
+    },
+    "intl:DMM": {
+     "airline": "XY",
+     "city": "Dammam",
+     "days": 10,
+     "deal": null,
+     "dep": "2027-02-01",
+     "dest": "DMM",
+     "dest_query": "DMM",
+     "est": 2523,
+     "group": "intl",
+     "hol": [],
+     "live": false,
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": true,
+     "price": 2523,
+     "ret": "2027-02-11",
+     "saver": false,
+     "stops": 1,
+     "t": "2026-12-24T08:28:38+00:00",
+     "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20DXB%20to%20DMM%20on%202027-02-01%20one%20way%20for%202%20adults%20and%201%20child",
+     "url2": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20DMM%20to%20DXB%20on%202027-02-11%20one%20way%20for%202%20adults%20and%201%20child"
     },
     "intl:DOH": {
      "airline": "G9",
@@ -1056,6 +1163,31 @@
      "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20DXB%20to%20KUT%20on%202026-12-31%20one%20way%20for%202%20adults%20and%201%20child",
      "url2": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20KUT%20to%20DXB%20on%202027-01-08%20one%20way%20for%202%20adults%20and%201%20child"
     },
+    "intl:KWI": {
+     "airline": "EY",
+     "city": "Kuwait City",
+     "days": 5,
+     "deal": null,
+     "dep": "2026-12-27",
+     "dest": "KWI",
+     "dest_query": "KWI",
+     "est": 1224,
+     "group": "intl",
+     "hol": [
+      "New Year"
+     ],
+     "live": false,
+     "origin": "AUH",
+     "origin_query": "AUH",
+     "pair": false,
+     "price": 1224,
+     "ret": "2027-01-01",
+     "saver": false,
+     "stops": 0,
+     "t": "2026-12-24T08:28:38+00:00",
+     "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20AUH%20to%20KWI%20on%202026-12-27%20through%202027-01-01%20for%202%20adults%20and%201%20child",
+     "url2": null
+    },
     "intl:MCT": {
      "airline": "OV",
      "city": "Muscat",
@@ -1079,6 +1211,29 @@
      "stops": 0,
      "t": "2026-12-24T07:53:25+00:00",
      "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20SHJ%20to%20MCT%20on%202026-12-30%20through%202027-01-06%20for%202%20adults%20and%201%20child",
+     "url2": null
+    },
+    "intl:MED": {
+     "airline": "SV",
+     "city": "Medina",
+     "days": 5,
+     "deal": null,
+     "dep": "2027-01-10",
+     "dest": "MED",
+     "dest_query": "MED",
+     "est": 2311,
+     "group": "intl",
+     "hol": [],
+     "live": false,
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": false,
+     "price": 2311,
+     "ret": "2027-01-15",
+     "saver": false,
+     "stops": 2,
+     "t": "2026-12-24T08:28:38+00:00",
+     "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20DXB%20to%20MED%20on%202027-01-10%20through%202027-01-15%20for%202%20adults%20and%201%20child",
      "url2": null
     },
     "intl:MLE": {
@@ -1135,7 +1290,7 @@
      "dep": "2026-12-31",
      "dest": "VKO",
      "dest_query": "MOW",
-     "est": 1586,
+     "est": 1578,
      "group": "intl",
      "hol": [
       "New Year"
@@ -1144,11 +1299,11 @@
      "origin": "DWC",
      "origin_query": "DXB",
      "pair": true,
-     "price": 1586,
+     "price": 1578,
      "ret": "2027-01-09",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-24T07:53:25+00:00",
+     "t": "2026-12-24T08:28:38+00:00",
      "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20DWC%20to%20VKO%20on%202026-12-31%20one%20way%20for%202%20adults%20and%201%20child",
      "url2": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20VKO%20to%20DWC%20on%202027-01-09%20one%20way%20for%202%20adults%20and%201%20child"
     },
@@ -1249,22 +1404,22 @@
      "city": "Mahe",
      "days": 10,
      "deal": null,
-     "dep": "2027-01-21",
+     "dep": "2027-01-06",
      "dest": "SEZ",
      "dest_query": "SEZ",
-     "est": 6061,
+     "est": 5687,
      "group": "intl",
      "hol": [],
      "live": false,
      "origin": "AUH",
      "origin_query": "AUH",
      "pair": false,
-     "price": 6061,
-     "ret": "2027-01-31",
+     "price": 5687,
+     "ret": "2027-01-16",
      "saver": false,
-     "stops": 1,
-     "t": "2026-12-24T07:53:25+00:00",
-     "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20AUH%20to%20SEZ%20on%202027-01-21%20through%202027-01-31%20for%202%20adults%20and%201%20child",
+     "stops": 2,
+     "t": "2026-12-24T08:28:38+00:00",
+     "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20AUH%20to%20SEZ%20on%202027-01-06%20through%202027-01-16%20for%202%20adults%20and%201%20child",
      "url2": null
     },
     "intl:SGN": {
@@ -1359,6 +1514,29 @@
      "stops": 2,
      "t": "2026-12-24T07:53:25+00:00",
      "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20AUH%20to%20TBS%20on%202027-01-24%20through%202027-01-29%20for%202%20adults%20and%201%20child",
+     "url2": null
+    },
+    "intl:ULH": {
+     "airline": "SV",
+     "city": "AlUla",
+     "days": 7,
+     "deal": null,
+     "dep": "2027-01-20",
+     "dest": "ULH",
+     "dest_query": "ULH",
+     "est": 2450,
+     "group": "intl",
+     "hol": [],
+     "live": false,
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": false,
+     "price": 2450,
+     "ret": "2027-01-27",
+     "saver": false,
+     "stops": 2,
+     "t": "2026-12-24T08:28:38+00:00",
+     "url": "https://www.google.com/travel/flights?hl=en&curr=AED&q=Flights%20from%20DXB%20to%20ULH%20on%202027-01-20%20through%202027-01-27%20for%202%20adults%20and%201%20child",
      "url2": null
     },
     "intl:ZNZ": {
@@ -1478,7 +1656,8 @@
     }
    },
    "runs": [
-    "2026-12-24T07:53:25+00:00"
+    "2026-12-24T07:53:25+00:00",
+    "2026-12-24T08:28:38+00:00"
    ]
   }
  },
@@ -1605,6 +1784,15 @@
     "2027-02-17"
    ]
   ],
+  "intl:AHB": [
+   [
+    "2026-12-24",
+    2917,
+    null,
+    "2026-12-31",
+    "2027-01-06"
+   ]
+  ],
   "intl:ALA": [
    [
     "2026-12-24",
@@ -1641,6 +1829,15 @@
     "2027-01-28"
    ]
   ],
+  "intl:BSZ": [
+   [
+    "2026-12-24",
+    4750,
+    null,
+    "2027-01-30",
+    "2027-02-09"
+   ]
+  ],
   "intl:BUS": [
    [
     "2026-12-24",
@@ -1666,6 +1863,15 @@
     null,
     "2027-04-03",
     "2027-04-11"
+   ]
+  ],
+  "intl:DMM": [
+   [
+    "2026-12-24",
+    2523,
+    null,
+    "2027-02-01",
+    "2027-02-11"
    ]
   ],
   "intl:DOH": [
@@ -1776,6 +1982,15 @@
     "2027-01-08"
    ]
   ],
+  "intl:KWI": [
+   [
+    "2026-12-24",
+    1224,
+    null,
+    "2026-12-27",
+    "2027-01-01"
+   ]
+  ],
   "intl:MCT": [
    [
     "2026-12-24",
@@ -1783,6 +1998,15 @@
     null,
     "2026-12-30",
     "2027-01-06"
+   ]
+  ],
+  "intl:MED": [
+   [
+    "2026-12-24",
+    2311,
+    null,
+    "2027-01-10",
+    "2027-01-15"
    ]
   ],
   "intl:MLE": [
@@ -1806,7 +2030,7 @@
   "intl:MOW": [
    [
     "2026-12-24",
-    1586,
+    1578,
     null,
     "2026-12-31",
     "2027-01-09"
@@ -1851,10 +2075,10 @@
   "intl:SEZ": [
    [
     "2026-12-24",
-    6061,
+    5687,
     null,
-    "2027-01-21",
-    "2027-01-31"
+    "2027-01-06",
+    "2027-01-16"
    ]
   ],
   "intl:SGN": [
@@ -1891,6 +2115,15 @@
     null,
     "2027-01-24",
     "2027-01-29"
+   ]
+  ],
+  "intl:ULH": [
+   [
+    "2026-12-24",
+    2450,
+    null,
+    "2027-01-20",
+    "2027-01-27"
    ]
   ],
   "intl:ZNZ": [
@@ -1940,7 +2173,7 @@
   ]
  },
  "last_full": "2026-12-24",
- "last_run": "2026-12-24T07:53:25",
+ "last_run": "2026-12-24T08:28:38",
  "ow_method": {
   "date": "2026-12-24",
   "days": 51,
@@ -1958,6 +2191,18 @@
    "fares": 24087,
    "matched": 10045,
    "t": "2026-12-24T07:53:25+00:00"
+  },
+  {
+   "best": {
+    "india": 2770,
+    "intl": 1224,
+    "to_uae": 2682
+   },
+   "dests": 56,
+   "errors": 0,
+   "fares": 25549,
+   "matched": 10571,
+   "t": "2026-12-24T08:28:38+00:00"
   }
  ]
 }

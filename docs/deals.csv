@@ -1,26 +1,79 @@
 group,origin,dest,city,country,dep,weekday,ret,days,family_est,live_price,price_per_adult,stops_out,stops_back,airline,visa_type,visa_note
-intl,DWC,VKO,Moscow,Russia,2026-12-31,Thu,2027-01-09,9,1586,,547,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-27,Sun,2027-01-01,5,1224,,422,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-28,Mon,2027-01-04,7,1288,,444,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-31,Thu,2027-01-07,7,1351,,466,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-30,Wed,2027-01-04,5,1543,,532,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DWC,VKO,Moscow,Russia,2026-12-31,Thu,2027-01-09,9,1578,,544,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-27,Sun,2027-01-01,5,1586,,547,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-27,Sun,2027-01-04,8,1586,,547,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-28,Mon,2027-01-04,7,1586,,547,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-29,Tue,2027-01-04,6,1586,,547,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,DWC,VKO,Moscow,Russia,2026-12-31,Thu,2027-01-09,9,1598,,551,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-27,Sun,2027-01-02,6,1682,,580,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-28,Mon,2027-01-02,5,1682,,580,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-07,Thu,2027-01-17,10,1694,,584,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,SHJ,KWI,Kuwait City,Kuwait,2027-01-09,Sat,2027-01-18,9,1769,,610,0,0,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-02,Sat,2027-01-12,10,1778,,613,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-26,Sat,2027-01-01,6,1778,,613,0,0,3L,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-26,Sat,2027-01-04,9,1778,,613,0,0,3L,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-30,Wed,2027-01-05,6,1778,,613,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-31,Thu,2027-01-05,5,1778,,613,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-07,Thu,2027-01-16,9,1778,,613,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-12,Tue,2027-01-18,6,1781,,614,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,DWC,VKO,Moscow,Russia,2026-12-31,Thu,2027-01-07,7,1789,,617,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
-intl,DWC,VKO,Moscow,Russia,2026-12-31,Thu,2027-01-07,7,1810,,624,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
-intl,DWC,VKO,Moscow,Russia,2026-12-31,Thu,2027-01-08,8,1821,,628,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,SHJ,KWI,Kuwait City,Kuwait,2027-01-09,Sat,2027-01-17,8,1789,,617,0,0,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,SHJ,KWI,Kuwait City,Kuwait,2027-01-09,Sat,2027-01-19,10,1801,,621,0,0,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-12,Tue,2027-01-17,5,1801,,621,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DWC,VKO,Moscow,Russia,2026-12-31,Thu,2027-01-07,7,1801,,621,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-12,Tue,2027-01-19,7,1812,,625,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DWC,VKO,Moscow,Russia,2026-12-31,Thu,2027-01-08,8,1812,,625,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-26,Sat,2026-12-31,5,1821,,628,0,0,3L,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-28,Mon,2027-01-05,8,1821,,628,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-29,Tue,2027-01-05,7,1821,,628,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,SHJ,KWI,Kuwait City,Kuwait,2026-12-25,Fri,2027-01-03,9,1833,,632,0,1,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DXB,KWI,Kuwait City,Kuwait,2027-01-13,Wed,2027-01-18,5,1833,,632,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,DWC,VKO,Moscow,Russia,2026-12-31,Thu,2027-01-08,8,1842,,635,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,SHJ,KWI,Kuwait City,Kuwait,2026-12-25,Fri,2027-01-01,7,1842,,635,0,0,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,SHJ,KWI,Kuwait City,Kuwait,2026-12-25,Fri,2027-01-04,10,1842,,635,0,0,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-30,Wed,2027-01-09,10,1853,,639,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-31,Thu,2027-01-09,9,1853,,639,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DXB,KWI,Kuwait City,Kuwait,2027-01-08,Fri,2027-01-18,10,1853,,639,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,SHJ,KWI,Kuwait City,Kuwait,2027-01-10,Sun,2027-01-18,8,1853,,639,0,0,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DXB,KWI,Kuwait City,Kuwait,2027-01-13,Wed,2027-01-19,6,1865,,643,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DXB,KWI,Kuwait City,Kuwait,2027-01-08,Fri,2027-01-17,9,1873,,646,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,SHJ,KWI,Kuwait City,Kuwait,2027-01-10,Sun,2027-01-17,7,1873,,646,0,0,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,SHJ,KWI,Kuwait City,Kuwait,2026-12-25,Fri,2026-12-31,6,1885,,650,0,0,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,SHJ,KWI,Kuwait City,Kuwait,2027-01-10,Sun,2027-01-19,9,1885,,650,0,0,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-29,Tue,2027-01-03,5,1897,,654,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DXB,KWI,Kuwait City,Kuwait,2027-04-05,Mon,2027-04-14,9,1897,,654,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DXB,KWI,Kuwait City,Kuwait,2027-04-12,Mon,2027-04-20,8,1905,,657,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DXB,KWI,Kuwait City,Kuwait,2027-01-11,Mon,2027-01-18,7,1917,,661,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,AUH,BAH,Bahrain,Bahrain,2026-12-30,Wed,2027-01-04,5,1928,,665,0,0,3L,voa,eVisa / VoA for eligible GCC residents
+intl,DXB,KWI,Kuwait City,Kuwait,2027-01-11,Mon,2027-01-17,6,1937,,668,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2026-12-31,Thu,2027-01-06,6,1949,,672,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,DXB,KWI,Kuwait City,Kuwait,2027-01-08,Fri,2027-01-16,8,1958,,675,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-04-12,Mon,2027-04-21,9,1960,,676,1,1,J9,evisa,Tourist e-visa for GCC residents
 intl,AUH,BAH,Bahrain,Bahrain,2027-01-04,Mon,2027-01-13,9,1969,,679,0,1,EY,voa,eVisa / VoA for eligible GCC residents
 intl,AUH,BAH,Bahrain,Bahrain,2027-01-06,Wed,2027-01-13,7,1969,,679,0,1,EY,voa,eVisa / VoA for eligible GCC residents
 intl,SHJ,DME,Moscow,Russia,2026-12-30,Wed,2027-01-09,10,1981,,683,0,0,G9,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,AUH,BAH,Bahrain,Bahrain,2026-12-31,Thu,2027-01-06,6,1992,,687,0,0,3L,voa,eVisa / VoA for eligible GCC residents
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-20,Wed,2027-01-25,5,2004,,691,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,DWC,VKO,Moscow,Russia,2027-01-01,Fri,2027-01-09,8,2004,,691,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2027-01-01,Fri,2027-01-11,10,2004,,691,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,SHJ,KWI,Kuwait City,Kuwait,2026-12-27,Sun,2027-01-03,7,2013,,694,0,1,G9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-07,Thu,2027-01-12,5,2013,,694,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,AUH,BAH,Bahrain,Bahrain,2026-12-30,Wed,2027-01-05,6,2024,,698,0,0,3L,voa,eVisa / VoA for eligible GCC residents
 intl,AUH,BAH,Bahrain,Bahrain,2026-12-30,Wed,2027-01-06,7,2024,,698,0,0,3L,voa,eVisa / VoA for eligible GCC residents
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-05,Tue,2027-01-12,7,2024,,698,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,DWC,VKO,Moscow,Russia,2026-12-30,Wed,2027-01-09,10,2033,,701,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2027-01-01,Fri,2027-01-09,8,2033,,701,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,AUH,BAH,Bahrain,Bahrain,2026-12-28,Mon,2027-01-04,7,2033,,701,0,0,3L,voa,eVisa / VoA for eligible GCC residents
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-05,Tue,2027-01-14,9,2036,,702,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-16,Sat,2027-01-25,9,2036,,702,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,DWC,VKO,Moscow,Russia,2026-12-28,Mon,2027-01-07,10,2044,,705,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2027-01-01,Fri,2027-01-07,6,2044,,705,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,SHJ,MCT,Muscat,Oman,2026-12-30,Wed,2027-01-06,7,2056,,709,0,0,OV,evisa,Simplified e-visa for GCC residents
+intl,DXB,KWI,Kuwait City,Kuwait,2027-01-29,Fri,2027-02-04,6,2056,,709,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,SHJ,MCT,Muscat,Oman,2026-12-31,Thu,2027-01-06,6,2065,,712,0,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,MCT,Muscat,Oman,2027-01-19,Tue,2027-01-27,8,2068,,713,0,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,MCT,Muscat,Oman,2027-01-21,Thu,2027-01-27,6,2068,,713,0,0,OV,evisa,Simplified e-visa for GCC residents
@@ -30,7 +83,9 @@ intl,AUH,BAH,Bahrain,Bahrain,2027-01-05,Tue,2027-01-13,8,2076,,716,0,1,EY,voa,eV
 intl,SHJ,MCT,Muscat,Oman,2027-02-13,Sat,2027-02-21,8,2076,,716,0,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,MCT,Muscat,Oman,2027-01-09,Sat,2027-01-14,5,2079,,717,0,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,MCT,Muscat,Oman,2027-01-09,Sat,2027-01-19,10,2079,,717,0,0,OV,evisa,Simplified e-visa for GCC residents
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-20,Wed,2027-01-28,8,2079,,717,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,SHJ,MCT,Muscat,Oman,2027-01-11,Mon,2027-01-19,8,2088,,720,0,0,OV,evisa,Simplified e-visa for GCC residents
+intl,AUH,KWI,Kuwait City,Kuwait,2027-01-21,Thu,2027-01-28,7,2088,,720,0,0,EY,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,AUH,BAH,Bahrain,Bahrain,2026-12-29,Tue,2027-01-04,6,2097,,723,0,0,EY,voa,eVisa / VoA for eligible GCC residents
 intl,SHJ,MCT,Muscat,Oman,2027-01-07,Thu,2027-01-14,7,2100,,724,0,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,MCT,Muscat,Oman,2027-01-18,Mon,2027-01-27,9,2100,,724,0,0,OV,evisa,Simplified e-visa for GCC residents
@@ -72,6 +127,7 @@ intl,AUH,BAH,Bahrain,Bahrain,2027-01-03,Sun,2027-01-13,10,2140,,738,0,1,EY,voa,e
 intl,SHJ,MCT,Muscat,Oman,2027-01-15,Fri,2027-01-21,6,2140,,738,0,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,MCT,Muscat,Oman,2027-01-24,Sun,2027-02-03,10,2140,,738,0,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,MCT,Muscat,Oman,2027-02-02,Tue,2027-02-10,8,2140,,738,0,0,OV,evisa,Simplified e-visa for GCC residents
+intl,DXB,KWI,Kuwait City,Kuwait,2027-01-13,Wed,2027-01-21,8,2140,,738,0,0,J9,check,Reported on arrival / e-visa for GCC residents (permit valid 6+ months); confirm first
 intl,SHJ,MCT,Muscat,Oman,2027-01-13,Wed,2027-01-19,6,2143,,739,0,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,MCT,Muscat,Oman,2027-01-19,Tue,2027-01-26,7,2143,,739,0,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,MCT,Muscat,Oman,2027-01-03,Sun,2027-01-08,5,2152,,742,0,0,OV,evisa,Simplified e-visa for GCC residents
@@ -105,6 +161,7 @@ intl,DXB,BAH,Bahrain,Bahrain,2027-01-14,Thu,2027-01-24,10,2207,,761,1,0,J9,voa,e
 intl,AUH,BAH,Bahrain,Bahrain,2027-01-25,Mon,2027-01-30,5,2216,,764,0,0,EY,voa,eVisa / VoA for eligible GCC residents
 intl,AUH,CAI,Cairo,Egypt,2027-01-10,Sun,2027-01-19,9,2216,,764,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,SHJ,DME,Moscow,Russia,2026-12-30,Wed,2027-01-08,9,2216,,764,0,0,G9,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,DWC,VKO,Moscow,Russia,2026-12-29,Tue,2027-01-07,9,2227,,768,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2026-12-30,Wed,2027-01-07,8,2227,,768,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2026-12-28,Mon,2027-01-07,10,2227,,768,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2026-12-29,Tue,2027-01-07,9,2227,,768,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
@@ -130,12 +187,16 @@ intl,SHJ,DOH,Doha,Qatar,2026-12-30,Wed,2027-01-06,7,2300,,793,0,0,G9,free,Visa w
 intl,SHJ,DOH,Doha,Qatar,2027-01-22,Fri,2027-01-30,8,2300,,793,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,AUH,BAH,Bahrain,Bahrain,2027-01-02,Sat,2027-01-07,5,2300,,793,0,0,3L,voa,eVisa / VoA for eligible GCC residents
 intl,AUH,BAH,Bahrain,Bahrain,2027-03-08,Mon,2027-03-15,7,2300,,793,0,0,EY,voa,eVisa / VoA for eligible GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-10,Sun,2027-01-15,5,2311,,797,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,BAH,Bahrain,Bahrain,2027-03-13,Sat,2027-03-22,9,2320,,800,0,0,3L,voa,eVisa / VoA for eligible GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-26,Fri,2027-04-04,9,2320,,800,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,SHJ,DOH,Doha,Qatar,2027-01-25,Mon,2027-01-30,5,2332,,804,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-22,Fri,2027-01-29,7,2343,,808,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,SHJ,DOH,Doha,Qatar,2027-01-01,Fri,2027-01-11,10,2355,,812,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-30,Sat,2027-02-04,5,2355,,812,0,0,XY,evisa,Tourist e-visa for GCC residents
 intl,SHJ,DOH,Doha,Qatar,2027-01-28,Thu,2027-02-02,5,2364,,815,0,0,QR,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-01-20,Wed,2027-01-25,5,2364,,815,0,0,QR,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-30,Tue,2027-04-04,5,2375,,819,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,SHJ,DOH,Doha,Qatar,2027-02-09,Tue,2027-02-16,7,2387,,823,0,0,QR,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-02-04,Thu,2027-02-11,7,2387,,823,0,0,QR,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-02-03,Wed,2027-02-08,5,2387,,823,0,0,QR,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
@@ -144,6 +205,7 @@ intl,SHJ,DOH,Doha,Qatar,2027-01-28,Thu,2027-02-04,7,2395,,826,0,0,QR,free,Visa w
 intl,SHJ,DOH,Doha,Qatar,2027-01-08,Fri,2027-01-15,7,2407,,830,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-02-17,Wed,2027-02-24,7,2407,,830,0,0,QR,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-01-12,Tue,2027-01-22,10,2407,,830,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-29,Mon,2027-04-07,9,2407,,830,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,SHJ,DOH,Doha,Qatar,2027-02-22,Mon,2027-03-03,9,2419,,834,0,0,QR,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-02-24,Wed,2027-03-03,7,2419,,834,0,0,QR,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-02-05,Fri,2027-02-11,6,2419,,834,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
@@ -152,6 +214,7 @@ intl,SHJ,DOH,Doha,Qatar,2027-01-04,Mon,2027-01-11,7,2427,,837,0,0,G9,free,Visa w
 intl,SHJ,DOH,Doha,Qatar,2027-01-04,Mon,2027-01-12,8,2427,,837,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-01-05,Tue,2027-01-13,8,2427,,837,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-28,Thu,2027-02-07,10,2427,,837,0,1,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-11,Mon,2027-01-16,5,2427,,837,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-10,Sun,2027-01-16,6,2427,,837,0,0,XY,evisa,Tourist e-visa for GCC residents
 intl,SHJ,DOH,Doha,Qatar,2027-01-20,Wed,2027-01-30,10,2439,,841,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-01-02,Sat,2027-01-07,5,2439,,841,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
@@ -170,16 +233,29 @@ intl,SHJ,DOH,Doha,Qatar,2027-01-22,Fri,2027-02-01,10,2450,,845,0,0,G9,free,Visa 
 intl,SHJ,DOH,Doha,Qatar,2027-01-02,Sat,2027-01-12,10,2450,,845,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-02-12,Fri,2027-02-19,7,2450,,845,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-02-21,Sun,2027-02-27,6,2450,,845,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
+intl,DXB,ULH,AlUla,Saudi Arabia,2027-01-20,Wed,2027-01-27,7,2450,,845,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-30,Sat,2027-02-09,10,2450,,845,0,1,XY,evisa,Tourist e-visa for GCC residents
 intl,SHJ,DOH,Doha,Qatar,2026-12-30,Wed,2027-01-05,6,2459,,848,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-01-17,Sun,2027-01-24,7,2459,,848,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-01-30,Sat,2027-02-06,7,2459,,848,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
+intl,DXB,MED,Medina,Saudi Arabia,2027-02-20,Sat,2027-03-02,10,2459,,848,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-21,Thu,2027-01-30,9,2459,,848,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-23,Sat,2027-01-30,7,2459,,848,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-24,Sun,2027-01-30,6,2459,,848,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-25,Mon,2027-01-30,5,2459,,848,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,SHJ,DOH,Doha,Qatar,2027-01-03,Sun,2027-01-08,5,2471,,852,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-01-10,Sun,2027-01-16,6,2471,,852,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-25,Mon,2027-02-01,7,2471,,852,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-02-27,Sat,2027-03-05,6,2471,,852,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-20,Wed,2027-01-30,10,2471,,852,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,JED,Jeddah,Saudi Arabia,2026-12-30,Wed,2027-01-09,10,2482,,856,1,1,J9,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-21,Thu,2027-01-31,10,2482,,856,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-09,Sat,2027-01-15,6,2482,,856,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-06,Wed,2027-01-14,8,2482,,856,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,SHJ,DOH,Doha,Qatar,2026-12-31,Thu,2027-01-05,5,2491,,859,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-01-01,Fri,2027-01-08,7,2491,,859,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,DOH,Doha,Qatar,2027-01-05,Tue,2027-01-14,9,2491,,859,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-20,Wed,2027-01-28,8,2491,,859,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-10,Sun,2027-01-19,9,2491,,859,0,1,XY,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-26,Fri,2027-03-05,7,2491,,859,1,1,J9,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-26,Fri,2027-03-07,9,2491,,859,1,1,J9,evisa,Tourist e-visa for GCC residents
@@ -188,35 +264,64 @@ intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-27,Sat,2027-03-07,8,2491,,859,1,1,J9,ev
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-28,Sun,2027-03-05,5,2491,,859,1,1,J9,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-28,Sun,2027-03-07,7,2491,,859,1,1,J9,evisa,Tourist e-visa for GCC residents
 intl,SHJ,DOH,Doha,Qatar,2027-01-03,Sun,2027-01-09,6,2503,,863,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-12,Tue,2027-01-19,7,2503,,863,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DWC,VKO,Moscow,Russia,2026-12-31,Thu,2027-01-10,10,2503,,863,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,SHJ,ADJ,Amman,Jordan,2027-01-03,Sun,2027-01-09,6,2503,,863,0,1,RJ,check,VoA / Jordan Pass; confirm eligibility
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-26,Fri,2027-03-03,5,2511,,866,1,1,J9,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-27,Sat,2027-03-08,9,2511,,866,1,1,J9,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-28,Sun,2027-03-08,8,2511,,866,1,1,J9,evisa,Tourist e-visa for GCC residents
 intl,SHJ,DOH,Doha,Qatar,2026-12-31,Thu,2027-01-10,10,2514,,867,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
+intl,DXB,MED,Medina,Saudi Arabia,2027-02-02,Tue,2027-02-12,10,2514,,867,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-22,Fri,2027-01-30,8,2514,,867,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-02-16,Tue,2027-02-26,10,2523,,870,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-06-10,Thu,2027-06-19,9,2523,,870,0,1,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-02-01,Mon,2027-02-11,10,2523,,870,0,1,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-28,Mon,2027-01-03,6,2523,,870,0,0,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-29,Tue,2027-01-03,5,2523,,870,0,0,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-10,Sun,2027-01-16,6,2523,,870,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-04-05,Mon,2027-04-14,9,2526,,871,0,1,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-04-05,Mon,2027-04-14,9,2535,,874,0,1,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-23,Sat,2027-01-30,7,2535,,874,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-02-26,Fri,2027-03-07,9,2535,,874,1,0,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,SHJ,ADJ,Amman,Jordan,2027-01-05,Tue,2027-01-14,9,2535,,874,0,1,RJ,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-19,Tue,2027-01-25,6,2535,,874,1,0,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-26,Tue,2027-02-05,10,2543,,877,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-27,Wed,2027-02-05,9,2543,,877,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-02-06,Sat,2027-02-15,9,2543,,877,0,1,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-10,Wed,2027-03-18,8,2543,,877,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-10,Wed,2027-03-19,9,2543,,877,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-10,Wed,2027-03-20,10,2543,,877,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,SHJ,DOH,Doha,Qatar,2026-12-27,Sun,2027-01-04,8,2555,,881,0,0,G9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-24,Sun,2027-02-01,8,2555,,881,0,1,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-15,Mon,2027-03-24,9,2555,,881,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-10,Sun,2027-01-18,8,2555,,881,0,0,XY,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-19,Tue,2027-01-29,10,2555,,881,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-02-06,Sat,2027-02-12,6,2555,,881,0,1,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-09,Tue,2027-03-18,9,2555,,881,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-09,Tue,2027-03-19,10,2555,,881,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-28,Sun,2027-03-07,7,2566,,885,0,1,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-24,Sun,2027-02-01,8,2566,,885,1,1,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-20,Wed,2027-01-29,9,2566,,885,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-09,Tue,2027-03-17,8,2566,,885,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,AMM,Amman,Jordan,2027-01-06,Wed,2027-01-13,7,2578,,889,0,0,3L,check,VoA / Jordan Pass; confirm eligibility
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-25,Mon,2027-01-30,5,2587,,892,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-25,Mon,2027-02-04,10,2587,,892,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-27,Sun,2027-01-03,7,2587,,892,0,0,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-15,Fri,2027-01-23,8,2587,,892,1,1,J9,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-17,Sun,2027-01-23,6,2587,,892,1,1,J9,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-18,Mon,2027-01-23,5,2587,,892,1,1,J9,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-20,Wed,2027-01-25,5,2590,,893,1,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-26,Tue,2027-02-02,7,2598,,896,0,0,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-02-20,Sat,2027-02-27,7,2598,,896,1,1,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-12,Fri,2027-03-21,9,2598,,896,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-28,Thu,2027-02-05,8,2598,,896,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-21,Thu,2027-01-29,8,2607,,899,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-22,Fri,2027-01-29,7,2607,,899,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-29,Fri,2027-02-05,7,2607,,899,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-04,Mon,2027-01-14,10,2610,,900,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-11,Mon,2027-01-21,10,2619,,903,0,1,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-08,Fri,2027-01-14,6,2619,,903,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-06,Wed,2027-01-12,6,2619,,903,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,VKO,Moscow,Russia,2026-12-30,Wed,2027-01-08,9,2619,,903,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-26,Tue,2027-02-04,9,2619,,903,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-27,Wed,2027-02-04,8,2619,,903,0,0,SV,evisa,Tourist e-visa for GCC residents
@@ -226,34 +331,54 @@ intl,DWC,VKO,Moscow,Russia,2026-12-29,Tue,2027-01-06,8,2622,,904,0,0,DP,evisa,Un
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-03-09,Tue,2027-03-16,7,2630,,907,0,1,SV,evisa,Tourist e-visa for GCC residents
 intl,SHJ,ADJ,Amman,Jordan,2027-01-01,Fri,2027-01-09,8,2630,,907,0,1,RJ,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,ADJ,Amman,Jordan,2027-01-05,Tue,2027-01-15,10,2630,,907,0,1,RJ,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-11,Mon,2027-01-16,5,2630,,907,1,1,J9,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,JED,Jeddah,Saudi Arabia,2026-12-30,Wed,2027-01-07,8,2642,,911,1,1,J9,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-19,Tue,2027-01-24,5,2642,,911,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-15,Mon,2027-02-25,10,2642,,911,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,ULH,AlUla,Saudi Arabia,2027-01-19,Tue,2027-01-26,7,2642,,911,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-11,Mon,2027-01-16,5,2642,,911,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-20,Wed,2027-01-30,10,2642,,911,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-25,Fri,2027-01-03,9,2642,,911,1,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-08,Fri,2027-01-16,8,2642,,911,1,1,J9,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-09,Sat,2027-01-16,7,2642,,911,1,1,J9,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-13,Wed,2027-01-23,10,2642,,911,1,1,J9,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-14,Thu,2027-01-23,9,2642,,911,1,1,J9,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-16,Sat,2027-01-23,7,2642,,911,1,1,J9,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-12,Fri,2027-02-21,9,2651,,914,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-09,Sat,2027-01-14,5,2651,,914,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-15,Fri,2027-01-25,10,2654,,915,1,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-11,Thu,2027-03-18,7,2662,,918,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-11,Thu,2027-03-19,8,2662,,918,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-03-11,Thu,2027-03-20,9,2662,,918,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,DOH,Doha,Qatar,2026-12-29,Tue,2027-01-07,9,2671,,921,0,0,EY,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,AUH,DOH,Doha,Qatar,2026-12-29,Tue,2027-01-08,10,2671,,921,0,0,EY,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-19,Tue,2027-01-28,9,2674,,922,0,1,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-28,Thu,2027-02-04,7,2674,,922,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-05,Tue,2027-01-12,7,2682,,925,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 to_uae,DEL,DXB,Dubai,UAE,2027-02-03,Wed,2027-02-10,7,2682,,925,1,1,IX,home,Emirates ID / residence
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-21,Thu,2027-01-30,9,2682,,925,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-22,Fri,2027-01-30,8,2682,,925,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-29,Fri,2027-02-04,6,2682,,925,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-28,Thu,2027-02-04,7,2685,,926,1,0,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-19,Tue,2027-01-25,6,2694,,929,0,1,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-27,Wed,2027-02-02,6,2694,,929,0,1,SV,evisa,Tourist e-visa for GCC residents
 intl,DWC,VKO,Moscow,Russia,2026-12-30,Wed,2027-01-06,7,2706,,933,0,0,UT,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2026-12-29,Tue,2027-01-06,8,2706,,933,0,0,UT,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2027-01-01,Fri,2027-01-06,5,2706,,933,0,0,UT,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-20,Wed,2027-01-25,5,2706,,933,0,1,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,ULH,AlUla,Saudi Arabia,2027-02-09,Tue,2027-02-16,7,2706,,933,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-07,Thu,2027-01-17,10,2714,,936,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-28,Mon,2027-01-05,8,2714,,936,0,0,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-29,Tue,2027-01-05,7,2714,,936,0,0,XY,evisa,Tourist e-visa for GCC residents
 intl,SHJ,ADJ,Amman,Jordan,2027-01-05,Tue,2027-01-13,8,2717,,937,0,0,RJ,check,VoA / Jordan Pass; confirm eligibility
 intl,DXB,DOH,Doha,Qatar,2027-04-01,Thu,2027-04-11,10,2738,,944,1,1,J9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,CAI,Cairo,Egypt,2027-01-11,Mon,2027-01-18,7,2738,,944,0,0,SM,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,AMM,Amman,Jordan,2027-01-04,Mon,2027-01-09,5,2746,,947,0,1,3L,check,VoA / Jordan Pass; confirm eligibility
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-21,Thu,2027-01-26,5,2746,,947,0,1,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-15,Fri,2027-01-20,5,2749,,948,1,0,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,AMM,Amman,Jordan,2026-12-25,Fri,2026-12-30,5,2758,,951,0,1,EY,check,VoA / Jordan Pass; confirm eligibility
 intl,AUH,AMM,Amman,Jordan,2027-04-26,Mon,2027-05-02,6,2758,,951,0,1,EY,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-07,Thu,2027-01-16,9,2758,,951,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,CAI,Cairo,Egypt,2026-12-30,Wed,2027-01-07,8,2758,,951,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2026-12-30,Wed,2027-01-08,9,2758,,951,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,SHJ,ADJ,Amman,Jordan,2027-01-03,Sun,2027-01-13,10,2761,,952,0,0,RJ,check,VoA / Jordan Pass; confirm eligibility
@@ -262,16 +387,21 @@ india,AUH,COK,Kochi,India,2027-02-20,Sat,2027-03-01,9,2770,,955,0,1,6E,home,Home
 intl,DWC,VKO,Moscow,Russia,2027-01-02,Sat,2027-01-09,7,2770,,955,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2027-01-02,Sat,2027-01-11,9,2770,,955,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2027-01-02,Sat,2027-01-12,10,2770,,955,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-27,Sun,2027-01-05,9,2778,,958,0,0,XY,evisa,Tourist e-visa for GCC residents
 intl,AUH,CAI,Cairo,Egypt,2026-12-31,Thu,2027-01-10,10,2781,,959,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
-intl,DWC,VKO,Moscow,Russia,2026-12-29,Tue,2027-01-07,9,2790,,962,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-14,Thu,2027-01-20,6,2781,,959,1,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-17,Sun,2027-01-24,7,2790,,962,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 to_uae,DEL,DXB,Dubai,UAE,2027-03-07,Sun,2027-03-14,7,2790,,962,1,1,KU,home,Emirates ID / residence
 intl,DXB,DOH,Doha,Qatar,2027-04-15,Thu,2027-04-21,6,2790,,962,1,1,J9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-25,Fri,2026-12-31,6,2790,,962,1,1,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-02-07,Sun,2027-02-12,5,2790,,962,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,AMM,Amman,Jordan,2026-12-30,Wed,2027-01-09,10,2798,,965,0,1,EY,check,VoA / Jordan Pass; confirm eligibility
 intl,DXB,AMM,Amman,Jordan,2026-12-31,Thu,2027-01-09,9,2798,,965,0,1,RJ,check,VoA / Jordan Pass; confirm eligibility
 intl,DWC,VKO,Moscow,Russia,2027-01-02,Sat,2027-01-09,7,2801,,966,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DWC,VKO,Moscow,Russia,2027-01-02,Sat,2027-01-11,9,2801,,966,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,AUH,BAH,Bahrain,Bahrain,2027-02-06,Sat,2027-02-15,9,2801,,966,0,1,EY,voa,eVisa / VoA for eligible GCC residents
 intl,DXB,AMM,Amman,Jordan,2027-01-08,Fri,2027-01-14,6,2801,,966,0,1,FZ,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-31,Sun,2027-02-06,6,2810,,969,1,0,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,SHJ,ADJ,Amman,Jordan,2027-01-01,Fri,2027-01-07,6,2813,,970,0,1,RJ,check,VoA / Jordan Pass; confirm eligibility
 intl,AUH,CAI,Cairo,Egypt,2027-01-16,Sat,2027-01-22,6,2813,,970,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-01-16,Sat,2027-01-25,9,2813,,970,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
@@ -289,6 +419,7 @@ intl,AUH,CAI,Cairo,Egypt,2027-01-15,Fri,2027-01-22,7,2822,,973,1,0,RJ,check,e-vi
 intl,AUH,CAI,Cairo,Egypt,2027-01-15,Fri,2027-01-25,10,2822,,973,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-01-20,Wed,2027-01-25,5,2822,,973,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,SHJ,ADJ,Amman,Jordan,2027-01-03,Sun,2027-01-10,7,2825,,974,0,0,RJ,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,MED,Medina,Saudi Arabia,2027-02-07,Sun,2027-02-13,6,2830,,976,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,AUH,CAI,Cairo,Egypt,2026-12-26,Sat,2026-12-31,5,2833,,977,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-01-16,Sat,2027-01-26,10,2833,,977,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-01-17,Sun,2027-01-26,9,2833,,977,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
@@ -298,24 +429,35 @@ intl,AUH,AMM,Amman,Jordan,2026-12-26,Sat,2026-12-31,5,2842,,980,0,1,EY,check,VoA
 intl,AUH,CAI,Cairo,Egypt,2027-01-20,Wed,2027-01-26,6,2842,,980,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-01-18,Mon,2027-01-28,10,2845,,981,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-01-21,Thu,2027-01-28,7,2845,,981,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
+intl,AUH,ADJ,Amman,Jordan,2027-01-22,Fri,2027-01-27,5,2854,,984,0,0,3L,check,VoA / Jordan Pass; confirm eligibility
+intl,AUH,DMM,Dammam,Saudi Arabia,2026-12-31,Thu,2027-01-05,5,2854,,984,1,0,QR,evisa,Tourist e-visa for GCC residents
 intl,AUH,CAI,Cairo,Egypt,2027-01-20,Wed,2027-01-28,8,2854,,984,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-01-10,Sun,2027-01-18,8,2856,,985,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,SHJ,ADJ,Amman,Jordan,2027-03-21,Sun,2027-03-27,6,2865,,988,0,1,RJ,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,ADJ,Amman,Jordan,2027-03-21,Sun,2027-03-28,7,2865,,988,0,1,RJ,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-26,Sat,2027-01-03,8,2877,,992,0,0,XY,evisa,Tourist e-visa for GCC residents
 india,DXB,BOM,Mumbai,India,2027-01-22,Fri,2027-01-27,5,2886,,995,0,0,AI,home,Home country
 india,DXB,BOM,Mumbai,India,2027-01-28,Thu,2027-02-04,7,2886,,995,1,1,RJ,home,Home country
 india,DXB,BOM,Mumbai,India,2027-01-29,Fri,2027-02-04,6,2886,,995,1,1,RJ,home,Home country
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-27,Sun,2027-01-01,5,2886,,995,0,1,XY,evisa,Tourist e-visa for GCC residents
 intl,DXB,AMM,Amman,Jordan,2027-01-08,Fri,2027-01-15,7,2897,,999,0,1,FZ,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-28,Mon,2027-01-05,8,2897,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
+intl,DXB,ULH,AlUla,Saudi Arabia,2027-03-13,Sat,2027-03-18,5,2897,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
+intl,DXB,ULH,AlUla,Saudi Arabia,2027-03-13,Sat,2027-03-20,7,2897,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,AUH,ADJ,Amman,Jordan,2027-01-06,Wed,2027-01-14,8,2906,,1002,0,1,3L,check,VoA / Jordan Pass; confirm eligibility
-intl,DXB,AMM,Amman,Jordan,2027-01-08,Fri,2027-01-16,8,2909,,1003,0,1,FZ,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,ULH,AlUla,Saudi Arabia,2027-03-15,Mon,2027-03-20,5,2909,,1003,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,AUH,VKO,Moscow,Russia,2027-01-02,Sat,2027-01-08,6,2917,,1006,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,AUH,AMM,Amman,Jordan,2027-01-07,Thu,2027-01-14,7,2917,,1006,0,1,3L,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,AHB,Abha,Saudi Arabia,2026-12-31,Thu,2027-01-06,6,2917,,1006,1,1,SV,evisa,Tourist e-visa for GCC residents; mountain city
 intl,DXB,DOH,Doha,Qatar,2027-04-01,Thu,2027-04-08,7,2920,,1007,1,1,J9,free,Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa
 intl,SHJ,ADJ,Amman,Jordan,2027-01-10,Sun,2027-01-17,7,2929,,1010,0,0,RJ,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,ADJ,Amman,Jordan,2027-01-13,Wed,2027-01-19,6,2929,,1010,0,0,G9,check,VoA / Jordan Pass; confirm eligibility
 intl,AUH,CAI,Cairo,Egypt,2027-01-08,Fri,2027-01-13,5,2929,,1010,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-28,Mon,2027-01-04,7,2938,,1013,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-28,Mon,2027-01-06,9,2938,,1013,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 india,AUH,GOI,Goa,India,2027-01-19,Tue,2027-01-29,10,2941,,1014,1,1,6E,home,Home country
 intl,SHJ,ADJ,Amman,Jordan,2027-01-13,Wed,2027-01-20,7,2941,,1014,0,0,G9,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-25,Fri,2027-01-01,7,2941,,1014,1,1,SV,evisa,Tourist e-visa for GCC residents
 intl,SHJ,ADJ,Amman,Jordan,2027-01-24,Sun,2027-02-02,9,2949,,1017,0,1,G9,check,VoA / Jordan Pass; confirm eligibility
 india,DXB,DEL,Delhi,India,2027-03-10,Wed,2027-03-15,5,2949,,1017,1,1,IX,home,Home country
 intl,AUH,BAH,Bahrain,Bahrain,2027-01-06,Wed,2027-01-15,9,2949,,1017,0,1,EY,voa,eVisa / VoA for eligible GCC residents
@@ -324,14 +466,15 @@ intl,AUH,VKO,Moscow,Russia,2027-01-02,Sat,2027-01-10,8,2961,,1021,0,0,DP,evisa,U
 intl,AUH,BAH,Bahrain,Bahrain,2027-01-03,Sun,2027-01-08,5,2961,,1021,0,1,EY,voa,eVisa / VoA for eligible GCC residents
 intl,SHJ,AMM,Amman,Jordan,2027-01-26,Tue,2027-02-04,9,2961,,1021,0,1,G9,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,AMM,Amman,Jordan,2027-01-09,Sat,2027-01-14,5,2961,,1021,0,1,G9,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-28,Mon,2027-01-06,9,2961,,1021,0,1,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-29,Tue,2027-01-06,8,2961,,1021,0,1,XY,evisa,Tourist e-visa for GCC residents
 india,DXB,BOM,Mumbai,India,2027-02-02,Tue,2027-02-12,10,2970,,1024,1,1,RJ,home,Home country
 intl,SHJ,BAH,Bahrain,Bahrain,2027-01-12,Tue,2027-01-19,7,2970,,1024,0,1,G9,voa,eVisa / VoA for eligible GCC residents
 intl,SHJ,ADJ,Amman,Jordan,2027-02-03,Wed,2027-02-10,7,2972,,1025,0,0,G9,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,TAS,Tashkent,Uzbekistan,2026-12-31,Thu,2027-01-07,7,2972,,1025,0,0,G9,evisa,e-visa ~USD 20 pp
-intl,SHJ,TAS,Tashkent,Uzbekistan,2026-12-31,Thu,2027-01-08,8,2972,,1025,0,0,G9,evisa,e-visa ~USD 20 pp
 intl,SHJ,TAS,Tashkent,Uzbekistan,2026-12-31,Thu,2027-01-09,9,2972,,1025,0,0,G9,evisa,e-visa ~USD 20 pp
+intl,DXB,AHB,Abha,Saudi Arabia,2026-12-29,Tue,2027-01-06,8,2972,,1025,1,1,SV,evisa,Tourist e-visa for GCC residents; mountain city
 intl,AUH,CAI,Cairo,Egypt,2027-01-08,Fri,2027-01-18,10,2972,,1025,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
-to_uae,DEL,DXB,Dubai,UAE,2027-03-02,Tue,2027-03-10,8,2972,,1025,1,1,KU,home,Emirates ID / residence
 india,DXB,BOM,Mumbai,India,2027-02-02,Tue,2027-02-10,8,2981,,1028,1,1,RJ,home,Home country
 intl,SHJ,BAH,Bahrain,Bahrain,2027-01-08,Fri,2027-01-13,5,2981,,1028,0,1,G9,voa,eVisa / VoA for eligible GCC residents
 intl,AUH,AMM,Amman,Jordan,2026-12-28,Mon,2027-01-07,10,2981,,1028,0,1,EY,check,VoA / Jordan Pass; confirm eligibility
@@ -340,6 +483,7 @@ intl,AUH,AMM,Amman,Jordan,2026-12-30,Wed,2027-01-07,8,2981,,1028,0,1,EY,check,Vo
 intl,DXB,AMM,Amman,Jordan,2026-12-31,Thu,2027-01-07,7,2981,,1028,0,1,RJ,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,AMM,Amman,Jordan,2027-01-02,Sat,2027-01-09,7,2981,,1028,0,1,G9,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,ADJ,Amman,Jordan,2027-03-21,Sun,2027-03-31,10,2981,,1028,0,1,RJ,check,VoA / Jordan Pass; confirm eligibility
+intl,SHJ,TAS,Tashkent,Uzbekistan,2026-12-31,Thu,2027-01-10,10,2981,,1028,0,0,G9,evisa,e-visa ~USD 20 pp
 intl,SHJ,CAI,Cairo,Egypt,2027-01-11,Mon,2027-01-16,5,2981,,1028,0,0,SM,check,e-visa / VoA rules for Indians vary; confirm
 intl,SHJ,CAI,Cairo,Egypt,2027-01-11,Mon,2027-01-17,6,2981,,1028,0,0,SM,check,e-visa / VoA rules for Indians vary; confirm
 intl,SHJ,CAI,Cairo,Egypt,2027-01-23,Sat,2027-01-28,5,2981,,1028,0,0,NP,check,e-visa / VoA rules for Indians vary; confirm
@@ -360,10 +504,10 @@ india,DXB,BOM,Mumbai,India,2027-02-18,Thu,2027-02-24,6,3004,,1036,1,1,RJ,home,Ho
 india,DXB,BOM,Mumbai,India,2027-02-18,Thu,2027-02-26,8,3004,,1036,1,1,RJ,home,Home country
 india,DXB,BOM,Mumbai,India,2027-05-12,Wed,2027-05-21,9,3004,,1036,1,1,GF,home,Home country
 intl,AUH,AMM,Amman,Jordan,2027-01-04,Mon,2027-01-13,9,3004,,1036,0,0,3L,check,VoA / Jordan Pass; confirm eligibility
-intl,AUH,CAI,Cairo,Egypt,2027-02-04,Thu,2027-02-12,8,3004,,1036,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
-intl,AUH,CAI,Cairo,Egypt,2027-02-05,Fri,2027-02-12,7,3004,,1036,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-01-21,Thu,2027-01-30,9,3004,,1036,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-01-25,Mon,2027-01-30,5,3004,,1036,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
+intl,AUH,CAI,Cairo,Egypt,2027-02-04,Thu,2027-02-12,8,3004,,1036,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
+intl,AUH,CAI,Cairo,Egypt,2027-02-05,Fri,2027-02-12,7,3004,,1036,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
 india,DXB,BOM,Mumbai,India,2027-02-18,Thu,2027-02-23,5,3013,,1039,1,1,RJ,home,Home country
 intl,SHJ,BAH,Bahrain,Bahrain,2026-12-27,Sun,2027-01-04,8,3013,,1039,0,0,G9,voa,eVisa / VoA for eligible GCC residents
 intl,AUH,AMM,Amman,Jordan,2027-01-07,Thu,2027-01-15,8,3013,,1039,0,1,3L,check,VoA / Jordan Pass; confirm eligibility
@@ -379,6 +523,7 @@ india,DXB,BOM,Mumbai,India,2027-02-19,Fri,2027-02-24,5,3025,,1043,0,1,6E,home,Ho
 india,DXB,BOM,Mumbai,India,2027-02-19,Fri,2027-02-26,7,3025,,1043,0,1,6E,home,Home country
 india,DXB,BOM,Mumbai,India,2027-02-21,Sun,2027-03-01,8,3025,,1043,1,1,RJ,home,Home country
 intl,AUH,AMM,Amman,Jordan,2027-01-07,Thu,2027-01-16,9,3025,,1043,0,1,3L,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-26,Sat,2026-12-31,5,3025,,1043,0,1,XY,evisa,Tourist e-visa for GCC residents
 intl,AUH,CAI,Cairo,Egypt,2027-02-04,Thu,2027-02-11,7,3025,,1043,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-02-05,Fri,2027-02-11,6,3025,,1043,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-02-05,Fri,2027-02-15,10,3025,,1043,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
@@ -391,17 +536,16 @@ india,DXB,BOM,Mumbai,India,2027-02-21,Sun,2027-02-27,6,3036,,1047,1,1,RJ,home,Ho
 intl,SHJ,AMM,Amman,Jordan,2027-03-22,Mon,2027-03-27,5,3036,,1047,0,1,G9,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,AMM,Amman,Jordan,2027-03-22,Mon,2027-03-28,6,3036,,1047,0,1,G9,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,AMM,Amman,Jordan,2027-03-23,Tue,2027-03-28,5,3036,,1047,0,1,G9,check,VoA / Jordan Pass; confirm eligibility
+intl,DWC,VKO,Moscow,Russia,2026-12-27,Sun,2027-01-05,9,3036,,1047,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
+intl,DWC,VKO,Moscow,Russia,2026-12-28,Mon,2027-01-05,8,3036,,1047,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,AUH,CAI,Cairo,Egypt,2027-03-14,Sun,2027-03-22,8,3036,,1047,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-04-27,Tue,2027-05-04,7,3036,,1047,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,AUH,CAI,Cairo,Egypt,2027-05-25,Tue,2027-06-01,7,3036,,1047,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
-to_uae,DEL,DXB,Dubai,UAE,2027-03-02,Tue,2027-03-12,10,3036,,1047,1,1,KU,home,Emirates ID / residence
 intl,AUH,TAS,Tashkent,Uzbekistan,2027-01-21,Thu,2027-01-28,7,3045,,1050,1,1,QR,evisa,e-visa ~USD 20 pp
 india,DXB,BLR,Bengaluru,India,2027-02-08,Mon,2027-02-14,6,3045,,1050,1,1,IX,home,Home country
 intl,SHJ,BAH,Bahrain,Bahrain,2027-01-12,Tue,2027-01-21,9,3045,,1050,0,0,G9,voa,eVisa / VoA for eligible GCC residents
 intl,AUH,BAH,Bahrain,Bahrain,2027-01-22,Fri,2027-01-31,9,3045,,1050,0,1,3L,voa,eVisa / VoA for eligible GCC residents
 intl,AUH,CAI,Cairo,Egypt,2027-04-27,Tue,2027-05-06,9,3045,,1050,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
-intl,DWC,VKO,Moscow,Russia,2026-12-27,Sun,2027-01-05,9,3048,,1051,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
-intl,DWC,VKO,Moscow,Russia,2026-12-28,Mon,2027-01-05,8,3048,,1051,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 india,AUH,COK,Kochi,India,2027-02-15,Mon,2027-02-23,8,3057,,1054,0,1,6E,home,Home country
 intl,DWC,VKO,Moscow,Russia,2026-12-29,Tue,2027-01-05,7,3057,,1054,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,AUH,BAH,Bahrain,Bahrain,2027-01-05,Tue,2027-01-15,10,3057,,1054,0,1,EY,voa,eVisa / VoA for eligible GCC residents
@@ -413,6 +557,8 @@ intl,SHJ,BAH,Bahrain,Bahrain,2027-03-17,Wed,2027-03-22,5,3065,,1057,0,0,G9,voa,e
 intl,AUH,CAI,Cairo,Egypt,2027-01-31,Sun,2027-02-06,6,3065,,1057,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 to_uae,DEL,DXB,Dubai,UAE,2027-02-08,Mon,2027-02-17,9,3065,,1057,1,1,KU,home,Emirates ID / residence
 intl,SHJ,AMM,Amman,Jordan,2027-01-09,Sat,2027-01-16,7,3068,,1058,0,1,G9,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,DMM,Dammam,Saudi Arabia,2026-12-26,Sat,2027-01-05,10,3068,,1058,0,0,XY,evisa,Tourist e-visa for GCC residents
+intl,AUH,DMM,Dammam,Saudi Arabia,2027-01-12,Tue,2027-01-20,8,3068,,1058,0,0,EY,evisa,Tourist e-visa for GCC residents
 india,DXB,DEL,Delhi,India,2027-02-17,Wed,2027-02-23,6,3077,,1061,1,1,IX,home,Home country
 india,DXB,DEL,Delhi,India,2027-03-10,Wed,2027-03-17,7,3077,,1061,1,1,IX,home,Home country
 india,AUH,BOM,Mumbai,India,2027-01-26,Tue,2027-02-04,9,3077,,1061,0,1,QP,home,Home country
@@ -433,11 +579,13 @@ india,DXB,BOM,Mumbai,India,2027-02-03,Wed,2027-02-10,7,3088,,1065,1,1,RJ,home,Ho
 intl,SHJ,BAH,Bahrain,Bahrain,2027-01-01,Fri,2027-01-06,5,3088,,1065,0,0,G9,voa,eVisa / VoA for eligible GCC residents
 intl,SHJ,BAH,Bahrain,Bahrain,2027-01-17,Sun,2027-01-24,7,3088,,1065,0,0,G9,voa,eVisa / VoA for eligible GCC residents
 to_uae,DEL,DXB,Dubai,UAE,2027-02-07,Sun,2027-02-17,10,3088,,1065,1,1,KU,home,Emirates ID / residence
+to_uae,DEL,DXB,Dubai,UAE,2027-03-02,Tue,2027-03-10,8,3088,,1065,1,1,KU,home,Emirates ID / residence
 intl,SHJ,BAH,Bahrain,Bahrain,2027-01-17,Sun,2027-01-22,5,3097,,1068,0,0,G9,voa,eVisa / VoA for eligible GCC residents
 intl,SHJ,BAH,Bahrain,Bahrain,2027-01-17,Sun,2027-01-23,6,3097,,1068,0,0,G9,voa,eVisa / VoA for eligible GCC residents
 india,DXB,BOM,Mumbai,India,2027-03-20,Sat,2027-03-28,8,3100,,1069,1,1,GF,home,Home country
 intl,SHJ,BAH,Bahrain,Bahrain,2026-12-30,Wed,2027-01-09,10,3100,,1069,0,0,G9,voa,eVisa / VoA for eligible GCC residents
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-01-27,Wed,2027-02-02,6,3100,,1069,1,1,QR,evisa,e-visa ~USD 20 pp
+intl,DXB,ULH,AlUla,Saudi Arabia,2027-02-20,Sat,2027-02-28,8,3100,,1069,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,DWC,VKO,Moscow,Russia,2026-12-28,Mon,2027-01-06,9,3100,,1069,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 india,DXB,DEL,Delhi,India,2027-02-08,Mon,2027-02-16,8,3100,,1069,1,1,IX,home,Home country
 india,SHJ,DEL,Delhi,India,2027-01-31,Sun,2027-02-09,9,3100,,1069,1,1,IX,home,Home country
@@ -445,6 +593,7 @@ intl,AUH,EVN,Yerevan,Armenia,2027-03-30,Tue,2027-04-07,8,3100,,1069,1,1,W6,free,
 intl,AUH,EVN,Yerevan,Armenia,2027-03-30,Tue,2027-04-09,10,3100,,1069,1,1,W6,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,SHJ,SLL,Salalah,Oman,2027-02-07,Sun,2027-02-12,5,3100,,1069,1,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,SLL,Salalah,Oman,2027-02-18,Thu,2027-02-27,9,3100,,1069,1,1,OV,evisa,Simplified e-visa for GCC residents
+intl,AUH,DMM,Dammam,Saudi Arabia,2026-12-31,Thu,2027-01-06,6,3100,,1069,1,1,QR,evisa,Tourist e-visa for GCC residents
 to_uae,DEL,DXB,Dubai,UAE,2027-03-01,Mon,2027-03-10,9,3100,,1069,1,1,KU,home,Emirates ID / residence
 to_uae,DEL,DXB,Dubai,UAE,2027-03-03,Wed,2027-03-10,7,3100,,1069,1,1,KU,home,Emirates ID / residence
 to_uae,DEL,DXB,Dubai,UAE,2027-03-05,Fri,2027-03-10,5,3100,,1069,1,1,KU,home,Emirates ID / residence
@@ -455,6 +604,7 @@ india,SHJ,BOM,Mumbai,India,2027-02-10,Wed,2027-02-16,6,3109,,1072,1,1,IX,home,Ho
 india,SHJ,BOM,Mumbai,India,2027-02-10,Wed,2027-02-17,7,3109,,1072,1,1,IX,home,Home country
 india,SHJ,BOM,Mumbai,India,2027-02-10,Wed,2027-02-18,8,3109,,1072,1,1,IX,home,Home country
 intl,SHJ,AMM,Amman,Jordan,2027-01-14,Thu,2027-01-19,5,3109,,1072,0,0,G9,check,VoA / Jordan Pass; confirm eligibility
+intl,DXB,ULH,AlUla,Saudi Arabia,2027-02-09,Tue,2027-02-14,5,3109,,1072,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 to_uae,DEL,DXB,Dubai,UAE,2027-03-28,Sun,2027-04-03,6,3109,,1072,1,0,KU,home,Emirates ID / residence
 india,SHJ,DEL,Delhi,India,2027-01-31,Sun,2027-02-07,7,3112,,1073,1,1,IX,home,Home country
 intl,SHJ,AMM,Amman,Jordan,2027-02-04,Thu,2027-02-10,6,3112,,1073,0,0,G9,check,VoA / Jordan Pass; confirm eligibility
@@ -489,6 +639,7 @@ intl,SHJ,SLL,Salalah,Oman,2027-02-13,Sat,2027-02-21,8,3152,,1087,1,1,OV,evisa,Si
 india,AUH,COK,Kochi,India,2027-03-23,Tue,2027-03-31,8,3152,,1087,0,1,6E,home,Home country
 india,AUH,COK,Kochi,India,2027-03-16,Tue,2027-03-22,6,3152,,1087,0,1,6E,home,Home country
 intl,SHJ,AMM,Amman,Jordan,2027-03-23,Tue,2027-03-31,8,3152,,1087,0,1,G9,check,VoA / Jordan Pass; confirm eligibility
+to_uae,DEL,DXB,Dubai,UAE,2027-03-02,Tue,2027-03-12,10,3152,,1087,1,1,KU,home,Emirates ID / residence
 intl,DXB,CAI,Cairo,Egypt,2026-12-29,Tue,2027-01-07,9,3161,,1090,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,DXB,CAI,Cairo,Egypt,2026-12-29,Tue,2027-01-08,10,3161,,1090,1,0,RJ,check,e-visa / VoA rules for Indians vary; confirm
 intl,SHJ,SLL,Salalah,Oman,2027-02-13,Sat,2027-02-20,7,3164,,1091,1,1,OV,evisa,Simplified e-visa for GCC residents
@@ -496,11 +647,12 @@ intl,SHJ,SLL,Salalah,Oman,2027-03-02,Tue,2027-03-07,5,3164,,1091,1,1,OV,evisa,Si
 intl,SHJ,AMM,Amman,Jordan,2027-01-02,Sat,2027-01-07,5,3164,,1091,0,1,G9,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,AMM,Amman,Jordan,2027-01-26,Tue,2027-02-05,10,3164,,1091,0,0,G9,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,SLL,Salalah,Oman,2027-01-04,Mon,2027-01-13,9,3164,,1091,1,0,OV,evisa,Simplified e-visa for GCC residents
+intl,AUH,DMM,Dammam,Saudi Arabia,2027-01-01,Fri,2027-01-06,5,3164,,1091,0,1,EY,evisa,Tourist e-visa for GCC residents
 to_uae,DEL,DXB,Dubai,UAE,2027-03-03,Wed,2027-03-12,9,3164,,1091,1,1,KU,home,Emirates ID / residence
 to_uae,DEL,DXB,Dubai,UAE,2027-03-05,Fri,2027-03-12,7,3164,,1091,1,1,KU,home,Emirates ID / residence
 intl,SHJ,SLL,Salalah,Oman,2027-01-05,Tue,2027-01-11,6,3173,,1094,0,0,G9,evisa,Simplified e-visa for GCC residents
 india,AUH,BOM,Mumbai,India,2027-01-25,Mon,2027-02-04,10,3173,,1094,0,1,6E,home,Home country
-intl,SHJ,SLL,Salalah,Oman,2027-01-04,Mon,2027-01-11,7,3176,,1095,1,1,OV,evisa,Simplified e-visa for GCC residents
+intl,SHJ,SLL,Salalah,Oman,2027-02-01,Mon,2027-02-11,10,3176,,1095,1,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,SLL,Salalah,Oman,2027-01-07,Thu,2027-01-13,6,3176,,1095,1,0,OV,evisa,Simplified e-visa for GCC residents
 intl,DWC,VKO,Moscow,Russia,2026-12-27,Sun,2027-01-06,10,3184,,1098,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 india,DXB,DEL,Delhi,India,2027-02-05,Fri,2027-02-11,6,3184,,1098,1,1,IX,home,Home country
@@ -513,7 +665,6 @@ intl,SHJ,SLL,Salalah,Oman,2027-01-01,Fri,2027-01-11,10,3187,,1099,1,1,OV,evisa,S
 intl,DWC,TAS,Tashkent,Uzbekistan,2026-12-31,Thu,2027-01-07,7,3196,,1102,0,0,HH,evisa,e-visa ~USD 20 pp
 india,SHJ,DEL,Delhi,India,2027-02-02,Tue,2027-02-08,6,3196,,1102,1,1,AI,home,Home country
 india,AUH,BOM,Mumbai,India,2027-01-26,Tue,2027-02-03,8,3196,,1102,0,1,QP,home,Home country
-intl,AUH,AMM,Amman,Jordan,2026-12-26,Sat,2027-01-05,10,3196,,1102,0,1,EY,check,VoA / Jordan Pass; confirm eligibility
 intl,SHJ,SLL,Salalah,Oman,2027-01-06,Wed,2027-01-11,5,3196,,1102,1,1,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,SLL,Salalah,Oman,2027-01-07,Thu,2027-01-17,10,3196,,1102,1,0,OV,evisa,Simplified e-visa for GCC residents
 intl,AUH,CAI,Cairo,Egypt,2027-03-30,Tue,2027-04-09,10,3196,,1102,1,1,RJ,check,e-visa / VoA rules for Indians vary; confirm
@@ -567,12 +718,12 @@ india,DXB,DEL,Delhi,India,2027-02-03,Wed,2027-02-08,5,3236,,1116,1,1,IX,home,Hom
 india,SHJ,GOI,Goa,India,2027-01-26,Tue,2027-02-03,8,3236,,1116,1,0,IX,home,Home country
 india,SHJ,GOI,Goa,India,2027-01-28,Thu,2027-02-03,6,3236,,1116,1,0,IX,home,Home country
 india,SHJ,GOI,Goa,India,2027-01-28,Thu,2027-02-07,10,3236,,1116,1,0,IX,home,Home country
+intl,AUH,AMM,Amman,Jordan,2026-12-26,Sat,2027-01-01,6,3236,,1116,0,1,EY,check,VoA / Jordan Pass; confirm eligibility
 india,DXB,DEL,Delhi,India,2027-01-29,Fri,2027-02-07,9,3239,,1117,1,1,IX,home,Home country
 india,SHJ,DEL,Delhi,India,2027-02-09,Tue,2027-02-16,7,3239,,1117,1,1,AI,home,Home country
 india,AUH,GOX,Goa,India,2027-02-13,Sat,2027-02-19,6,3239,,1117,1,0,IX,home,Home country
 india,AUH,GOI,Goa,India,2027-02-14,Sun,2027-02-21,7,3239,,1117,1,0,6E,home,Home country
 india,AUH,GOI,Goa,India,2027-02-15,Mon,2027-02-21,6,3239,,1117,1,0,6E,home,Home country
-india,DXB,COK,Kochi,India,2027-03-14,Sun,2027-03-22,8,3239,,1117,1,1,WY,home,Home country
 intl,SHJ,CAI,Cairo,Egypt,2027-01-05,Tue,2027-01-12,7,3239,,1117,0,0,G9,check,e-visa / VoA rules for Indians vary; confirm
 to_uae,DEL,DXB,Dubai,UAE,2027-02-19,Fri,2027-02-28,9,3239,,1117,1,1,KU,home,Emirates ID / residence
 to_uae,DEL,DXB,Dubai,UAE,2027-02-23,Tue,2027-02-28,5,3239,,1117,1,1,KU,home,Emirates ID / residence
@@ -601,7 +752,6 @@ intl,AUH,EVN,Yerevan,Armenia,2027-04-03,Sat,2027-04-09,6,3260,,1124,1,1,W6,free,
 intl,AUH,TAS,Tashkent,Uzbekistan,2027-01-17,Sun,2027-01-23,6,3268,,1127,1,1,QR,evisa,e-visa ~USD 20 pp
 intl,AUH,TAS,Tashkent,Uzbekistan,2027-01-18,Mon,2027-01-23,5,3268,,1127,1,1,QR,evisa,e-visa ~USD 20 pp
 india,SHJ,GOI,Goa,India,2027-01-25,Mon,2027-02-03,9,3268,,1127,1,0,IX,home,Home country
-india,SHJ,GOX,Goa,India,2027-02-07,Sun,2027-02-17,10,3268,,1127,1,1,6E,home,Home country
 india,SHJ,DEL,Delhi,India,2027-02-09,Tue,2027-02-18,9,3271,,1128,1,1,AI,home,Home country
 india,SHJ,GOI,Goa,India,2027-02-11,Thu,2027-02-19,8,3271,,1128,1,0,IX,home,Home country
 india,AUH,GOI,Goa,India,2027-02-20,Sat,2027-02-27,7,3271,,1128,1,0,6E,home,Home country
@@ -616,11 +766,14 @@ india,DXB,BLR,Bengaluru,India,2027-03-15,Mon,2027-03-24,9,3280,,1131,1,1,IX,home
 india,AUH,TRV,Thiruvananthapuram,India,2027-02-09,Tue,2027-02-17,8,3280,,1131,0,1,IX,home,Home country
 india,AUH,TRV,Thiruvananthapuram,India,2027-02-11,Thu,2027-02-17,6,3280,,1131,0,1,IX,home,Home country
 intl,SHJ,SLL,Salalah,Oman,2027-01-16,Sat,2027-01-21,5,3280,,1131,0,0,G9,evisa,Simplified e-visa for GCC residents
-india,AUH,DEL,Delhi,India,2027-02-21,Sun,2027-03-02,9,3283,,1132,1,1,IX,home,Home country
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-08,Fri,2027-01-13,5,3280,,1131,0,0,XY,evisa,Tourist e-visa for GCC residents
+intl,AUH,DMM,Dammam,Saudi Arabia,2027-02-04,Thu,2027-02-13,9,3280,,1131,1,0,SV,evisa,Tourist e-visa for GCC residents
+intl,AUH,DMM,Dammam,Saudi Arabia,2027-02-04,Thu,2027-02-14,10,3280,,1131,1,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,ULH,AlUla,Saudi Arabia,2027-02-08,Mon,2027-02-16,8,3280,,1131,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,DWC,TAS,Tashkent,Uzbekistan,2026-12-29,Tue,2027-01-07,9,3283,,1132,0,0,HH,evisa,e-visa ~USD 20 pp
-intl,DWC,TAS,Tashkent,Uzbekistan,2026-12-29,Tue,2027-01-08,10,3283,,1132,0,0,HH,evisa,e-visa ~USD 20 pp
 to_uae,DEL,DXB,Dubai,UAE,2027-02-18,Thu,2027-02-28,10,3283,,1132,1,1,KU,home,Emirates ID / residence
 india,AUH,TRV,Thiruvananthapuram,India,2027-02-11,Thu,2027-02-21,10,3289,,1134,0,1,IX,home,Home country
+intl,AUH,DMM,Dammam,Saudi Arabia,2027-02-20,Sat,2027-02-27,7,3292,,1135,0,1,EY,evisa,Tourist e-visa for GCC residents
 india,SHJ,DEL,Delhi,India,2027-01-30,Sat,2027-02-09,10,3292,,1135,1,1,IX,home,Home country
 india,SHJ,DEL,Delhi,India,2027-02-28,Sun,2027-03-09,9,3292,,1135,1,1,IX,home,Home country
 india,AUH,BOM,Mumbai,India,2027-01-25,Mon,2027-02-03,9,3292,,1135,0,1,6E,home,Home country
@@ -628,6 +781,7 @@ india,DXB,BOM,Mumbai,India,2027-02-08,Mon,2027-02-13,5,3292,,1135,0,1,6E,home,Ho
 india,DXB,BOM,Mumbai,India,2027-02-08,Mon,2027-02-16,8,3292,,1135,0,1,6E,home,Home country
 india,DXB,BOM,Mumbai,India,2027-02-08,Mon,2027-02-17,9,3292,,1135,0,1,6E,home,Home country
 india,DXB,BLR,Bengaluru,India,2027-03-14,Sun,2027-03-24,10,3292,,1135,1,1,IX,home,Home country
+intl,DWC,TAS,Tashkent,Uzbekistan,2026-12-28,Mon,2027-01-07,10,3292,,1135,0,0,HH,evisa,e-visa ~USD 20 pp
 intl,SHJ,SLL,Salalah,Oman,2027-01-07,Thu,2027-01-12,5,3292,,1135,1,0,OV,evisa,Simplified e-visa for GCC residents
 intl,SHJ,SLL,Salalah,Oman,2027-01-16,Sat,2027-01-25,9,3292,,1135,0,0,G9,evisa,Simplified e-visa for GCC residents
 intl,SHJ,SLL,Salalah,Oman,2027-01-21,Thu,2027-01-28,7,3292,,1135,0,0,G9,evisa,Simplified e-visa for GCC residents
@@ -646,6 +800,7 @@ india,SHJ,DEL,Delhi,India,2027-01-30,Sat,2027-02-07,8,3303,,1139,1,1,IX,home,Hom
 india,AUH,COK,Kochi,India,2027-01-28,Thu,2027-02-07,10,3303,,1139,0,1,6E,home,Home country
 intl,SHJ,SLL,Salalah,Oman,2027-01-02,Sat,2027-01-09,7,3303,,1139,0,0,G9,evisa,Simplified e-visa for GCC residents
 intl,SHJ,SLL,Salalah,Oman,2027-01-02,Sat,2027-01-10,8,3303,,1139,0,0,G9,evisa,Simplified e-visa for GCC residents
+intl,AUH,DMM,Dammam,Saudi Arabia,2027-02-04,Thu,2027-02-12,8,3303,,1139,1,0,SV,evisa,Tourist e-visa for GCC residents
 india,AUH,GOX,Goa,India,2027-02-04,Thu,2027-02-10,6,3312,,1142,1,1,IX,home,Home country
 india,AUH,GOX,Goa,India,2027-02-23,Tue,2027-03-05,10,3312,,1142,1,1,IX,home,Home country
 india,AUH,COK,Kochi,India,2027-01-31,Sun,2027-02-07,7,3312,,1142,0,1,6E,home,Home country
@@ -658,20 +813,19 @@ intl,SHJ,BUS,Batumi,Georgia,2027-01-22,Fri,2027-01-31,9,3312,,1142,1,1,PC,evisa,
 intl,SHJ,SLL,Salalah,Oman,2027-01-03,Sun,2027-01-09,6,3312,,1142,0,0,G9,evisa,Simplified e-visa for GCC residents
 intl,SHJ,SLL,Salalah,Oman,2027-01-16,Sat,2027-01-23,7,3312,,1142,0,0,G9,evisa,Simplified e-visa for GCC residents
 india,DXB,BOM,Mumbai,India,2027-03-29,Mon,2027-04-03,5,3315,,1143,1,1,GF,home,Home country
-intl,DWC,TAS,Tashkent,Uzbekistan,2026-12-28,Mon,2027-01-07,10,3315,,1143,0,0,HH,evisa,e-visa ~USD 20 pp
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-09-10,Fri,2027-09-17,7,3315,,1143,0,0,HY,evisa,e-visa ~USD 20 pp
 india,DXB,DEL,Delhi,India,2027-01-18,Mon,2027-01-24,6,3323,,1146,0,0,AI,home,Home country
 india,AUH,GOI,Goa,India,2027-02-24,Wed,2027-03-05,9,3323,,1146,1,1,6E,home,Home country
 india,AUH,GOI,Goa,India,2027-02-25,Thu,2027-03-05,8,3323,,1146,1,1,6E,home,Home country
-india,DXB,COK,Kochi,India,2027-03-14,Sun,2027-03-19,5,3323,,1146,1,1,WY,home,Home country
-india,DXB,COK,Kochi,India,2027-03-14,Sun,2027-03-20,6,3323,,1146,1,1,WY,home,Home country
+india,DXB,BLR,Bengaluru,India,2027-03-12,Fri,2027-03-17,5,3323,,1146,1,1,IX,home,Home country
 india,DXB,DEL,Delhi,India,2027-02-08,Mon,2027-02-17,9,3332,,1149,1,1,IX,home,Home country
-india,DXB,BLR,Bengaluru,India,2027-03-12,Fri,2027-03-17,5,3332,,1149,1,1,IX,home,Home country
 india,DXB,BLR,Bengaluru,India,2027-03-12,Fri,2027-03-21,9,3332,,1149,1,1,IX,home,Home country
 intl,SHJ,ALA,Almaty,Kazakhstan,2026-12-30,Wed,2027-01-07,8,3332,,1149,0,0,G9,free,Visa-free up to 14 days per visit
 intl,SHJ,ALA,Almaty,Kazakhstan,2026-12-30,Wed,2027-01-09,10,3332,,1149,0,1,G9,free,Visa-free up to 14 days per visit
 intl,SHJ,SLL,Salalah,Oman,2027-01-26,Tue,2027-02-01,6,3332,,1149,0,1,G9,evisa,Simplified e-visa for GCC residents
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-12,Fri,2027-02-22,10,3335,,1150,0,1,6E,home,Home country
+intl,DXB,TAS,Tashkent,Uzbekistan,2026-12-30,Wed,2027-01-07,8,3335,,1150,0,0,C6,evisa,e-visa ~USD 20 pp
+intl,DXB,TAS,Tashkent,Uzbekistan,2026-12-30,Wed,2027-01-09,10,3335,,1150,0,0,C6,evisa,e-visa ~USD 20 pp
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-09-16,Thu,2027-09-25,9,3335,,1150,0,0,HY,evisa,e-visa ~USD 20 pp
 intl,AUH,SLL,Salalah,Oman,2027-01-10,Sun,2027-01-20,10,3335,,1150,0,0,3L,evisa,Simplified e-visa for GCC residents
 intl,AUH,BUS,Batumi,Georgia,2027-02-26,Fri,2027-03-03,5,3344,,1153,1,1,PC,evisa,As Tbilisi; beach city
@@ -687,13 +841,13 @@ india,SHJ,DEL,Delhi,India,2027-01-26,Tue,2027-02-04,9,3355,,1157,1,1,AI,home,Hom
 india,SHJ,GOI,Goa,India,2027-01-27,Wed,2027-02-05,9,3355,,1157,1,1,IX,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-01-19,Tue,2027-01-26,7,3355,,1157,1,0,IX,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-01-19,Tue,2027-01-28,9,3355,,1157,1,0,IX,home,Home country
+india,DXB,BLR,Bengaluru,India,2027-03-11,Thu,2027-03-17,6,3355,,1157,1,1,IX,home,Home country
 intl,SHJ,BUS,Batumi,Georgia,2027-01-22,Fri,2027-01-27,5,3355,,1157,1,1,PC,evisa,As Tbilisi; beach city
+intl,DXB,TAS,Tashkent,Uzbekistan,2027-01-01,Fri,2027-01-11,10,3355,,1157,0,0,C6,evisa,e-visa ~USD 20 pp
 intl,AUH,TAS,Tashkent,Uzbekistan,2027-02-18,Thu,2027-02-28,10,3355,,1157,0,0,EY,evisa,e-visa ~USD 20 pp
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-09-10,Fri,2027-09-16,6,3355,,1157,0,0,HY,evisa,e-visa ~USD 20 pp
 to_uae,DEL,DXB,Dubai,UAE,2027-02-01,Mon,2027-02-08,7,3355,,1157,1,1,KU,home,Emirates ID / residence
 india,DXB,DEL,Delhi,India,2027-01-25,Mon,2027-02-04,10,3364,,1160,1,1,IX,home,Home country
-india,SHJ,GOX,Goa,India,2027-02-07,Sun,2027-02-14,7,3364,,1160,1,1,6E,home,Home country
-india,DXB,BLR,Bengaluru,India,2027-03-11,Thu,2027-03-17,6,3364,,1160,1,1,IX,home,Home country
 india,DXB,BLR,Bengaluru,India,2027-03-11,Thu,2027-03-21,10,3364,,1160,1,1,IX,home,Home country
 intl,SHJ,ALA,Almaty,Kazakhstan,2026-12-30,Wed,2027-01-08,9,3364,,1160,0,0,G9,free,Visa-free up to 14 days per visit
 intl,SHJ,SLL,Salalah,Oman,2027-01-12,Tue,2027-01-21,9,3364,,1160,0,0,G9,evisa,Simplified e-visa for GCC residents
@@ -719,14 +873,13 @@ india,SHJ,DEL,Delhi,India,2027-01-26,Tue,2027-02-05,10,3378,,1165,1,1,AI,home,Ho
 india,AUH,BLR,Bengaluru,India,2027-01-30,Sat,2027-02-08,9,3378,,1165,1,0,IX,home,Home country
 india,DXB,BLR,Bengaluru,India,2027-03-03,Wed,2027-03-10,7,3378,,1165,1,1,IX,home,Home country
 intl,AUH,TAS,Tashkent,Uzbekistan,2027-02-07,Sun,2027-02-14,7,3378,,1165,0,0,3L,evisa,e-visa ~USD 20 pp
-to_uae,DEL,DXB,Dubai,UAE,2027-03-02,Tue,2027-03-11,9,3378,,1165,1,1,KU,home,Emirates ID / residence
 intl,DXB,CMB,Colombo,Sri Lanka,2027-04-03,Sat,2027-04-11,8,3387,,1168,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-24,Sun,2027-01-29,5,3387,,1168,1,1,QR,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-01-20,Wed,2027-01-26,6,3387,,1168,0,0,C6,evisa,e-visa ~USD 20 pp
 india,SHJ,DEL,Delhi,India,2027-01-21,Thu,2027-01-27,6,3387,,1168,1,1,IX,home,Home country
+india,AUH,DEL,Delhi,India,2027-02-21,Sun,2027-02-26,5,3387,,1168,1,1,IX,home,Home country
 india,AUH,GOI,Goa,India,2027-01-24,Sun,2027-02-03,10,3387,,1168,1,0,IX,home,Home country
 india,AUH,GOX,Goa,India,2027-02-05,Fri,2027-02-10,5,3387,,1168,0,1,IX,home,Home country
-india,SHJ,GOX,Goa,India,2027-02-07,Sun,2027-02-15,8,3387,,1168,1,1,6E,home,Home country
 india,DXB,BLR,Bengaluru,India,2027-03-03,Wed,2027-03-09,6,3387,,1168,1,1,IX,home,Home country
 india,AUH,COK,Kochi,India,2027-01-25,Mon,2027-02-01,7,3387,,1168,0,1,6E,home,Home country
 intl,AUH,TAS,Tashkent,Uzbekistan,2027-02-07,Sun,2027-02-12,5,3387,,1168,0,0,3L,evisa,e-visa ~USD 20 pp
@@ -735,7 +888,9 @@ intl,SHJ,SLL,Salalah,Oman,2027-01-15,Fri,2027-01-25,10,3387,,1168,0,0,G9,evisa,S
 intl,SHJ,SLL,Salalah,Oman,2027-01-19,Tue,2027-01-28,9,3387,,1168,0,0,G9,evisa,Simplified e-visa for GCC residents
 to_uae,DEL,SHJ,Sharjah,UAE,2027-02-05,Fri,2027-02-11,6,3387,,1168,1,1,AI,home,Emirates ID / residence
 to_uae,DEL,DXB,Dubai,UAE,2027-02-19,Fri,2027-02-27,8,3387,,1168,1,1,KU,home,Emirates ID / residence
+to_uae,DEL,DXB,Dubai,UAE,2027-03-16,Tue,2027-03-24,8,3387,,1168,1,1,KU,home,Emirates ID / residence
 india,SHJ,GOI,Goa,India,2027-01-29,Fri,2027-02-08,10,3396,,1171,1,1,AI,home,Home country
+india,AUH,GOX,Goa,India,2027-01-31,Sun,2027-02-10,10,3396,,1171,0,1,IX,home,Home country
 india,AUH,COK,Kochi,India,2027-01-24,Sun,2027-02-01,8,3396,,1171,0,1,6E,home,Home country
 intl,SHJ,SLL,Salalah,Oman,2027-01-19,Tue,2027-01-24,5,3396,,1171,0,0,G9,evisa,Simplified e-visa for GCC residents
 to_uae,DEL,DXB,Dubai,UAE,2027-02-08,Mon,2027-02-15,7,3396,,1171,1,1,KU,home,Emirates ID / residence
@@ -743,7 +898,6 @@ intl,SHJ,SLL,Salalah,Oman,2027-01-08,Fri,2027-01-17,9,3399,,1172,0,0,G9,evisa,Si
 india,DXB,DEL,Delhi,India,2027-02-27,Sat,2027-03-05,6,3399,,1172,1,1,IX,home,Home country
 india,AUH,GOX,Goa,India,2027-02-06,Sat,2027-02-11,5,3399,,1172,1,1,IX,home,Home country
 india,DXB,BLR,Bengaluru,India,2027-03-13,Sat,2027-03-19,6,3399,,1172,1,0,IX,home,Home country
-intl,DWC,VKO,Moscow,Russia,2026-12-27,Sun,2027-01-04,8,3399,,1172,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 to_uae,DEL,DXB,Dubai,UAE,2027-02-11,Thu,2027-02-21,10,3399,,1172,1,1,KU,home,Emirates ID / residence
 to_uae,DEL,DXB,Dubai,UAE,2027-02-12,Fri,2027-02-21,9,3399,,1172,1,1,KU,home,Emirates ID / residence
 to_uae,DEL,DXB,Dubai,UAE,2027-02-21,Sun,2027-02-27,6,3399,,1172,1,1,KU,home,Emirates ID / residence
@@ -753,18 +907,20 @@ intl,DXB,TAS,Tashkent,Uzbekistan,2027-02-15,Mon,2027-02-20,5,3408,,1175,1,1,QR,e
 india,SHJ,BLR,Bengaluru,India,2027-01-19,Tue,2027-01-29,10,3408,,1175,1,0,IX,home,Home country
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-01-09,Sat,2027-01-14,5,3408,,1175,0,0,HY,evisa,e-visa ~USD 20 pp
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-01-09,Sat,2027-01-15,6,3408,,1175,0,0,HY,evisa,e-visa ~USD 20 pp
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-06,Wed,2027-01-13,7,3408,,1175,0,0,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-07,Thu,2027-01-13,6,3408,,1175,0,0,XY,evisa,Tourist e-visa for GCC residents
 to_uae,DEL,DXB,Dubai,UAE,2027-02-04,Thu,2027-02-10,6,3408,,1175,1,1,KU,home,Emirates ID / residence
 india,DXB,COK,Kochi,India,2027-02-05,Fri,2027-02-11,6,3416,,1178,0,1,6E,home,Home country
-intl,SHJ,TAS,Tashkent,Uzbekistan,2027-01-20,Wed,2027-01-25,5,3419,,1179,1,1,QR,evisa,e-visa ~USD 20 pp
 intl,DWC,VKO,Moscow,Russia,2027-01-03,Sun,2027-01-11,8,3419,,1179,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 to_uae,DEL,DXB,Dubai,UAE,2027-01-31,Sun,2027-02-07,7,3419,,1179,1,1,KU,home,Emirates ID / residence
 india,SHJ,DEL,Delhi,India,2027-02-13,Sat,2027-02-22,9,3419,,1179,1,1,AI,home,Home country
+india,DXB,GOI,Goa,India,2027-02-12,Fri,2027-02-18,6,3419,,1179,1,0,6E,home,Home country
 india,AUH,HYD,Hyderabad,India,2027-01-15,Fri,2027-01-25,10,3419,,1179,0,0,EY,home,Home country
 india,AUH,HYD,Hyderabad,India,2027-01-20,Wed,2027-01-25,5,3419,,1179,0,0,6E,home,Home country
 intl,DWC,TAS,Tashkent,Uzbekistan,2027-01-12,Tue,2027-01-19,7,3419,,1179,0,0,HH,evisa,e-visa ~USD 20 pp
 to_uae,DEL,DXB,Dubai,UAE,2027-02-07,Sun,2027-02-15,8,3419,,1179,1,1,KU,home,Emirates ID / residence
 to_uae,DEL,DXB,Dubai,UAE,2027-02-08,Mon,2027-02-13,5,3419,,1179,1,1,KU,home,Emirates ID / residence
-india,DXB,GOI,Goa,India,2027-02-12,Fri,2027-02-18,6,3428,,1182,1,0,6E,home,Home country
+india,AUH,GOX,Goa,India,2027-01-31,Sun,2027-02-07,7,3428,,1182,0,0,IX,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-14,Sun,2027-02-21,7,3428,,1182,0,1,6E,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-02-06,Sat,2027-02-14,8,3431,,1183,0,0,G9,home,Home country
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-27,Sat,2027-03-08,9,3431,,1183,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
@@ -772,25 +928,30 @@ intl,DXB,CMB,Colombo,Sri Lanka,2027-02-25,Thu,2027-03-04,7,3431,,1183,1,1,KU,voa
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-22,Mon,2027-03-04,10,3431,,1183,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-08,Mon,2027-02-13,5,3431,,1183,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-08,Mon,2027-02-17,9,3431,,1183,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-13,Wed,2027-01-20,7,3431,,1183,1,1,VF,evisa,Online e-visa
+intl,DWC,VKO,Moscow,Russia,2027-01-03,Sun,2027-01-09,6,3431,,1183,0,0,UT,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 india,SHJ,DEL,Delhi,India,2027-02-13,Sat,2027-02-19,6,3431,,1183,1,1,AI,home,Home country
 india,SHJ,DEL,Delhi,India,2027-02-13,Sat,2027-02-23,10,3431,,1183,1,1,AI,home,Home country
+india,DXB,GOI,Goa,India,2027-02-12,Fri,2027-02-21,9,3431,,1183,1,0,6E,home,Home country
+india,DXB,COK,Kochi,India,2027-03-14,Sun,2027-03-22,8,3431,,1183,1,1,AI,home,Home country
 india,DXB,MAA,Chennai,India,2027-03-16,Tue,2027-03-23,7,3431,,1183,1,0,IX,home,Home country
-intl,DXB,TAS,Tashkent,Uzbekistan,2026-12-30,Wed,2027-01-07,8,3431,,1183,0,0,HY,evisa,e-visa ~USD 20 pp
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-02-19,Fri,2027-02-28,9,3431,,1183,0,0,HY,evisa,e-visa ~USD 20 pp
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-02-20,Sat,2027-02-28,8,3431,,1183,0,0,HY,evisa,e-visa ~USD 20 pp
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-08,Fri,2027-01-14,6,3431,,1183,0,0,XY,evisa,Tourist e-visa for GCC residents
 to_uae,DEL,SHJ,Sharjah,UAE,2027-02-05,Fri,2027-02-10,5,3431,,1183,1,1,AI,home,Emirates ID / residence
 to_uae,DEL,DXB,Dubai,UAE,2027-02-18,Thu,2027-02-27,9,3431,,1183,1,1,KU,home,Emirates ID / residence
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-16,Tue,2027-02-23,7,3439,,1186,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-20,Sat,2027-02-27,7,3439,,1186,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-24,Wed,2027-03-01,5,3439,,1186,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 india,DXB,DEL,Delhi,India,2027-02-27,Sat,2027-03-09,10,3439,,1186,1,1,IX,home,Home country
-india,DXB,GOI,Goa,India,2027-02-12,Fri,2027-02-21,9,3439,,1186,1,0,6E,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-02-22,Mon,2027-03-01,7,3439,,1186,0,1,G9,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-02-23,Tue,2027-03-01,6,3439,,1186,0,1,G9,home,Home country
 india,DXB,COK,Kochi,India,2027-02-26,Fri,2027-03-04,6,3439,,1186,0,1,6E,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-14,Sun,2027-02-19,5,3439,,1186,0,1,6E,home,Home country
 india,SHJ,HYD,Hyderabad,India,2027-01-21,Thu,2027-01-26,5,3439,,1186,0,1,6E,home,Home country
 intl,DWC,TAS,Tashkent,Uzbekistan,2027-01-12,Tue,2027-01-21,9,3439,,1186,0,0,HH,evisa,e-visa ~USD 20 pp
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-27,Sun,2027-01-05,9,3439,,1186,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
+india,DXB,GOI,Goa,India,2027-02-12,Fri,2027-02-19,7,3442,,1187,1,0,6E,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-12,Fri,2027-02-17,5,3442,,1187,0,1,6E,home,Home country
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-11,Thu,2027-02-18,7,3451,,1190,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-19,Fri,2027-02-24,5,3451,,1190,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
@@ -803,18 +964,20 @@ intl,DXB,TAS,Tashkent,Uzbekistan,2027-01-26,Tue,2027-02-03,8,3451,,1190,1,1,RJ,e
 intl,DWC,VKO,Moscow,Russia,2026-12-29,Tue,2027-01-04,6,3451,,1190,0,0,DP,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 india,DXB,DEL,Delhi,India,2027-01-22,Fri,2027-01-27,5,3451,,1190,1,1,IX,home,Home country
 india,DXB,DEL,Delhi,India,2027-02-05,Fri,2027-02-10,5,3451,,1190,1,1,IX,home,Home country
-india,DXB,GOI,Goa,India,2027-02-12,Fri,2027-02-19,7,3451,,1190,1,0,6E,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-01-20,Wed,2027-01-26,6,3451,,1190,1,0,IX,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-01-20,Wed,2027-01-28,8,3451,,1190,1,0,IX,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-01-20,Wed,2027-01-30,10,3451,,1190,1,0,IX,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-02-23,Tue,2027-02-28,5,3451,,1190,0,1,G9,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-12,Fri,2027-02-21,9,3451,,1190,0,1,6E,home,Home country
+intl,DWC,TAS,Tashkent,Uzbekistan,2027-01-12,Tue,2027-01-17,5,3451,,1190,0,0,HH,evisa,e-visa ~USD 20 pp
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-26,Sat,2027-01-05,10,3451,,1190,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 to_uae,DEL,DXB,Dubai,UAE,2027-02-19,Fri,2027-02-26,7,3451,,1190,1,1,KU,home,Emirates ID / residence
 india,DXB,BLR,Bengaluru,India,2027-03-16,Tue,2027-03-21,5,3460,,1193,0,1,6E,home,Home country
 india,DXB,BLR,Bengaluru,India,2027-03-16,Tue,2027-03-23,7,3460,,1193,0,1,6E,home,Home country
 india,DXB,MAA,Chennai,India,2027-02-28,Sun,2027-03-05,5,3460,,1193,0,1,6E,home,Home country
-intl,DXB,TAS,Tashkent,Uzbekistan,2027-01-01,Fri,2027-01-11,10,3460,,1193,0,0,C6,evisa,e-visa ~USD 20 pp
 india,AUH,COK,Kochi,India,2027-01-20,Wed,2027-01-28,8,3463,,1194,0,1,3L,home,Home country
+intl,SHJ,ULH,AlUla,Saudi Arabia,2027-01-15,Fri,2027-01-22,7,3463,,1194,1,1,QR,evisa,Tourist e-visa for GCC residents; heritage sites
+india,SHJ,GOI,Goa,India,2027-02-21,Sun,2027-02-26,5,3463,,1194,1,0,6E,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-01-29,Fri,2027-02-07,9,3463,,1194,1,0,AI,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-10,Wed,2027-02-17,7,3463,,1194,0,1,IX,home,Home country
 india,SHJ,AMD,Ahmedabad,India,2027-01-21,Thu,2027-01-26,5,3463,,1194,1,1,IX,home,Home country
@@ -828,40 +991,52 @@ intl,AUH,TAS,Tashkent,Uzbekistan,2027-02-13,Sat,2027-02-23,10,3471,,1197,0,0,EY,
 india,SHJ,BLR,Bengaluru,India,2027-01-29,Fri,2027-02-08,10,3474,,1198,1,0,AI,home,Home country
 india,AUH,TRV,Thiruvananthapuram,India,2027-02-08,Mon,2027-02-17,9,3474,,1198,0,1,3L,home,Home country
 intl,AUH,EVN,Yerevan,Armenia,2027-05-22,Sat,2027-06-01,10,3474,,1198,1,1,W6,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-27,Sun,2027-01-04,8,3480,,1200,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-27,Sun,2027-01-06,10,3480,,1200,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,DXB,CMB,Colombo,Sri Lanka,2027-03-20,Sat,2027-03-27,7,3483,,1201,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-01-16,Sat,2027-01-24,8,3483,,1201,1,1,RJ,evisa,e-visa ~USD 20 pp
 india,SHJ,DEL,Delhi,India,2027-03-11,Thu,2027-03-17,6,3483,,1201,1,1,AI,home,Home country
 india,SHJ,BLR,Bengaluru,India,2027-01-23,Sat,2027-01-28,5,3483,,1201,1,0,AI,home,Home country
 india,DXB,BLR,Bengaluru,India,2027-02-05,Fri,2027-02-14,9,3483,,1201,1,1,IX,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-10,Wed,2027-02-19,9,3483,,1201,0,1,IX,home,Home country
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-22,Mon,2027-03-03,9,3483,,1201,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-23,Tue,2027-03-03,8,3483,,1201,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-24,Wed,2027-03-03,7,3483,,1201,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-25,Thu,2027-03-03,6,3483,,1201,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-26,Fri,2027-03-03,5,3483,,1201,1,1,VF,evisa,Online e-visa
 india,DXB,COK,Kochi,India,2027-02-06,Sat,2027-02-11,5,3492,,1204,0,1,6E,home,Home country
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-26,Sat,2027-01-04,9,3492,,1204,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 india,SHJ,DEL,Delhi,India,2027-03-11,Thu,2027-03-16,5,3494,,1205,1,1,AI,home,Home country
 intl,DXB,GYD,Baku,Azerbaijan,2026-12-29,Tue,2027-01-08,10,3494,,1205,1,1,FS,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,AUH,TAS,Tashkent,Uzbekistan,2027-02-06,Sat,2027-02-13,7,3503,,1208,0,0,EY,evisa,e-visa ~USD 20 pp
 india,DXB,DEL,Delhi,India,2027-02-04,Thu,2027-02-09,5,3503,,1208,1,1,IX,home,Home country
 india,AUH,TRV,Thiruvananthapuram,India,2027-02-01,Mon,2027-02-10,9,3503,,1208,0,1,3L,home,Home country
 india,DXB,MAA,Chennai,India,2027-02-05,Fri,2027-02-15,10,3503,,1208,0,0,6E,home,Home country
+intl,DXB,TAS,Tashkent,Uzbekistan,2027-02-14,Sun,2027-02-23,9,3503,,1208,0,0,HY,evisa,e-visa ~USD 20 pp
+india,DXB,BLR,Bengaluru,India,2027-03-10,Wed,2027-03-17,7,3506,,1209,0,1,6E,home,Home country
 intl,DXB,GYD,Baku,Azerbaijan,2027-01-28,Thu,2027-02-04,7,3515,,1212,1,1,QR,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-india,DXB,BLR,Bengaluru,India,2027-03-10,Wed,2027-03-17,7,3515,,1212,0,1,6E,home,Home country
 india,DXB,BLR,Bengaluru,India,2027-03-12,Fri,2027-03-19,7,3515,,1212,1,0,IX,home,Home country
 india,DXB,COK,Kochi,India,2027-02-26,Fri,2027-03-03,5,3515,,1212,0,1,6E,home,Home country
+india,DXB,COK,Kochi,India,2027-03-14,Sun,2027-03-19,5,3515,,1212,1,1,AI,home,Home country
+india,DXB,COK,Kochi,India,2027-03-14,Sun,2027-03-20,6,3515,,1212,1,1,AI,home,Home country
 india,AUH,MAA,Chennai,India,2027-01-23,Sat,2027-01-28,5,3515,,1212,0,0,3L,home,Home country
 india,AUH,MAA,Chennai,India,2027-01-23,Sat,2027-02-01,9,3515,,1212,0,1,3L,home,Home country
 intl,AUH,TAS,Tashkent,Uzbekistan,2027-02-28,Sun,2027-03-06,6,3515,,1212,0,0,3L,evisa,e-visa ~USD 20 pp
 india,SHJ,BLR,Bengaluru,India,2027-01-21,Thu,2027-01-30,9,3526,,1216,0,0,G9,home,Home country
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-02-19,Fri,2027-02-24,5,3526,,1216,1,1,RJ,evisa,e-visa ~USD 20 pp
+intl,AUH,BSZ,Bishkek,Kyrgyzstan,2027-03-08,Mon,2027-03-13,5,3526,,1216,1,1,PC,evisa,Online e-visa
 india,SHJ,BLR,Bengaluru,India,2027-01-29,Fri,2027-02-03,5,3526,,1216,1,0,AI,home,Home country
 india,DXB,BLR,Bengaluru,India,2027-03-10,Wed,2027-03-16,6,3526,,1216,0,1,6E,home,Home country
 india,AUH,HYD,Hyderabad,India,2027-01-20,Wed,2027-01-26,6,3526,,1216,0,1,6E,home,Home country
 india,AUH,MAA,Chennai,India,2027-01-15,Fri,2027-01-20,5,3526,,1216,1,0,IX,home,Home country
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-01-09,Sat,2027-01-19,10,3526,,1216,0,0,HY,evisa,e-visa ~USD 20 pp
 intl,DXB,TAS,Tashkent,Uzbekistan,2027-02-19,Fri,2027-02-25,6,3526,,1216,0,0,HY,evisa,e-visa ~USD 20 pp
-intl,AUH,TAS,Tashkent,Uzbekistan,2027-02-28,Sun,2027-03-05,5,3526,,1216,0,0,3L,evisa,e-visa ~USD 20 pp
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-15,Mon,2027-02-22,7,3535,,1219,0,1,6E,home,Home country
 india,DXB,MAA,Chennai,India,2027-02-07,Sun,2027-02-16,9,3535,,1219,0,0,6E,home,Home country
 intl,SHJ,EVN,Yerevan,Armenia,2027-03-28,Sun,2027-04-07,10,3535,,1219,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 india,AUH,COK,Kochi,India,2027-01-21,Thu,2027-01-27,6,3538,,1220,0,1,6E,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-07,Sun,2027-02-17,10,3538,,1220,0,1,6E,home,Home country
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-03-16,Tue,2027-03-21,5,3538,,1220,1,1,VF,evisa,Online e-visa
 intl,DXB,GYD,Baku,Azerbaijan,2027-02-22,Mon,2027-03-03,9,3547,,1223,1,1,QR,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 india,AUH,AMD,Ahmedabad,India,2027-01-17,Sun,2027-01-26,9,3547,,1223,1,1,IX,home,Home country
 india,SHJ,AMD,Ahmedabad,India,2027-01-19,Tue,2027-01-26,7,3547,,1223,1,1,AI,home,Home country
@@ -876,10 +1051,13 @@ india,AUH,BOM,Mumbai,India,2027-01-31,Sun,2027-02-05,5,3558,,1227,0,1,EY,home,Ho
 india,DXB,BLR,Bengaluru,India,2027-02-05,Fri,2027-02-10,5,3558,,1227,1,0,IX,home,Home country
 india,AUH,COK,Kochi,India,2027-01-22,Fri,2027-01-27,5,3558,,1227,0,1,6E,home,Home country
 intl,DXB,EVN,Yerevan,Armenia,2026-12-29,Tue,2027-01-06,8,3558,,1227,1,1,FS,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-06,Wed,2027-01-14,8,3558,,1227,0,0,XY,evisa,Tourist e-visa for GCC residents
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-07,Thu,2027-01-14,7,3558,,1227,0,0,XY,evisa,Tourist e-visa for GCC residents
 intl,DXB,GYD,Baku,Azerbaijan,2027-01-26,Tue,2027-02-03,8,3567,,1230,1,1,QR,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,AUH,GYD,Baku,Azerbaijan,2027-02-07,Sun,2027-02-15,8,3567,,1230,0,0,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 india,SHJ,COK,Kochi,India,2027-02-03,Wed,2027-02-11,8,3567,,1230,0,1,G9,home,Home country
 india,AUH,TRV,Thiruvananthapuram,India,2027-02-09,Tue,2027-02-16,7,3567,,1230,0,1,IX,home,Home country
+intl,DXB,AHB,Abha,Saudi Arabia,2027-01-01,Fri,2027-01-06,5,3567,,1230,1,1,SV,evisa,Tourist e-visa for GCC residents; mountain city
 india,AUH,MAA,Chennai,India,2027-01-15,Fri,2027-01-21,6,3570,,1231,1,0,IX,home,Home country
 india,SHJ,MAA,Chennai,India,2027-01-22,Fri,2027-01-28,6,3570,,1231,1,0,AI,home,Home country
 india,SHJ,MAA,Chennai,India,2027-01-22,Fri,2027-02-01,10,3570,,1231,1,1,AI,home,Home country
@@ -891,10 +1069,11 @@ intl,DXB,CMB,Colombo,Sri Lanka,2027-03-06,Sat,2027-03-16,10,3579,,1234,1,1,KU,vo
 india,AUH,TRV,Thiruvananthapuram,India,2027-01-31,Sun,2027-02-10,10,3579,,1234,0,1,IX,home,Home country
 india,SHJ,MAA,Chennai,India,2027-01-30,Sat,2027-02-05,6,3579,,1234,1,1,IX,home,Home country
 india,DXB,MAA,Chennai,India,2027-02-06,Sat,2027-02-15,9,3579,,1234,0,0,6E,home,Home country
+intl,DXB,TBS,Tbilisi,Georgia,2027-01-16,Sat,2027-01-25,9,3579,,1234,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-20,Wed,2027-01-27,7,3579,,1234,1,1,IX,home,Emirates ID / residence
 to_uae,DEL,SHJ,Sharjah,UAE,2027-02-05,Fri,2027-02-15,10,3579,,1234,1,1,AI,home,Emirates ID / residence
-intl,DXB,CMB,Colombo,Sri Lanka,2027-04-05,Mon,2027-04-15,10,3590,,1238,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-03-01,Mon,2027-03-08,7,3590,,1238,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
+intl,DXB,CMB,Colombo,Sri Lanka,2027-04-05,Mon,2027-04-15,10,3590,,1238,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 india,AUH,COK,Kochi,India,2027-03-23,Tue,2027-04-01,9,3590,,1238,0,1,6E,home,Home country
 india,AUH,TRV,Thiruvananthapuram,India,2027-02-05,Fri,2027-02-10,5,3590,,1238,1,1,IX,home,Home country
 india,SHJ,AMD,Ahmedabad,India,2027-01-18,Mon,2027-01-26,8,3590,,1238,1,1,AI,home,Home country
@@ -935,6 +1114,9 @@ intl,AUH,EVN,Yerevan,Armenia,2027-01-20,Wed,2027-01-25,5,3631,,1252,0,1,3L,free,
 intl,AUH,EVN,Yerevan,Armenia,2027-01-20,Wed,2027-01-26,6,3631,,1252,0,1,3L,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,AUH,EVN,Yerevan,Armenia,2027-01-20,Wed,2027-01-29,9,3631,,1252,0,1,3L,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,SHJ,BUS,Batumi,Georgia,2027-01-23,Sat,2027-01-31,8,3631,,1252,1,1,PC,evisa,As Tbilisi; beach city
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-25,Thu,2027-03-07,10,3631,,1252,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-26,Fri,2027-03-07,9,3631,,1252,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-27,Sat,2027-03-07,8,3631,,1252,1,1,VF,evisa,Online e-visa
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-28,Thu,2027-02-07,10,3631,,1252,1,1,IX,home,Emirates ID / residence
 intl,SHJ,GYD,Baku,Azerbaijan,2027-02-04,Thu,2027-02-11,7,3642,,1256,1,1,QR,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 india,AUH,BOM,Mumbai,India,2027-01-23,Sat,2027-01-30,7,3642,,1256,0,1,QP,home,Home country
@@ -944,29 +1126,29 @@ india,DXB,BLR,Bengaluru,India,2027-01-31,Sun,2027-02-10,10,3642,,1256,1,0,WY,hom
 india,AUH,MAA,Chennai,India,2027-01-15,Fri,2027-01-23,8,3642,,1256,1,0,IX,home,Home country
 india,DXB,MAA,Chennai,India,2027-02-06,Sat,2027-02-16,10,3642,,1256,0,0,6E,home,Home country
 intl,AUH,EVN,Yerevan,Armenia,2027-05-05,Wed,2027-05-10,5,3642,,1256,0,1,3L,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
+intl,DXB,AHB,Abha,Saudi Arabia,2026-12-28,Mon,2027-01-06,9,3642,,1256,1,1,XY,evisa,Tourist e-visa for GCC residents; mountain city
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-26,Sat,2027-01-02,7,3642,,1256,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 india,AUH,COK,Kochi,India,2027-01-20,Wed,2027-01-25,5,3651,,1259,0,1,3L,home,Home country
 india,AUH,COK,Kochi,India,2027-01-23,Sat,2027-02-01,9,3651,,1259,0,1,6E,home,Home country
 india,AUH,COK,Kochi,India,2027-01-19,Tue,2027-01-25,6,3651,,1259,0,1,3L,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-15,Mon,2027-02-21,6,3651,,1259,0,1,6E,home,Home country
 intl,SHJ,EVN,Yerevan,Armenia,2027-05-01,Sat,2027-05-10,9,3654,,1260,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
-intl,SHJ,CMB,Colombo,Sri Lanka,2027-02-06,Sat,2027-02-13,7,3654,,1260,1,0,OV,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,GYD,Baku,Azerbaijan,2027-02-04,Thu,2027-02-12,8,3654,,1260,1,0,PC,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-intl,DXB,HRG,Hurghada,Egypt,2027-01-13,Wed,2027-01-22,9,3654,,1260,1,1,XQ,check,As Cairo; Red Sea resort
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-20,Wed,2027-01-26,6,3654,,1260,1,1,IX,home,Emirates ID / residence
 india,SHJ,MAA,Chennai,India,2027-01-18,Mon,2027-01-23,5,3663,,1263,1,0,AI,home,Home country
 intl,SHJ,EVN,Yerevan,Armenia,2027-04-10,Sat,2027-04-16,6,3663,,1263,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,SHJ,EVN,Yerevan,Armenia,2027-04-10,Sat,2027-04-17,7,3663,,1263,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-20,Wed,2027-01-25,5,3663,,1263,1,1,IX,home,Emirates ID / residence
+india,SHJ,BLR,Bengaluru,India,2027-03-07,Sun,2027-03-17,10,3666,,1264,1,1,IX,home,Home country
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-08,Mon,2027-02-13,5,3666,,1264,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,TBS,Tbilisi,Georgia,2027-03-31,Wed,2027-04-07,7,3674,,1267,1,1,KU,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
-india,SHJ,BLR,Bengaluru,India,2027-03-07,Sun,2027-03-17,10,3674,,1267,1,1,IX,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-03,Wed,2027-02-08,5,3674,,1267,0,1,IX,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-15,Mon,2027-02-24,9,3674,,1267,0,1,6E,home,Home country
 india,SHJ,MAA,Chennai,India,2027-01-16,Sat,2027-01-23,7,3674,,1267,1,0,IX,home,Home country
 intl,DXB,GYD,Baku,Azerbaijan,2027-02-07,Sun,2027-02-12,5,3674,,1267,1,0,PC,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,SHJ,HRG,Hurghada,Egypt,2027-01-09,Sat,2027-01-15,6,3674,,1267,1,1,PC,check,As Cairo; Red Sea resort
-intl,DXB,HRG,Hurghada,Egypt,2027-01-15,Fri,2027-01-22,7,3674,,1267,1,1,XQ,check,As Cairo; Red Sea resort
 intl,DXB,TBS,Tbilisi,Georgia,2027-01-20,Wed,2027-01-25,5,3683,,1270,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,ULH,AlUla,Saudi Arabia,2027-02-08,Mon,2027-02-14,6,3683,,1270,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,DXB,CMB,Colombo,Sri Lanka,2027-03-19,Fri,2027-03-24,5,3686,,1271,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,BUS,Batumi,Georgia,2027-01-20,Wed,2027-01-30,10,3686,,1271,1,1,PC,evisa,As Tbilisi; beach city
 india,SHJ,BLR,Bengaluru,India,2027-02-04,Thu,2027-02-09,5,3686,,1271,0,0,G9,home,Home country
@@ -976,10 +1158,13 @@ india,AUH,TRV,Thiruvananthapuram,India,2027-01-29,Fri,2027-02-08,10,3686,,1271,1
 india,SHJ,MAA,Chennai,India,2027-01-18,Mon,2027-01-28,10,3686,,1271,1,0,AI,home,Home country
 india,SHJ,MAA,Chennai,India,2027-01-19,Tue,2027-01-28,9,3686,,1271,1,0,AI,home,Home country
 india,SHJ,MAA,Chennai,India,2027-01-25,Mon,2027-02-01,7,3686,,1271,1,1,AI,home,Home country
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-23,Sat,2027-01-29,6,3686,,1271,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-24,Sun,2027-01-29,5,3686,,1271,1,1,TK,evisa,Online e-visa
 intl,AUH,EVN,Yerevan,Armenia,2027-02-08,Mon,2027-02-14,6,3695,,1274,0,0,3L,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 india,SHJ,MAA,Chennai,India,2027-01-13,Wed,2027-01-20,7,3695,,1274,1,0,IX,home,Home country
 india,SHJ,MAA,Chennai,India,2027-01-18,Mon,2027-01-24,6,3695,,1274,1,0,AI,home,Home country
 india,SHJ,MAA,Chennai,India,2027-01-19,Tue,2027-01-24,5,3695,,1274,1,0,AI,home,Home country
+intl,DXB,TBS,Tbilisi,Georgia,2027-01-13,Wed,2027-01-18,5,3695,,1274,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 to_uae,DEL,SHJ,Sharjah,UAE,2027-01-30,Sat,2027-02-08,9,3695,,1274,1,1,AI,home,Emirates ID / residence
 intl,SHJ,EVN,Yerevan,Armenia,2027-04-30,Fri,2027-05-10,10,3698,,1275,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,DXB,BUS,Batumi,Georgia,2027-02-12,Fri,2027-02-17,5,3698,,1275,1,1,PC,evisa,As Tbilisi; beach city
@@ -990,7 +1175,6 @@ india,SHJ,MAA,Chennai,India,2027-01-16,Sat,2027-01-24,8,3706,,1278,1,0,IX,home,H
 india,SHJ,MAA,Chennai,India,2027-01-19,Tue,2027-01-26,7,3706,,1278,1,1,AI,home,Home country
 intl,DXB,GYD,Baku,Azerbaijan,2027-02-04,Thu,2027-02-14,10,3706,,1278,1,0,PC,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,DXB,GYD,Baku,Azerbaijan,2027-02-21,Sun,2027-03-01,8,3706,,1278,1,1,PC,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-intl,DXB,TBS,Tbilisi,Georgia,2027-01-13,Wed,2027-01-18,5,3706,,1278,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 to_uae,DEL,SHJ,Sharjah,UAE,2027-01-25,Mon,2027-02-01,7,3706,,1278,1,1,AI,home,Emirates ID / residence
 india,SHJ,MAA,Chennai,India,2026-12-30,Wed,2027-01-08,9,3715,,1281,1,1,IX,home,Home country
 india,DXB,MAA,Chennai,India,2027-02-05,Fri,2027-02-10,5,3715,,1281,0,0,6E,home,Home country
@@ -1008,13 +1192,12 @@ india,SHJ,TRV,Thiruvananthapuram,India,2027-02-10,Wed,2027-02-20,10,3726,,1285,0
 india,AUH,TRV,Thiruvananthapuram,India,2027-01-26,Tue,2027-02-02,7,3726,,1285,0,1,IX,home,Home country
 intl,DXB,GYD,Baku,Azerbaijan,2027-02-07,Sun,2027-02-14,7,3726,,1285,1,0,PC,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-18,Mon,2027-01-25,7,3726,,1285,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-28,Sun,2027-03-07,7,3726,,1285,1,1,VF,evisa,Online e-visa
 intl,DXB,BUS,Batumi,Georgia,2027-01-19,Tue,2027-01-26,7,3738,,1289,1,1,VF,evisa,As Tbilisi; beach city
 intl,SHJ,BUS,Batumi,Georgia,2027-02-26,Fri,2027-03-03,5,3738,,1289,1,1,PC,evisa,As Tbilisi; beach city
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-17,Wed,2027-02-27,10,3738,,1289,0,1,G9,home,Home country
 india,AUH,TRV,Thiruvananthapuram,India,2027-01-26,Tue,2027-02-05,10,3738,,1289,0,0,IX,home,Home country
 india,SHJ,MAA,Chennai,India,2027-01-13,Wed,2027-01-21,8,3738,,1289,1,0,IX,home,Home country
-intl,SHJ,EVN,Yerevan,Armenia,2027-01-17,Sun,2027-01-25,8,3738,,1289,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
-intl,SHJ,EVN,Yerevan,Armenia,2027-01-17,Sun,2027-01-26,9,3738,,1289,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,SHJ,CMB,Colombo,Sri Lanka,2027-02-11,Thu,2027-02-17,6,3738,,1289,1,0,AI,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,GYD,Baku,Azerbaijan,2027-02-21,Sun,2027-03-02,9,3738,,1289,1,1,PC,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 india,SHJ,TRV,Thiruvananthapuram,India,2027-01-25,Mon,2027-02-02,8,3747,,1292,0,1,IX,home,Home country
@@ -1024,11 +1207,12 @@ india,AUH,TRV,Thiruvananthapuram,India,2027-01-21,Thu,2027-01-29,8,3750,,1293,0,
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-17,Wed,2027-02-26,9,3750,,1293,0,1,G9,home,Home country
 intl,DXB,GYD,Baku,Azerbaijan,2027-01-26,Tue,2027-02-03,8,3750,,1293,1,1,FS,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 india,SHJ,COK,Kochi,India,2027-01-19,Tue,2027-01-26,7,3758,,1296,0,1,IX,home,Home country
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-14,Thu,2027-01-21,7,3758,,1296,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-25,Mon,2027-01-31,6,3758,,1296,1,1,VF,evisa,Online e-visa
 india,AUH,COK,Kochi,India,2027-01-17,Sun,2027-01-25,8,3758,,1296,1,1,IX,home,Home country
 india,AUH,TRV,Thiruvananthapuram,India,2027-01-23,Sat,2027-02-02,10,3758,,1296,0,1,3L,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-20,Sat,2027-02-27,7,3758,,1296,0,1,IX,home,Home country
 intl,SHJ,ALA,Almaty,Kazakhstan,2026-12-27,Sun,2027-01-05,9,3758,,1296,0,1,G9,free,Visa-free up to 14 days per visit
-intl,SHJ,CMB,Colombo,Sri Lanka,2027-02-06,Sat,2027-02-11,5,3758,,1296,1,0,OV,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,GYD,Baku,Azerbaijan,2027-02-21,Sun,2027-03-03,10,3758,,1296,1,1,PC,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,DXB,TBS,Tbilisi,Georgia,2027-02-17,Wed,2027-02-24,7,3758,,1296,1,1,TK,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,DXB,TBS,Tbilisi,Georgia,2027-02-17,Wed,2027-02-25,8,3758,,1296,1,1,TK,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
@@ -1036,12 +1220,13 @@ intl,AUH,TBS,Tbilisi,Georgia,2027-02-20,Sat,2027-02-25,5,3758,,1296,0,1,3L,evisa
 intl,SHJ,HRG,Hurghada,Egypt,2027-01-09,Sat,2027-01-16,7,3758,,1296,1,1,PC,check,As Cairo; Red Sea resort
 india,AUH,TRV,Thiruvananthapuram,India,2027-02-08,Mon,2027-02-16,8,3761,,1297,0,1,3L,home,Home country
 india,SHJ,HYD,Hyderabad,India,2027-01-14,Thu,2027-01-24,10,3761,,1297,0,0,G9,home,Home country
+intl,SHJ,CMB,Colombo,Sri Lanka,2027-02-06,Sat,2027-02-13,7,3761,,1297,1,0,OV,voa,ETA required (often free for Indians); check eta.gov.lk
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-19,Tue,2027-01-29,10,3761,,1297,1,1,VF,evisa,Online e-visa
 india,DXB,TRV,Thiruvananthapuram,India,2027-02-19,Fri,2027-02-27,8,3770,,1300,1,1,6E,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-20,Sat,2027-02-26,6,3770,,1300,0,1,IX,home,Home country
 intl,SHJ,CMB,Colombo,Sri Lanka,2027-01-27,Wed,2027-02-06,10,3770,,1300,1,0,IX,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,SHJ,CMB,Colombo,Sri Lanka,2027-02-11,Thu,2027-02-21,10,3770,,1300,1,0,AI,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,SHJ,BUS,Batumi,Georgia,2027-01-30,Sat,2027-02-09,10,3770,,1300,1,1,PC,evisa,As Tbilisi; beach city
-intl,SHJ,HRG,Hurghada,Egypt,2027-01-16,Sat,2027-01-22,6,3770,,1300,1,1,PC,check,As Cairo; Red Sea resort
 india,AUH,HYD,Hyderabad,India,2027-01-15,Fri,2027-01-24,9,3773,,1301,0,0,EY,home,Home country
 india,SHJ,TRV,Thiruvananthapuram,India,2027-03-23,Tue,2027-04-01,9,3779,,1303,0,1,6E,home,Home country
 intl,AUH,TBS,Tbilisi,Georgia,2027-02-10,Wed,2027-02-18,8,3779,,1303,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
@@ -1052,17 +1237,20 @@ india,SHJ,TRV,Thiruvananthapuram,India,2027-02-20,Sat,2027-02-25,5,3782,,1304,0,
 india,AUH,TRV,Thiruvananthapuram,India,2027-01-26,Tue,2027-02-04,9,3782,,1304,0,0,IX,home,Home country
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-16,Tue,2027-02-23,7,3782,,1304,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,GYD,Baku,Azerbaijan,2027-01-26,Tue,2027-02-01,6,3782,,1304,1,0,FS,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-20,Wed,2027-01-29,9,3782,,1304,1,1,VF,evisa,Online e-visa
 intl,SHJ,CMB,Colombo,Sri Lanka,2027-01-19,Tue,2027-01-26,7,3790,,1307,1,0,OV,voa,ETA required (often free for Indians); check eta.gov.lk
 india,AUH,COK,Kochi,India,2027-01-15,Fri,2027-01-25,10,3790,,1307,1,1,IX,home,Home country
 india,DXB,MAA,Chennai,India,2027-01-31,Sun,2027-02-05,5,3790,,1307,0,1,6E,home,Home country
 intl,SHJ,EVN,Yerevan,Armenia,2027-01-15,Fri,2027-01-25,10,3790,,1307,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,SHJ,CMB,Colombo,Sri Lanka,2027-01-29,Fri,2027-02-06,8,3790,,1307,1,0,IX,voa,ETA required (often free for Indians); check eta.gov.lk
+intl,SHJ,CMB,Colombo,Sri Lanka,2027-01-30,Sat,2027-02-06,7,3790,,1307,1,0,IX,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-16,Tue,2027-02-25,9,3790,,1307,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 to_uae,DEL,SHJ,Sharjah,UAE,2027-01-30,Sat,2027-02-05,6,3790,,1307,1,1,AI,home,Emirates ID / residence
 india,DXB,TRV,Thiruvananthapuram,India,2027-02-19,Fri,2027-02-24,5,3793,,1308,1,1,6E,home,Home country
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-12,Fri,2027-02-17,5,3793,,1308,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-14,Sun,2027-02-23,9,3793,,1308,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-17,Wed,2027-02-23,6,3793,,1308,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
+intl,DXB,DMM,Dammam,Saudi Arabia,2027-01-09,Sat,2027-01-14,5,3793,,1308,1,0,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-14,Thu,2027-01-22,8,3802,,1311,1,1,QR,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 india,AUH,TRV,Thiruvananthapuram,India,2027-01-23,Sat,2027-01-28,5,3802,,1311,0,1,3L,home,Home country
 intl,AUH,HKT,Phuket,Thailand,2027-03-18,Thu,2027-03-26,8,3802,,1311,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
@@ -1079,11 +1267,16 @@ india,AUH,TRV,Thiruvananthapuram,India,2027-02-25,Thu,2027-03-02,5,3814,,1315,1,
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-16,Tue,2027-02-21,5,3814,,1315,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,AUH,TBS,Tbilisi,Georgia,2027-02-15,Mon,2027-02-24,9,3814,,1315,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-02-15,Mon,2027-02-25,10,3814,,1315,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-24,Wed,2027-03-06,10,3814,,1315,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-25,Thu,2027-03-06,9,3814,,1315,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-26,Fri,2027-03-06,8,3814,,1315,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-27,Sat,2027-03-06,7,3814,,1315,1,1,VF,evisa,Online e-visa
 intl,DXB,GYD,Baku,Azerbaijan,2027-02-19,Fri,2027-02-24,5,3822,,1318,1,1,QR,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,DXB,GYD,Baku,Azerbaijan,2027-04-09,Fri,2027-04-14,5,3822,,1318,1,1,QR,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 india,DXB,TRV,Thiruvananthapuram,India,2027-01-30,Sat,2027-02-08,9,3822,,1318,1,1,6E,home,Home country
 intl,SHJ,ALA,Almaty,Kazakhstan,2026-12-27,Sun,2027-01-06,10,3822,,1318,0,1,G9,free,Visa-free up to 14 days per visit
 intl,SHJ,EVN,Yerevan,Armenia,2027-01-24,Sun,2027-01-29,5,3822,,1318,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-26,Tue,2027-02-03,8,3822,,1318,1,1,VF,evisa,Online e-visa
 to_uae,DEL,SHJ,Sharjah,UAE,2027-01-30,Sat,2027-02-07,8,3822,,1318,1,1,AI,home,Emirates ID / residence
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-07,Sun,2027-02-16,9,3825,,1319,0,1,6E,home,Home country
 india,SHJ,HYD,Hyderabad,India,2027-01-14,Thu,2027-01-23,9,3825,,1319,0,0,G9,home,Home country
@@ -1091,6 +1284,8 @@ intl,DXB,CMB,Colombo,Sri Lanka,2027-02-12,Fri,2027-02-21,9,3825,,1319,1,0,KU,voa
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-14,Sun,2027-02-21,7,3825,,1319,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-17,Wed,2027-02-27,10,3825,,1319,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 india,DXB,COK,Kochi,India,2027-03-09,Tue,2027-03-19,10,3834,,1322,0,1,6E,home,Home country
+intl,SHJ,EVN,Yerevan,Armenia,2027-01-17,Sun,2027-01-25,8,3834,,1322,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
+intl,SHJ,EVN,Yerevan,Armenia,2027-01-17,Sun,2027-01-26,9,3834,,1322,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,DXB,BUS,Batumi,Georgia,2027-01-26,Tue,2027-01-31,5,3834,,1322,1,1,PC,evisa,As Tbilisi; beach city
 india,AUH,HYD,Hyderabad,India,2027-01-15,Fri,2027-01-23,8,3837,,1323,0,0,EY,home,Home country
 india,SHJ,MAA,Chennai,India,2026-12-30,Wed,2027-01-07,8,3842,,1325,1,1,IX,home,Home country
@@ -1124,11 +1319,14 @@ india,SHJ,COK,Kochi,India,2027-01-27,Wed,2027-02-01,5,3877,,1337,0,1,IX,home,Hom
 india,AUH,MAA,Chennai,India,2027-01-10,Sun,2027-01-19,9,3877,,1337,1,0,IX,home,Home country
 india,SHJ,AMD,Ahmedabad,India,2027-01-16,Sat,2027-01-26,10,3877,,1337,1,1,AI,home,Home country
 intl,DXB,GYD,Baku,Azerbaijan,2026-12-29,Tue,2027-01-07,9,3877,,1337,1,1,FS,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,DXB,TBS,Tbilisi,Georgia,2027-01-16,Sat,2027-01-26,10,3877,,1337,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-02-19,Fri,2027-02-24,5,3877,,1337,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-02-19,Fri,2027-02-25,6,3877,,1337,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,DXB,BUS,Batumi,Georgia,2027-02-09,Tue,2027-02-17,8,3877,,1337,1,1,6H,evisa,As Tbilisi; beach city
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-03-03,Wed,2027-03-10,7,3877,,1337,1,1,VF,evisa,Online e-visa
 intl,AUH,EVN,Yerevan,Armenia,2026-12-27,Sun,2027-01-06,10,3886,,1340,0,0,3L,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,DXB,GYD,Baku,Azerbaijan,2027-03-19,Fri,2027-03-29,10,3886,,1340,1,1,QR,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-24,Sun,2027-02-03,10,3886,,1340,1,1,TK,evisa,Online e-visa
 india,AUH,JAI,Jaipur,India,2027-01-15,Fri,2027-01-25,10,3889,,1341,1,1,IX,home,Home country
 india,AUH,COK,Kochi,India,2027-01-08,Fri,2027-01-15,7,3889,,1341,1,1,IX,home,Home country
 india,DXB,LKO,Lucknow,India,2027-03-12,Fri,2027-03-19,7,3898,,1344,1,1,SV,home,Home country
@@ -1137,24 +1335,27 @@ intl,AUH,HKT,Phuket,Thailand,2027-02-23,Tue,2027-03-01,6,3898,,1344,1,1,IX,free,
 intl,AUH,TBS,Tbilisi,Georgia,2027-02-15,Mon,2027-02-22,7,3898,,1344,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,BUS,Batumi,Georgia,2027-02-13,Sat,2027-02-23,10,3898,,1344,1,1,PC,evisa,As Tbilisi; beach city
 intl,DXB,GYD,Baku,Azerbaijan,2027-01-30,Sat,2027-02-07,8,3906,,1347,1,0,FS,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-16,Tue,2027-02-24,8,3906,,1347,1,1,TK,evisa,Online e-visa
 intl,AUH,TBS,Tbilisi,Georgia,2027-02-09,Tue,2027-02-14,5,3909,,1348,1,0,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,TBS,Tbilisi,Georgia,2027-01-13,Wed,2027-01-20,7,3909,,1348,1,0,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-17,Sun,2027-01-26,9,3909,,1348,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-28,Sun,2027-03-06,6,3909,,1348,1,1,VF,evisa,Online e-visa
 intl,AUH,EVN,Yerevan,Armenia,2027-01-22,Fri,2027-01-27,5,3918,,1351,0,0,3L,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-17,Wed,2027-02-24,7,3918,,1351,1,1,TK,evisa,Online e-visa
 india,DXB,MAA,Chennai,India,2027-01-07,Thu,2027-01-15,8,3921,,1352,1,0,6E,home,Home country
-intl,SHJ,EVN,Yerevan,Armenia,2027-01-17,Sun,2027-01-22,5,3921,,1352,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,DXB,GYD,Baku,Azerbaijan,2026-12-29,Tue,2027-01-06,8,3921,,1352,1,1,FS,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-intl,DXB,TBS,Tbilisi,Georgia,2027-01-13,Wed,2027-01-20,7,3921,,1352,1,0,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 to_uae,DEL,DXB,Dubai,UAE,2027-02-27,Sat,2027-03-09,10,3921,,1352,1,1,KU,home,Emirates ID / residence
 intl,AUH,HKT,Phuket,Thailand,2027-02-20,Sat,2027-02-26,6,3930,,1355,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,GYD,Baku,Azerbaijan,2027-01-30,Sat,2027-02-05,6,3930,,1355,1,0,FS,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-intl,AUH,TBS,Tbilisi,Georgia,2027-02-09,Tue,2027-02-18,9,3930,,1355,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-24,Sun,2027-01-31,7,3930,,1355,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-26,Tue,2027-01-31,5,3930,,1355,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,AUH,TBS,Tbilisi,Georgia,2027-02-09,Tue,2027-02-18,9,3930,,1355,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,SHJ,BUS,Batumi,Georgia,2027-01-23,Sat,2027-01-29,6,3930,,1355,1,1,PC,evisa,As Tbilisi; beach city
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-28,Sun,2027-03-10,10,3930,,1355,1,1,VF,evisa,Online e-visa
 intl,SHJ,EVN,Yerevan,Armenia,2027-01-14,Thu,2027-01-20,6,3941,,1359,0,0,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,SHJ,EVN,Yerevan,Armenia,2027-01-04,Mon,2027-01-11,7,3941,,1359,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
+intl,DXB,EVN,Yerevan,Armenia,2027-04-04,Sun,2027-04-09,5,3941,,1359,1,1,W4,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,AUH,GYD,Baku,Azerbaijan,2027-01-02,Sat,2027-01-08,6,3941,,1359,0,1,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-intl,SHJ,TBS,Tbilisi,Georgia,2027-03-02,Tue,2027-03-11,9,3941,,1359,0,1,G9,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 to_uae,DEL,DXB,Dubai,UAE,2027-02-27,Sat,2027-03-07,8,3941,,1359,1,1,KU,home,Emirates ID / residence
 intl,SHJ,GYD,Baku,Azerbaijan,2027-02-01,Mon,2027-02-07,6,3950,,1362,1,1,QR,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,DXB,BUS,Batumi,Georgia,2027-01-22,Fri,2027-01-30,8,3950,,1362,1,1,VF,evisa,As Tbilisi; beach city
@@ -1162,28 +1363,41 @@ intl,DXB,HKT,Phuket,Thailand,2027-02-14,Sun,2027-02-24,10,3950,,1362,1,1,IX,free
 intl,SHJ,BUS,Batumi,Georgia,2027-01-21,Thu,2027-01-31,10,3950,,1362,1,1,PC,evisa,As Tbilisi; beach city
 intl,DXB,HKT,Phuket,Thailand,2027-03-21,Sun,2027-03-26,5,3953,,1363,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,AUH,HKT,Phuket,Thailand,2027-02-16,Tue,2027-02-26,10,3953,,1363,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-07,Thu,2027-01-13,6,3953,,1363,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-14,Thu,2027-01-19,5,3953,,1363,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-12,Fri,2027-02-17,5,3953,,1363,1,1,VF,evisa,Online e-visa
 intl,AUH,HKT,Phuket,Thailand,2027-02-20,Sat,2027-03-01,9,3961,,1366,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,AUH,TBS,Tbilisi,Georgia,2027-02-15,Mon,2027-02-21,6,3961,,1366,1,1,QR,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2026-12-26,Sat,2026-12-31,5,3961,,1366,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-01,Fri,2027-01-07,6,3961,,1366,1,1,TK,evisa,Online e-visa
 india,SHJ,COK,Kochi,India,2027-01-26,Tue,2027-02-01,6,3961,,1366,0,1,IX,home,Home country
 intl,AUH,HKT,Phuket,Thailand,2027-02-20,Sat,2027-03-01,9,3961,,1366,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,AUH,HKT,Phuket,Thailand,2027-02-16,Tue,2027-02-24,8,3961,,1366,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,SHJ,ALA,Almaty,Kazakhstan,2026-12-26,Sat,2026-12-31,5,3961,,1366,0,1,G9,free,Visa-free up to 14 days per visit
 intl,SHJ,EVN,Yerevan,Armenia,2027-01-04,Mon,2027-01-13,9,3961,,1366,0,0,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-10,Sun,2027-01-18,8,3961,,1366,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-14,Sun,2027-02-24,10,3961,,1366,1,1,VF,evisa,Online e-visa
+intl,AUH,BSZ,Bishkek,Kyrgyzstan,2027-03-09,Tue,2027-03-15,6,3961,,1366,1,1,PC,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-11,Thu,2027-02-17,6,3964,,1367,1,1,VF,evisa,Online e-visa
 intl,DXB,BKK,Bangkok,Thailand,2027-01-21,Thu,2027-01-28,7,3973,,1370,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
+intl,SHJ,EVN,Yerevan,Armenia,2027-01-01,Fri,2027-01-09,8,3973,,1370,0,0,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,SHJ,EVN,Yerevan,Armenia,2027-01-15,Fri,2027-01-22,7,3973,,1370,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
-intl,DXB,GYD,Baku,Azerbaijan,2027-01-19,Tue,2027-01-25,6,3973,,1370,1,1,FS,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-intl,AUH,TBS,Tbilisi,Georgia,2027-02-19,Fri,2027-03-01,10,3973,,1370,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-12,Tue,2027-01-18,6,3973,,1370,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,AUH,TBS,Tbilisi,Georgia,2027-02-19,Fri,2027-03-01,10,3973,,1370,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-12,Tue,2027-01-21,9,3973,,1370,1,1,IX,home,Emirates ID / residence
 india,DXB,AMD,Ahmedabad,India,2027-03-05,Fri,2027-03-14,9,3985,,1374,1,1,KU,home,Home country
 intl,AUH,TBS,Tbilisi,Georgia,2027-04-06,Tue,2027-04-11,5,3985,,1374,1,1,QR,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,GYD,Baku,Azerbaijan,2027-02-10,Wed,2027-02-17,7,3985,,1374,0,1,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,SHJ,BUS,Batumi,Georgia,2027-01-31,Sun,2027-02-09,9,3985,,1374,1,1,G9,evisa,As Tbilisi; beach city
+intl,AUH,BSZ,Bishkek,Kyrgyzstan,2027-03-13,Sat,2027-03-21,8,3985,,1374,1,1,PC,evisa,Online e-visa
+intl,AUH,BSZ,Bishkek,Kyrgyzstan,2027-03-12,Fri,2027-03-21,9,3985,,1374,1,1,PC,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-08,Fri,2027-01-15,7,3993,,1377,1,1,VF,evisa,Online e-visa
 intl,AUH,EVN,Yerevan,Armenia,2027-01-18,Mon,2027-01-27,9,3993,,1377,0,0,3L,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
+intl,DXB,GYD,Baku,Azerbaijan,2027-01-19,Tue,2027-01-25,6,3993,,1377,1,1,FS,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,DXB,KUT,Kutaisi,Georgia,2026-12-31,Thu,2027-01-08,8,3993,,1377,1,1,VF,evisa,As Tbilisi; budget-airline airport
 intl,SHJ,BUS,Batumi,Georgia,2027-01-21,Thu,2027-01-27,6,3993,,1377,1,1,PC,evisa,As Tbilisi; beach city
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-12,Tue,2027-01-20,8,3993,,1377,1,1,IX,home,Emirates ID / residence
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-14,Thu,2027-01-19,5,4005,,1381,1,1,VF,evisa,Online e-visa
 intl,SHJ,ALA,Almaty,Kazakhstan,2026-12-27,Sun,2027-01-04,8,4005,,1381,0,1,G9,free,Visa-free up to 14 days per visit
 intl,AUH,GYD,Baku,Azerbaijan,2027-01-01,Fri,2027-01-08,7,4005,,1381,0,1,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,AUH,TBS,Tbilisi,Georgia,2027-03-21,Sun,2027-03-31,10,4005,,1381,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
@@ -1191,58 +1405,68 @@ intl,SHJ,ALA,Almaty,Kazakhstan,2026-12-26,Sat,2027-01-05,10,4014,,1384,0,1,G9,fr
 intl,SHJ,GYD,Baku,Azerbaijan,2027-03-03,Wed,2027-03-11,8,4014,,1384,0,1,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,DXB,TBS,Tbilisi,Georgia,2027-02-12,Fri,2027-02-22,10,4014,,1384,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,DXB,GYD,Baku,Azerbaijan,2027-01-20,Wed,2027-01-25,5,4016,,1385,1,1,QR,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2026-12-30,Wed,2027-01-06,7,4016,,1385,1,1,TK,evisa,Online e-visa
 india,SHJ,TRV,Thiruvananthapuram,India,2027-02-02,Tue,2027-02-10,8,4016,,1385,0,1,6E,home,Home country
 india,AUH,MAA,Chennai,India,2027-01-12,Tue,2027-01-20,8,4016,,1385,0,0,EY,home,Home country
 intl,AUH,HKT,Phuket,Thailand,2027-03-11,Thu,2027-03-17,6,4016,,1385,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,SHJ,EVN,Yerevan,Armenia,2027-01-04,Mon,2027-01-09,5,4016,,1385,0,0,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,DXB,BKK,Bangkok,Thailand,2027-01-22,Fri,2027-01-30,8,4025,,1388,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
+intl,SHJ,AHB,Abha,Saudi Arabia,2027-05-14,Fri,2027-05-21,7,4025,,1388,0,0,G9,evisa,Tourist e-visa for GCC residents; mountain city
 intl,AUH,HKT,Phuket,Thailand,2027-03-20,Sat,2027-03-27,7,4025,,1388,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,AUH,HKT,Phuket,Thailand,2027-03-20,Sat,2027-03-29,9,4025,,1388,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
+intl,AUH,TBS,Tbilisi,Georgia,2027-01-10,Sun,2027-01-16,6,4025,,1388,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-18,Mon,2027-01-26,8,4025,,1388,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 india,SHJ,JAI,Jaipur,India,2027-01-29,Fri,2027-02-07,9,4037,,1392,1,1,IX,home,Home country
 intl,AUH,EVN,Yerevan,Armenia,2027-01-22,Fri,2027-02-01,10,4037,,1392,0,0,3L,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,DXB,GYD,Baku,Azerbaijan,2027-02-26,Fri,2027-03-05,7,4037,,1392,1,1,VF,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-intl,AUH,TBS,Tbilisi,Georgia,2027-02-07,Sun,2027-02-12,5,4037,,1392,1,0,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-14,Thu,2027-01-20,6,4037,,1392,1,0,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-17,Sun,2027-01-27,10,4037,,1392,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-21,Thu,2027-01-26,5,4037,,1392,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,DXB,BUS,Batumi,Georgia,2027-02-01,Mon,2027-02-09,8,4037,,1392,1,1,6H,evisa,As Tbilisi; beach city
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-19,Tue,2027-01-27,8,4037,,1392,1,1,VF,evisa,Online e-visa
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-12,Tue,2027-01-22,10,4037,,1392,1,1,IX,home,Emirates ID / residence
 india,SHJ,JAI,Jaipur,India,2027-01-29,Fri,2027-02-08,10,4046,,1395,1,1,IX,home,Home country
 india,AUH,MAA,Chennai,India,2026-12-29,Tue,2027-01-08,10,4046,,1395,1,1,6E,home,Home country
 intl,AUH,HKT,Phuket,Thailand,2027-02-27,Sat,2027-03-08,9,4046,,1395,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,SHJ,TBS,Tbilisi,Georgia,2027-03-01,Mon,2027-03-11,10,4046,,1395,0,1,G9,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
-intl,DXB,GYD,Baku,Azerbaijan,2027-01-17,Sun,2027-01-25,8,4048,,1396,1,1,PC,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-05,Fri,2027-02-10,5,4046,,1395,1,1,VF,evisa,Online e-visa
 intl,SHJ,GYD,Baku,Azerbaijan,2027-02-08,Mon,2027-02-17,9,4048,,1396,0,1,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,AUH,TBS,Tbilisi,Georgia,2027-01-26,Tue,2027-02-01,6,4048,,1396,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-02-01,Mon,2027-02-11,10,4048,,1396,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,SHJ,TBS,Tbilisi,Georgia,2027-02-05,Fri,2027-02-11,6,4048,,1396,0,1,G9,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
-intl,AUH,TBS,Tbilisi,Georgia,2027-01-26,Tue,2027-02-01,6,4048,,1396,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-06,Wed,2027-01-13,7,4048,,1396,1,1,VF,evisa,Online e-visa
+intl,AUH,ULH,AlUla,Saudi Arabia,2026-12-30,Wed,2027-01-05,6,4048,,1396,1,1,QR,evisa,Tourist e-visa for GCC residents; heritage sites
 to_uae,DEL,SHJ,Sharjah,UAE,2027-01-16,Sat,2027-01-21,5,4048,,1396,1,1,AI,home,Emirates ID / residence
 to_uae,DEL,SHJ,Sharjah,UAE,2027-01-16,Sat,2027-01-24,8,4048,,1396,1,1,AI,home,Emirates ID / residence
 india,DXB,TRV,Thiruvananthapuram,India,2027-01-30,Sat,2027-02-05,6,4057,,1399,1,0,6E,home,Home country
 india,AUH,MAA,Chennai,India,2027-01-05,Tue,2027-01-15,10,4057,,1399,1,0,6E,home,Home country
 intl,DXB,BKK,Bangkok,Thailand,2027-01-25,Mon,2027-02-04,10,4057,,1399,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,AUH,EVN,Yerevan,Armenia,2027-04-01,Thu,2027-04-06,5,4057,,1399,1,0,W6,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
-intl,SHJ,GYD,Baku,Azerbaijan,2027-01-15,Fri,2027-01-25,10,4057,,1399,0,1,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,AUH,GYD,Baku,Azerbaijan,2027-02-06,Sat,2027-02-12,6,4057,,1399,0,0,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,SHJ,TBS,Tbilisi,Georgia,2027-01-19,Tue,2027-01-25,6,4057,,1399,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-21,Thu,2027-01-31,10,4057,,1399,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,SHJ,BUS,Batumi,Georgia,2027-01-16,Sat,2027-01-23,7,4057,,1399,1,1,PC,evisa,As Tbilisi; beach city
 intl,SHJ,BUS,Batumi,Georgia,2027-01-18,Mon,2027-01-27,9,4057,,1399,1,1,PC,evisa,As Tbilisi; beach city
 intl,DXB,BUS,Batumi,Georgia,2027-02-18,Thu,2027-02-28,10,4057,,1399,1,1,6H,evisa,As Tbilisi; beach city
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-17,Sun,2027-01-27,10,4057,,1399,1,1,VF,evisa,Online e-visa
+intl,AUH,DMM,Dammam,Saudi Arabia,2027-01-03,Sun,2027-01-13,10,4057,,1399,1,0,GF,evisa,Tourist e-visa for GCC residents
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-07,Sun,2027-02-17,10,4060,,1400,1,1,VF,evisa,Online e-visa
 to_uae,DEL,SHJ,Sharjah,UAE,2027-01-16,Sat,2027-01-26,10,4060,,1400,1,1,AI,home,Emirates ID / residence
 intl,DXB,BKK,Bangkok,Thailand,2027-01-27,Wed,2027-02-04,8,4066,,1402,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-01-27,Wed,2027-02-05,9,4066,,1402,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,AUH,GYD,Baku,Azerbaijan,2027-01-09,Sat,2027-01-16,7,4069,,1403,0,0,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-intl,SHJ,GYD,Baku,Azerbaijan,2027-01-16,Sat,2027-01-25,9,4069,,1403,0,1,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,DXB,GYD,Baku,Azerbaijan,2027-01-17,Sun,2027-01-23,6,4069,,1403,1,0,PC,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,AUH,GYD,Baku,Azerbaijan,2027-01-29,Fri,2027-02-03,5,4069,,1403,0,1,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,AUH,GYD,Baku,Azerbaijan,2027-02-15,Mon,2027-02-25,10,4069,,1403,0,1,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,DXB,GYD,Baku,Azerbaijan,2027-02-26,Fri,2027-03-03,5,4069,,1403,1,1,VF,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,SHJ,TBS,Tbilisi,Georgia,2027-03-02,Tue,2027-03-11,9,4069,,1403,0,1,G9,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 india,SHJ,JAI,Jaipur,India,2027-01-29,Fri,2027-02-05,7,4077,,1406,1,1,IX,home,Home country
 intl,DXB,BKK,Bangkok,Thailand,2027-01-26,Tue,2027-02-04,9,4077,,1406,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-01-26,Tue,2027-02-05,10,4077,,1406,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,SHJ,GYD,Baku,Azerbaijan,2027-03-01,Mon,2027-03-11,10,4077,,1406,0,1,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-intl,DXB,TBS,Tbilisi,Georgia,2027-02-26,Fri,2027-03-04,6,4077,,1406,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-22,Fri,2027-01-31,9,4077,,1406,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,TBS,Tbilisi,Georgia,2027-02-26,Fri,2027-03-04,6,4077,,1406,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-25,Fri,2027-01-04,10,4077,,1406,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,SHJ,BUS,Batumi,Georgia,2027-01-24,Sun,2027-01-29,5,4080,,1407,1,1,PC,evisa,As Tbilisi; beach city
 intl,DXB,BUS,Batumi,Georgia,2027-01-21,Thu,2027-01-29,8,4089,,1410,1,1,VF,evisa,As Tbilisi; beach city
 intl,DXB,BKK,Bangkok,Thailand,2027-01-28,Thu,2027-02-04,7,4089,,1410,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
@@ -1252,25 +1476,30 @@ intl,DXB,BKK,Bangkok,Thailand,2027-01-29,Fri,2027-02-05,7,4089,,1410,1,1,AI,free
 intl,DXB,HKT,Phuket,Thailand,2027-02-07,Sun,2027-02-12,5,4089,,1410,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,HKT,Phuket,Thailand,2027-02-21,Sun,2027-03-03,10,4089,,1410,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,SHJ,GYD,Baku,Azerbaijan,2027-01-16,Sat,2027-01-23,7,4089,,1410,0,0,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,SHJ,GYD,Baku,Azerbaijan,2027-01-16,Sat,2027-01-25,9,4089,,1410,0,1,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,AUH,ULH,AlUla,Saudi Arabia,2026-12-30,Wed,2027-01-04,5,4089,,1410,1,1,QR,evisa,Tourist e-visa for GCC residents; heritage sites
+intl,AUH,ULH,AlUla,Saudi Arabia,2026-12-30,Wed,2027-01-06,7,4089,,1410,1,1,QR,evisa,Tourist e-visa for GCC residents; heritage sites
 india,SHJ,LKO,Lucknow,India,2027-01-17,Sun,2027-01-23,6,4092,,1411,1,1,IX,home,Home country
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-25,Mon,2027-02-03,9,4098,,1413,1,1,VF,evisa,Online e-visa
 india,DXB,ATQ,Amritsar,India,2027-01-23,Sat,2027-01-28,5,4101,,1414,1,1,6E,home,Home country
 india,DXB,ATQ,Amritsar,India,2027-01-23,Sat,2027-01-31,8,4101,,1414,1,1,6E,home,Home country
 intl,AUH,BKK,Bangkok,Thailand,2027-03-22,Mon,2027-03-28,6,4101,,1414,1,1,IX,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,HKT,Phuket,Thailand,2027-02-21,Sun,2027-02-26,5,4101,,1414,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
-intl,SHJ,GYD,Baku,Azerbaijan,2027-01-18,Mon,2027-01-25,7,4101,,1414,0,1,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
-intl,SHJ,GYD,Baku,Azerbaijan,2027-01-20,Wed,2027-01-25,5,4101,,1414,0,1,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,SHJ,GYD,Baku,Azerbaijan,2027-02-17,Wed,2027-02-25,8,4101,,1414,0,1,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,SHJ,GYD,Baku,Azerbaijan,2027-02-24,Wed,2027-03-01,5,4101,,1414,0,1,G9,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,AUH,TBS,Tbilisi,Georgia,2027-01-07,Thu,2027-01-16,9,4101,,1414,1,1,QR,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,DXB,TBS,Tbilisi,Georgia,2027-01-08,Fri,2027-01-18,10,4101,,1414,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-16,Tue,2027-02-23,7,4101,,1414,1,1,TK,evisa,Online e-visa
 intl,AUH,BKK,Bangkok,Thailand,2027-03-22,Mon,2027-03-27,5,4109,,1417,1,1,IX,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,AUH,BKK,Bangkok,Thailand,2027-03-22,Mon,2027-03-31,9,4109,,1417,1,1,IX,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,ALA,Almaty,Kazakhstan,2026-12-29,Tue,2027-01-07,9,4109,,1417,1,0,FS,free,Visa-free up to 14 days per visit
+intl,AUH,GYD,Baku,Azerbaijan,2027-02-15,Mon,2027-02-24,9,4109,,1417,0,1,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,DXB,NQZ,Astana,Kazakhstan,2026-12-29,Tue,2027-01-05,7,4112,,1418,1,1,FS,free,Visa-free up to 14 days per visit
 intl,AUH,GYD,Baku,Azerbaijan,2027-02-10,Wed,2027-02-20,10,4112,,1418,0,0,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 india,AUH,AMD,Ahmedabad,India,2027-01-17,Sun,2027-01-24,7,4121,,1421,1,1,IX,home,Home country
 india,SHJ,AMD,Ahmedabad,India,2027-01-19,Tue,2027-01-24,5,4121,,1421,1,1,AI,home,Home country
 intl,AUH,HKT,Phuket,Thailand,2027-02-06,Sat,2027-02-12,6,4121,,1421,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
-intl,DXB,TBS,Tbilisi,Georgia,2027-01-16,Sat,2027-01-25,9,4121,,1421,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,AUH,GYD,Baku,Azerbaijan,2027-01-13,Wed,2027-01-23,10,4121,,1421,0,0,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 intl,DXB,HRG,Hurghada,Egypt,2027-01-13,Wed,2027-01-19,6,4121,,1421,1,1,XQ,check,As Cairo; Red Sea resort
 intl,DXB,BKK,Bangkok,Thailand,2027-01-30,Sat,2027-02-04,5,4130,,1424,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-01-30,Sat,2027-02-05,6,4130,,1424,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
@@ -1282,16 +1511,16 @@ intl,DXB,HRG,Hurghada,Egypt,2027-01-13,Wed,2027-01-18,5,4132,,1425,1,1,XQ,check,
 india,DXB,MAA,Chennai,India,2026-12-28,Mon,2027-01-07,10,4141,,1428,0,1,6E,home,Home country
 intl,DXB,BKK,Bangkok,Thailand,2027-01-31,Sun,2027-02-05,5,4141,,1428,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,ALA,Almaty,Kazakhstan,2026-12-29,Tue,2027-01-08,10,4141,,1428,1,0,FS,free,Visa-free up to 14 days per visit
-intl,DXB,TBS,Tbilisi,Georgia,2027-03-06,Sat,2027-03-11,5,4141,,1428,1,1,VF,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 india,AUH,JAI,Jaipur,India,2027-01-15,Fri,2027-01-20,5,4144,,1429,1,1,IX,home,Home country
 india,AUH,COK,Kochi,India,2027-01-06,Wed,2027-01-13,7,4144,,1429,1,1,IX,home,Home country
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-01-23,Sat,2027-01-30,7,4144,,1429,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-13,Sat,2027-02-23,10,4144,,1429,1,1,VF,evisa,Online e-visa
 to_uae,DEL,SHJ,Sharjah,UAE,2027-01-11,Mon,2027-01-21,10,4144,,1429,1,1,AI,home,Emirates ID / residence
 intl,DXB,BKK,Bangkok,Thailand,2027-01-18,Mon,2027-01-28,10,4153,,1432,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-01-21,Thu,2027-01-28,7,4153,,1432,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-01-21,Thu,2027-01-29,8,4153,,1432,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-02-12,Fri,2027-02-18,6,4153,,1432,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,NQZ,Astana,Kazakhstan,2026-12-29,Tue,2027-01-06,8,4153,,1432,1,1,FS,free,Visa-free up to 14 days per visit
-intl,SHJ,TBS,Tbilisi,Georgia,2027-02-25,Thu,2027-03-02,5,4153,,1432,0,1,G9,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-14,Thu,2027-01-24,10,4153,,1432,1,0,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,DXB,BUS,Batumi,Georgia,2027-03-02,Tue,2027-03-12,10,4156,,1433,1,1,6H,evisa,As Tbilisi; beach city
 intl,DXB,HKT,Phuket,Thailand,2027-02-14,Sun,2027-02-21,7,4164,,1436,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
@@ -1302,8 +1531,8 @@ intl,DXB,BKK,Bangkok,Thailand,2027-02-05,Fri,2027-02-12,7,4164,,1436,1,1,AI,free
 intl,DXB,BKK,Bangkok,Thailand,2027-02-23,Tue,2027-02-28,5,4164,,1436,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,AUH,HKT,Phuket,Thailand,2027-02-25,Thu,2027-03-03,6,4164,,1436,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,AUH,HKT,Phuket,Thailand,2027-03-11,Thu,2027-03-21,10,4164,,1436,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
-intl,SHJ,EVN,Yerevan,Armenia,2027-01-01,Fri,2027-01-11,10,4164,,1436,0,1,G9,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-21,Thu,2027-01-27,6,4164,,1436,0,1,3L,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-08,Mon,2027-02-17,9,4164,,1436,1,1,VF,evisa,Online e-visa
 to_uae,DEL,SHJ,Sharjah,UAE,2027-01-11,Mon,2027-01-20,9,4164,,1436,1,1,AI,home,Emirates ID / residence
 intl,DXB,BKK,Bangkok,Thailand,2027-02-05,Fri,2027-02-11,6,4173,,1439,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,AUH,HKT,Phuket,Thailand,2027-02-04,Thu,2027-02-10,6,4173,,1439,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
@@ -1314,13 +1543,18 @@ india,SHJ,JAI,Jaipur,India,2027-02-02,Tue,2027-02-09,7,4176,,1440,1,0,OV,home,Ho
 india,SHJ,JAI,Jaipur,India,2027-02-02,Tue,2027-02-10,8,4176,,1440,1,1,OV,home,Home country
 india,SHJ,JAI,Jaipur,India,2027-02-04,Thu,2027-02-09,5,4176,,1440,1,0,OV,home,Home country
 india,SHJ,JAI,Jaipur,India,2027-02-04,Thu,2027-02-10,6,4176,,1440,1,1,OV,home,Home country
+intl,SHJ,TBS,Tbilisi,Georgia,2027-02-25,Thu,2027-03-02,5,4176,,1440,0,1,G9,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
+intl,AUH,BSZ,Bishkek,Kyrgyzstan,2027-03-13,Sat,2027-03-19,6,4176,,1440,1,1,PC,evisa,Online e-visa
 intl,DXB,BKK,Bangkok,Thailand,2027-01-13,Wed,2027-01-20,7,4185,,1443,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-02-05,Fri,2027-02-15,10,4185,,1443,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,AUH,HKT,Phuket,Thailand,2027-01-28,Thu,2027-02-05,8,4185,,1443,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,AUH,HKT,Phuket,Thailand,2027-02-15,Mon,2027-02-24,9,4185,,1443,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-22,Mon,2027-02-27,5,4185,,1443,1,1,VF,evisa,Online e-visa
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-22,Mon,2027-03-01,7,4185,,1443,1,1,VF,evisa,Online e-visa
 india,AUH,HYD,Hyderabad,India,2027-01-07,Thu,2027-01-15,8,4196,,1447,0,1,IX,home,Home country
 india,DXB,MAA,Chennai,India,2027-01-07,Thu,2027-01-17,10,4196,,1447,1,1,6E,home,Home country
 intl,AUH,HKT,Phuket,Thailand,2027-02-16,Tue,2027-02-22,6,4196,,1447,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
+intl,DXB,HRG,Hurghada,Egypt,2027-01-13,Wed,2027-01-20,7,4196,,1447,1,1,XQ,check,As Cairo; Red Sea resort
 intl,DXB,BKK,Bangkok,Thailand,2027-01-19,Tue,2027-01-28,9,4205,,1450,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-01-19,Tue,2027-01-29,10,4205,,1450,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-01-30,Sat,2027-02-07,8,4205,,1450,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
@@ -1339,9 +1573,10 @@ intl,AUH,NBO,Nairobi,Kenya,2026-12-25,Fri,2026-12-31,6,4228,,1458,0,0,EY,evisa,e
 india,SHJ,MAA,Chennai,India,2027-01-25,Mon,2027-01-30,5,4228,,1458,1,1,AI,home,Home country
 india,AUH,AMD,Ahmedabad,India,2027-01-17,Sun,2027-01-23,6,4228,,1458,1,1,IX,home,Home country
 intl,DXB,BKK,Bangkok,Thailand,2027-02-13,Sat,2027-02-18,5,4228,,1458,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
-intl,AUH,HKT,Phuket,Thailand,2027-03-02,Tue,2027-03-08,6,4228,,1458,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,AUH,HKT,Phuket,Thailand,2027-02-23,Tue,2027-02-28,5,4228,,1458,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
+intl,AUH,HKT,Phuket,Thailand,2027-03-02,Tue,2027-03-08,6,4228,,1458,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,SHJ,ALA,Almaty,Kazakhstan,2027-02-16,Tue,2027-02-26,10,4228,,1458,0,1,G9,free,Visa-free up to 14 days per visit
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-25,Fri,2027-01-02,8,4228,,1458,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 india,SHJ,COK,Kochi,India,2027-01-16,Sat,2027-01-25,9,4237,,1461,1,1,6E,home,Home country
 intl,DXB,BKK,Bangkok,Thailand,2027-01-31,Sun,2027-02-08,8,4237,,1461,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,AUH,HKT,Phuket,Thailand,2027-03-18,Thu,2027-03-24,6,4237,,1461,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
@@ -1351,7 +1586,6 @@ to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-13,Wed,2027-01-21,8,4240,,1462,1,1,AI,home,
 india,DXB,AMD,Ahmedabad,India,2027-03-07,Sun,2027-03-14,7,4248,,1465,1,1,KU,home,Home country
 intl,DXB,BKK,Bangkok,Thailand,2027-01-23,Sat,2027-01-28,5,4248,,1465,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-01-23,Sat,2027-01-29,6,4248,,1465,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
-intl,AUH,TBS,Tbilisi,Georgia,2027-01-14,Thu,2027-01-23,9,4248,,1465,1,1,PC,evisa,"GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"
 intl,SHJ,BUS,Batumi,Georgia,2027-01-21,Thu,2027-01-29,8,4248,,1465,1,1,PC,evisa,As Tbilisi; beach city
 intl,DXB,BKK,Bangkok,Thailand,2027-01-25,Mon,2027-02-01,7,4251,,1466,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-01-27,Wed,2027-02-01,5,4260,,1469,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
@@ -1359,7 +1593,6 @@ intl,SHJ,ALA,Almaty,Kazakhstan,2026-12-26,Sat,2027-01-04,9,4260,,1469,0,1,G9,fre
 intl,DXB,MNL,Manila,Philippines,2027-03-01,Mon,2027-03-11,10,4260,,1469,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
 intl,DWC,BUS,Batumi,Georgia,2027-01-03,Sun,2027-01-13,10,4260,,1469,1,1,A4,evisa,As Tbilisi; beach city
 intl,DXB,HRG,Hurghada,Egypt,2027-01-15,Fri,2027-01-24,9,4260,,1469,1,1,XQ,check,As Cairo; Red Sea resort
-intl,DXB,HRG,Hurghada,Egypt,2027-01-17,Sun,2027-01-22,5,4260,,1469,1,1,VF,check,As Cairo; Red Sea resort
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-13,Wed,2027-01-20,7,4260,,1469,1,1,AI,home,Emirates ID / residence
 intl,DXB,MNL,Manila,Philippines,2027-05-13,Thu,2027-05-19,6,4272,,1473,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
 india,SHJ,AMD,Ahmedabad,India,2027-01-18,Mon,2027-01-23,5,4272,,1473,1,1,AI,home,Home country
@@ -1371,7 +1604,9 @@ india,AUH,HYD,Hyderabad,India,2027-01-07,Thu,2027-01-16,9,4292,,1480,0,0,IX,home
 intl,DXB,ALA,Almaty,Kazakhstan,2027-01-01,Fri,2027-01-11,10,4292,,1480,0,1,KC,free,Visa-free up to 14 days per visit
 intl,DXB,NQZ,Astana,Kazakhstan,2026-12-29,Tue,2027-01-08,10,4292,,1480,1,1,FS,free,Visa-free up to 14 days per visit
 intl,SHJ,BUS,Batumi,Georgia,2027-01-20,Wed,2027-01-30,10,4292,,1480,1,1,PC,evisa,As Tbilisi; beach city
+intl,DXB,HRG,Hurghada,Egypt,2027-01-15,Fri,2027-01-21,6,4292,,1480,1,1,XQ,check,As Cairo; Red Sea resort
 intl,DXB,MNL,Manila,Philippines,2027-03-17,Wed,2027-03-24,7,4301,,1483,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
+intl,DXB,BSZ,Bishkek,Kyrgyzstan,2027-02-08,Mon,2027-02-18,10,4301,,1483,1,1,VF,evisa,Online e-visa
 india,SHJ,COK,Kochi,India,2027-01-14,Thu,2027-01-22,8,4304,,1484,0,1,G9,home,Home country
 intl,SHJ,BUS,Batumi,Georgia,2027-01-13,Wed,2027-01-19,6,4304,,1484,1,1,PC,evisa,As Tbilisi; beach city
 intl,SHJ,NBO,Nairobi,Kenya,2027-03-12,Fri,2027-03-22,10,4304,,1484,1,1,ET,evisa,eTA ~USD 30 pp
@@ -1379,6 +1614,7 @@ india,RKT,COK,Kochi,India,2027-01-07,Thu,2027-01-15,8,4304,,1484,1,1,6E,home,Hom
 india,RKT,COK,Kochi,India,2027-01-07,Thu,2027-01-17,10,4304,,1484,1,1,6E,home,Home country
 intl,AUH,HKT,Phuket,Thailand,2027-02-19,Fri,2027-02-26,7,4304,,1484,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,MNL,Manila,Philippines,2027-05-06,Thu,2027-05-14,8,4304,,1484,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
+intl,DXB,ULH,AlUla,Saudi Arabia,2026-12-25,Fri,2026-12-30,5,4304,,1484,1,1,SV,evisa,Tourist e-visa for GCC residents; heritage sites
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-13,Wed,2027-01-22,9,4304,,1484,1,1,AI,home,Emirates ID / residence
 intl,SHJ,NBO,Nairobi,Kenya,2027-01-21,Thu,2027-01-28,7,4312,,1487,1,1,ET,evisa,eTA ~USD 30 pp
 india,SHJ,JAI,Jaipur,India,2027-01-09,Sat,2027-01-19,10,4312,,1487,1,1,IX,home,Home country
@@ -1474,7 +1710,6 @@ intl,DXB,BKK,Bangkok,Thailand,2027-01-10,Sun,2027-01-20,10,4420,,1524,1,1,AI,fre
 intl,AUH,HKT,Phuket,Thailand,2027-02-15,Mon,2027-02-22,7,4420,,1524,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,AUH,ALA,Almaty,Kazakhstan,2027-02-24,Wed,2027-03-02,6,4420,,1524,0,1,3L,free,Visa-free up to 14 days per visit
 intl,AUH,ALA,Almaty,Kazakhstan,2027-02-24,Wed,2027-03-04,8,4420,,1524,0,1,3L,free,Visa-free up to 14 days per visit
-intl,DXB,NQZ,Astana,Kazakhstan,2027-02-09,Tue,2027-02-15,6,4428,,1527,1,1,FS,free,Visa-free up to 14 days per visit
 intl,SHJ,ALA,Almaty,Kazakhstan,2027-02-10,Wed,2027-02-15,5,4431,,1528,0,1,G9,free,Visa-free up to 14 days per visit
 intl,AUH,ALA,Almaty,Kazakhstan,2027-03-12,Fri,2027-03-22,10,4431,,1528,1,1,PC,free,Visa-free up to 14 days per visit
 intl,AUH,ALA,Almaty,Kazakhstan,2027-03-14,Sun,2027-03-22,8,4431,,1528,0,1,3L,free,Visa-free up to 14 days per visit
@@ -1483,6 +1718,7 @@ intl,DXB,MNL,Manila,Philippines,2027-02-08,Mon,2027-02-15,7,4431,,1528,0,0,5J,ch
 intl,DXB,MNL,Manila,Philippines,2027-02-08,Mon,2027-02-17,9,4431,,1528,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
 intl,DXB,ALA,Almaty,Kazakhstan,2027-01-30,Sat,2027-02-08,9,4440,,1531,1,1,FS,free,Visa-free up to 14 days per visit
 intl,DWC,NQZ,Astana,Kazakhstan,2026-12-31,Thu,2027-01-06,6,4440,,1531,1,1,DP,free,Visa-free up to 14 days per visit
+intl,DXB,NQZ,Astana,Kazakhstan,2027-02-09,Tue,2027-02-15,6,4440,,1531,1,1,FS,free,Visa-free up to 14 days per visit
 intl,AUH,ALA,Almaty,Kazakhstan,2027-03-14,Sun,2027-03-24,10,4443,,1532,0,1,3L,free,Visa-free up to 14 days per visit
 intl,DXB,MNL,Manila,Philippines,2027-02-07,Sun,2027-02-15,8,4443,,1532,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
 intl,DXB,MNL,Manila,Philippines,2027-02-07,Sun,2027-02-17,10,4443,,1532,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
@@ -1510,9 +1746,9 @@ india,SHJ,HYD,Hyderabad,India,2027-01-09,Sat,2027-01-15,6,4483,,1546,0,1,6E,home
 intl,AUH,ALA,Almaty,Kazakhstan,2027-02-02,Tue,2027-02-10,8,4483,,1546,0,1,3L,free,Visa-free up to 14 days per visit
 intl,SHJ,ALA,Almaty,Kazakhstan,2027-02-21,Sun,2027-02-26,5,4483,,1546,0,1,G9,free,Visa-free up to 14 days per visit
 intl,DXB,MNL,Manila,Philippines,2027-02-14,Sun,2027-02-19,5,4483,,1546,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
+intl,SHJ,ALA,Almaty,Kazakhstan,2027-01-18,Mon,2027-01-26,8,4486,,1547,0,1,G9,free,Visa-free up to 14 days per visit
 india,AUH,AMD,Ahmedabad,India,2027-01-07,Thu,2027-01-13,6,4495,,1550,0,0,3L,home,Home country
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-01-28,Thu,2027-02-07,10,4495,,1550,1,1,TC,evisa,e-visa ~USD 50 pp
-intl,SHJ,ALA,Almaty,Kazakhstan,2027-01-18,Mon,2027-01-26,8,4495,,1550,0,1,G9,free,Visa-free up to 14 days per visit
 intl,SHJ,ALA,Almaty,Kazakhstan,2027-02-04,Thu,2027-02-10,6,4495,,1550,0,1,G9,free,Visa-free up to 14 days per visit
 intl,SHJ,ALA,Almaty,Kazakhstan,2027-02-15,Mon,2027-02-24,9,4495,,1550,0,1,G9,free,Visa-free up to 14 days per visit
 intl,AUH,ALA,Almaty,Kazakhstan,2027-02-18,Thu,2027-02-26,8,4495,,1550,1,1,3L,free,Visa-free up to 14 days per visit
@@ -1547,6 +1783,7 @@ india,SHJ,AMD,Ahmedabad,India,2027-01-16,Sat,2027-01-21,5,4547,,1568,1,0,AI,home
 intl,DXB,MNL,Manila,Philippines,2027-01-29,Fri,2027-02-08,10,4547,,1568,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
 intl,DXB,MNL,Manila,Philippines,2027-01-30,Sat,2027-02-08,9,4547,,1568,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
 to_uae,DEL,AUH,Abu Dhabi,UAE,2026-12-25,Fri,2027-01-01,7,4547,,1568,1,1,6E,home,Emirates ID / residence
+intl,AUH,ULH,AlUla,Saudi Arabia,2027-02-20,Sat,2027-02-28,8,4559,,1572,1,1,QR,evisa,Tourist e-visa for GCC residents; heritage sites
 intl,SHJ,NBO,Nairobi,Kenya,2027-01-29,Fri,2027-02-05,7,4559,,1572,1,1,ET,evisa,eTA ~USD 30 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-01-28,Thu,2027-02-02,5,4559,,1572,1,1,TC,evisa,e-visa ~USD 50 pp
 intl,SHJ,ALA,Almaty,Kazakhstan,2027-02-15,Mon,2027-02-25,10,4559,,1572,0,1,G9,free,Visa-free up to 14 days per visit
@@ -1573,7 +1810,6 @@ intl,AUH,MLE,Male,Maldives,2026-12-26,Sat,2026-12-31,5,4602,,1587,0,0,EY,free,Fr
 intl,SHJ,NBO,Nairobi,Kenya,2027-02-09,Tue,2027-02-19,10,4602,,1587,1,1,OV,evisa,eTA ~USD 30 pp
 india,SHJ,HYD,Hyderabad,India,2027-01-04,Mon,2027-01-11,7,4602,,1587,1,1,OV,home,Home country
 intl,DXB,NQZ,Astana,Kazakhstan,2027-01-30,Sat,2027-02-05,6,4602,,1587,1,1,FS,free,Visa-free up to 14 days per visit
-intl,DXB,HKT,Phuket,Thailand,2027-02-05,Fri,2027-02-13,8,4611,,1590,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,AUH,MLE,Male,Maldives,2026-12-31,Thu,2027-01-06,6,4611,,1590,0,0,EY,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,AUH,MLE,Male,Maldives,2027-01-06,Wed,2027-01-11,5,4611,,1590,0,0,EY,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,AUH,MLE,Male,Maldives,2027-01-07,Thu,2027-01-12,5,4611,,1590,0,0,EY,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
@@ -1611,6 +1847,7 @@ intl,DXB,NQZ,Astana,Kazakhstan,2026-12-28,Mon,2027-01-05,8,4666,,1609,0,1,KC,fre
 intl,AUH,NBO,Nairobi,Kenya,2027-01-06,Wed,2027-01-11,5,4675,,1612,0,0,EY,evisa,eTA ~USD 30 pp
 india,SHJ,JAI,Jaipur,India,2027-01-08,Fri,2027-01-15,7,4675,,1612,1,1,IX,home,Home country
 india,DXB,LKO,Lucknow,India,2027-01-10,Sun,2027-01-20,10,4675,,1612,1,1,6E,home,Home country
+intl,SHJ,HRG,Hurghada,Egypt,2027-01-16,Sat,2027-01-22,6,4675,,1612,1,1,PC,check,As Cairo; Red Sea resort
 to_uae,DEL,SHJ,Dubai,UAE,2027-01-09,Sat,2027-01-18,9,4675,,1612,1,1,AI,home,Emirates ID / residence
 intl,DXB,NQZ,Astana,Kazakhstan,2027-02-02,Tue,2027-02-10,8,4678,,1613,1,1,FS,free,Visa-free up to 14 days per visit
 intl,DXB,HKT,Phuket,Thailand,2027-04-09,Fri,2027-04-15,6,4686,,1616,1,1,AI,free,Visa-free 30 days; fill TDAC arrival card
@@ -1668,6 +1905,7 @@ intl,SHJ,HRG,Hurghada,Egypt,2026-12-26,Sat,2027-01-05,10,4750,,1638,1,1,PC,check
 intl,SHJ,BUS,Batumi,Georgia,2027-01-18,Mon,2027-01-23,5,4759,,1641,1,1,PC,evisa,As Tbilisi; beach city
 india,SHJ,HYD,Hyderabad,India,2027-01-06,Wed,2027-01-16,10,4762,,1642,0,0,6E,home,Home country
 intl,DXB,NQZ,Astana,Kazakhstan,2027-01-02,Sat,2027-01-09,7,4762,,1642,0,1,KC,free,Visa-free up to 14 days per visit
+intl,DXB,AHB,Abha,Saudi Arabia,2026-12-28,Mon,2027-01-02,5,4762,,1642,1,1,XY,evisa,Tourist e-visa for GCC residents; mountain city
 india,DXB,HYD,Hyderabad,India,2026-12-31,Thu,2027-01-07,7,4770,,1645,1,1,QR,home,Home country
 intl,DXB,KTM,Kathmandu,Nepal,2027-05-02,Sun,2027-05-10,8,4770,,1645,1,1,AI,free,No visa needed for Indian citizens
 intl,SHJ,HRG,Hurghada,Egypt,2027-01-15,Fri,2027-01-20,5,4770,,1645,1,1,PC,check,As Cairo; Red Sea resort
@@ -1694,10 +1932,10 @@ intl,DXB,NQZ,Astana,Kazakhstan,2027-01-01,Fri,2027-01-09,8,4794,,1653,0,1,KC,fre
 intl,DXB,HRG,Hurghada,Egypt,2027-01-03,Sun,2027-01-12,9,4794,,1653,1,1,XY,check,As Cairo; Red Sea resort
 to_uae,DEL,SHJ,Dubai,UAE,2027-01-09,Sat,2027-01-19,10,4794,,1653,1,1,AI,home,Emirates ID / residence
 intl,SHJ,NBO,Nairobi,Kenya,2027-01-06,Wed,2027-01-11,5,4802,,1656,1,1,ET,evisa,eTA ~USD 30 pp
-intl,DXB,ZNZ,Zanzibar,Tanzania,2027-02-11,Thu,2027-02-20,9,4802,,1656,1,1,TC,evisa,e-visa ~USD 50 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-03-20,Sat,2027-03-30,10,4802,,1656,1,1,TC,evisa,e-visa ~USD 50 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-03-09,Tue,2027-03-15,6,4802,,1656,1,1,TC,evisa,e-visa ~USD 50 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-03-02,Tue,2027-03-12,10,4802,,1656,1,1,TC,evisa,e-visa ~USD 50 pp
+intl,DXB,ZNZ,Zanzibar,Tanzania,2027-04-01,Thu,2027-04-11,10,4802,,1656,1,1,TC,evisa,e-visa ~USD 50 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-07-13,Tue,2027-07-20,7,4802,,1656,1,1,TC,evisa,e-visa ~USD 50 pp
 intl,DXB,KTM,Kathmandu,Nepal,2027-03-19,Fri,2027-03-24,5,4802,,1656,1,1,AI,free,No visa needed for Indian citizens
 intl,DXB,NQZ,Astana,Kazakhstan,2027-02-11,Thu,2027-02-17,6,4802,,1656,1,1,PC,free,Visa-free up to 14 days per visit
@@ -1733,16 +1971,17 @@ intl,DXB,KUT,Kutaisi,Georgia,2027-01-10,Sun,2027-01-19,9,4846,,1671,1,1,FS,evisa
 intl,DXB,HRG,Hurghada,Egypt,2026-12-29,Tue,2027-01-06,8,4846,,1671,1,1,VF,check,As Cairo; Red Sea resort
 intl,DXB,HRG,Hurghada,Egypt,2027-01-17,Sun,2027-01-24,7,4846,,1671,1,1,VF,check,As Cairo; Red Sea resort
 intl,DXB,HKT,Phuket,Thailand,2027-02-03,Wed,2027-02-13,10,4855,,1674,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
-intl,DXB,NQZ,Astana,Kazakhstan,2027-02-06,Sat,2027-02-15,9,4855,,1674,1,1,FS,free,Visa-free up to 14 days per visit
-intl,SHJ,NQZ,Astana,Kazakhstan,2027-02-10,Wed,2027-02-15,5,4855,,1674,1,1,G9,free,Visa-free up to 14 days per visit
 intl,DXB,HRG,Hurghada,Egypt,2027-01-01,Fri,2027-01-09,8,4855,,1674,1,1,VF,check,As Cairo; Red Sea resort
 intl,DXB,HRG,Hurghada,Egypt,2027-01-10,Sun,2027-01-17,7,4858,,1675,1,1,VF,check,As Cairo; Red Sea resort
 india,DXB,LKO,Lucknow,India,2027-01-10,Sun,2027-01-16,6,4866,,1678,1,1,6E,home,Home country
 intl,DXB,HKT,Phuket,Thailand,2027-03-03,Wed,2027-03-08,5,4866,,1678,1,1,AI,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,KTM,Kathmandu,Nepal,2027-04-02,Fri,2027-04-11,9,4866,,1678,1,1,J9,free,No visa needed for Indian citizens
 intl,DXB,KTM,Kathmandu,Nepal,2027-04-04,Sun,2027-04-11,7,4866,,1678,1,1,J9,free,No visa needed for Indian citizens
+intl,DXB,NQZ,Astana,Kazakhstan,2027-02-06,Sat,2027-02-15,9,4866,,1678,1,1,FS,free,Visa-free up to 14 days per visit
+intl,SHJ,NQZ,Astana,Kazakhstan,2027-02-10,Wed,2027-02-15,5,4866,,1678,1,1,G9,free,Visa-free up to 14 days per visit
 intl,DXB,HRG,Hurghada,Egypt,2027-01-01,Fri,2027-01-08,7,4866,,1678,1,1,VF,check,As Cairo; Red Sea resort
 india,RKT,HYD,Hyderabad,India,2026-12-31,Thu,2027-01-08,8,4869,,1679,0,0,6E,home,Home country
+intl,DXB,HKT,Phuket,Thailand,2027-01-15,Fri,2027-01-20,5,4878,,1682,1,1,AI,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,NQZ,Astana,Kazakhstan,2027-01-13,Wed,2027-01-21,8,4886,,1685,1,1,XQ,free,Visa-free up to 14 days per visit
 intl,DXB,BUS,Batumi,Georgia,2027-03-01,Mon,2027-03-09,8,4889,,1686,1,1,VF,evisa,As Tbilisi; beach city
 intl,DXB,BUS,Batumi,Georgia,2027-03-01,Mon,2027-03-10,9,4889,,1686,1,1,VF,evisa,As Tbilisi; beach city
@@ -1846,6 +2085,7 @@ intl,DXB,NQZ,Astana,Kazakhstan,2027-03-01,Mon,2027-03-08,7,5121,,1766,1,1,VF,fre
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-01-03,Sun,2027-01-10,7,5121,,1766,0,0,FZ,evisa,e-visa ~USD 50 pp
 india,DXB,JAI,Jaipur,India,2027-01-06,Wed,2027-01-15,9,5124,,1767,1,1,6E,home,Home country
 intl,DXB,ZNZ,Zanzibar,Tanzania,2026-12-25,Fri,2026-12-31,6,5124,,1767,0,0,FZ,evisa,e-visa ~USD 50 pp
+intl,DXB,ZNZ,Zanzibar,Tanzania,2026-12-30,Wed,2027-01-07,8,5124,,1767,0,0,FZ,evisa,e-visa ~USD 50 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2026-12-25,Fri,2026-12-30,5,5133,,1770,0,0,FZ,evisa,e-visa ~USD 50 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-01-03,Sun,2027-01-13,10,5133,,1770,0,0,FZ,evisa,e-visa ~USD 50 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-01-06,Wed,2027-01-13,7,5133,,1770,0,0,FZ,evisa,e-visa ~USD 50 pp
@@ -1858,12 +2098,12 @@ india,RKT,COK,Kochi,India,2027-01-04,Mon,2027-01-13,9,5145,,1774,1,1,6E,home,Hom
 india,AUH,AMD,Ahmedabad,India,2027-01-01,Fri,2027-01-07,6,5145,,1774,0,1,6E,home,Home country
 intl,DXB,NQZ,Astana,Kazakhstan,2027-01-25,Mon,2027-02-03,9,5145,,1774,1,1,C6,free,Visa-free up to 14 days per visit
 intl,SHJ,NQZ,Astana,Kazakhstan,2027-02-24,Wed,2027-03-06,10,5145,,1774,1,1,G9,free,Visa-free up to 14 days per visit
-intl,DXB,ZNZ,Zanzibar,Tanzania,2026-12-30,Wed,2027-01-07,8,5145,,1774,0,0,FZ,evisa,e-visa ~USD 50 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-01-06,Wed,2027-01-14,8,5145,,1774,0,0,FZ,evisa,e-visa ~USD 50 pp
 intl,SHJ,NBO,Nairobi,Kenya,2027-02-15,Mon,2027-02-20,5,5156,,1778,0,0,G9,evisa,eTA ~USD 30 pp
 intl,DXB,MLE,Male,Maldives,2027-03-19,Fri,2027-03-24,5,5165,,1781,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,DXB,KTM,Kathmandu,Nepal,2027-03-06,Sat,2027-03-14,8,5165,,1781,1,1,AI,free,No visa needed for Indian citizens
 india,AUH,AMD,Ahmedabad,India,2026-12-31,Thu,2027-01-07,7,5165,,1781,0,1,6E,home,Home country
+intl,DXB,HRG,Hurghada,Egypt,2027-01-17,Sun,2027-01-22,5,5165,,1781,1,1,VF,check,As Cairo; Red Sea resort
 intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-09,Fri,2027-04-19,10,5174,,1784,1,0,AI,check,"Visa-free was set to end 31 Dec 2026; check for extension, else eVisa"
 india,DXB,LKO,Lucknow,India,2027-01-03,Sun,2027-01-11,8,5176,,1785,1,1,SV,home,Home country
 intl,AUH,HAN,Hanoi,Vietnam,2027-03-14,Sun,2027-03-24,10,5188,,1789,1,1,IX,evisa,e-visa ~USD 25 pp (up to 90 days)
@@ -2032,6 +2272,7 @@ india,SHJ,LKO,Lucknow,India,2027-01-01,Fri,2027-01-08,7,5667,,1954,0,1,6E,home,H
 intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-05,Mon,2027-04-10,5,5667,,1954,0,1,OD,check,"Visa-free was set to end 31 Dec 2026; check for extension, else eVisa"
 india,AUH,LKO,Lucknow,India,2026-12-27,Sun,2027-01-01,5,5678,,1958,0,1,6E,home,Home country
 intl,SHJ,KUT,Kutaisi,Georgia,2027-01-02,Sat,2027-01-12,10,5678,,1958,1,1,G9,evisa,As Tbilisi; budget-airline airport
+intl,AUH,SEZ,Mahe,Seychelles,2027-01-06,Wed,2027-01-16,10,5687,,1961,1,1,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
 india,RKT,COK,Kochi,India,2027-01-04,Mon,2027-01-09,5,5687,,1961,1,1,6E,home,Home country
 intl,AUH,KUL,Kuala Lumpur,Malaysia,2027-03-16,Tue,2027-03-21,5,5687,,1961,1,1,IX,check,"Visa-free was set to end 31 Dec 2026; check for extension, else eVisa"
 intl,AUH,KUL,Kuala Lumpur,Malaysia,2027-03-16,Tue,2027-03-26,10,5687,,1961,1,1,IX,check,"Visa-free was set to end 31 Dec 2026; check for extension, else eVisa"
@@ -2051,6 +2292,7 @@ intl,AUH,KUL,Kuala Lumpur,Malaysia,2027-02-17,Wed,2027-02-25,8,5762,,1987,1,1,IX
 intl,DXB,HAN,Hanoi,Vietnam,2027-02-07,Sun,2027-02-14,7,5771,,1990,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 to_uae,DEL,SHJ,Sharjah,UAE,2026-12-27,Sun,2027-01-02,6,5771,,1990,1,1,AI,home,Emirates ID / residence
 india,AUH,LKO,Lucknow,India,2026-12-26,Sat,2026-12-31,5,5783,,1994,0,1,6E,home,Home country
+intl,AUH,SEZ,Mahe,Seychelles,2027-01-24,Sun,2027-01-30,6,5794,,1998,1,1,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
 intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-02-24,Wed,2027-03-01,5,5803,,2001,1,1,AI,check,"Visa-free was set to end 31 Dec 2026; check for extension, else eVisa"
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2027-02-10,Wed,2027-02-15,5,5803,,2001,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,DXB,HAN,Hanoi,Vietnam,2027-02-04,Thu,2027-02-14,10,5806,,2002,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
@@ -2069,10 +2311,10 @@ intl,DXB,SGN,Ho Chi Minh City,Vietnam,2027-02-11,Thu,2027-02-18,7,5858,,2020,1,1
 india,SHJ,ATQ,Amritsar,India,2026-12-30,Wed,2027-01-07,8,5867,,2023,1,1,IX,home,Home country
 india,SHJ,ATQ,Amritsar,India,2027-01-01,Fri,2027-01-07,6,5867,,2023,1,1,IX,home,Home country
 intl,DXB,SGN,Ho Chi Minh City,Vietnam,2027-02-11,Thu,2027-02-20,9,5867,,2023,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
-intl,DXB,DPS,Bali,Indonesia,2027-02-14,Sun,2027-02-19,5,5878,,2027,1,1,SV,voa,e-VoA / VoA about IDR 500k per person
 intl,DXB,DPS,Bali,Indonesia,2027-01-17,Sun,2027-01-22,5,5878,,2027,1,1,SV,voa,e-VoA / VoA about IDR 500k per person
 intl,DXB,DPS,Bali,Indonesia,2027-01-12,Tue,2027-01-22,10,5878,,2027,1,1,SV,voa,e-VoA / VoA about IDR 500k per person
 intl,DXB,DPS,Bali,Indonesia,2027-01-12,Tue,2027-01-20,8,5878,,2027,1,1,SV,voa,e-VoA / VoA about IDR 500k per person
+intl,DXB,DPS,Bali,Indonesia,2027-02-14,Sun,2027-02-19,5,5878,,2027,1,1,SV,voa,e-VoA / VoA about IDR 500k per person
 india,SHJ,ATQ,Amritsar,India,2026-12-30,Wed,2027-01-05,6,5878,,2027,1,1,IX,home,Home country
 india,SHJ,LKO,Lucknow,India,2026-12-25,Fri,2027-01-01,7,5878,,2027,1,1,AI,home,Home country
 intl,DXB,HKG,Hong Kong,Hong Kong,2027-03-01,Mon,2027-03-09,8,5878,,2027,1,1,5J,free,Free online Pre-Arrival Registration (14 days)
@@ -2119,6 +2361,7 @@ intl,SHJ,KUT,Kutaisi,Georgia,2027-01-04,Mon,2027-01-09,5,6026,,2078,1,1,PC,evisa
 intl,DXB,DPS,Bali,Indonesia,2027-02-11,Thu,2027-02-19,8,6029,,2079,1,1,SV,voa,e-VoA / VoA about IDR 500k per person
 intl,DXB,HAN,Hanoi,Vietnam,2027-02-19,Fri,2027-02-28,9,6029,,2079,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,DXB,HAN,Hanoi,Vietnam,2027-01-25,Mon,2027-01-30,5,6038,,2082,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
+intl,AUH,SEZ,Mahe,Seychelles,2027-01-27,Wed,2027-02-01,5,6049,,2086,1,1,ET,free,Free visitor permit on arrival + paid online Travel Authorisation
 india,SHJ,JAI,Jaipur,India,2026-12-26,Sat,2027-01-01,6,6049,,2086,1,0,IX,home,Home country
 intl,AUH,MRU,Mauritius,Mauritius,2027-01-30,Sat,2027-02-06,7,6049,,2086,1,1,6E,free,Visa-free on arrival
 intl,DXB,HKG,Hong Kong,Hong Kong,2027-02-07,Sun,2027-02-14,7,6049,,2086,1,1,5J,free,Free online Pre-Arrival Registration (14 days)
@@ -2142,6 +2385,7 @@ intl,DXB,HKG,Hong Kong,Hong Kong,2027-02-15,Mon,2027-02-21,6,6090,,2100,1,1,5J,f
 intl,AUH,HAN,Hanoi,Vietnam,2027-01-20,Wed,2027-01-28,8,6090,,2100,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,MRU,Mauritius,Mauritius,2027-01-26,Tue,2027-02-03,8,6093,,2101,1,1,6E,free,Visa-free on arrival
 intl,AUH,SEZ,Mahe,Seychelles,2027-01-30,Sat,2027-02-07,8,6093,,2101,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
+intl,AUH,SEZ,Mahe,Seychelles,2027-02-01,Mon,2027-02-07,6,6093,,2101,1,1,ET,free,Free visitor permit on arrival + paid online Travel Authorisation
 intl,DXB,HKG,Hong Kong,Hong Kong,2027-03-01,Mon,2027-03-08,7,6093,,2101,1,1,5J,free,Free online Pre-Arrival Registration (14 days)
 intl,AUH,SEZ,Mahe,Seychelles,2027-01-26,Tue,2027-02-03,8,6093,,2101,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
 intl,AUH,SEZ,Mahe,Seychelles,2027-01-29,Fri,2027-02-05,7,6102,,2104,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
@@ -2171,7 +2415,6 @@ intl,AUH,SEZ,Mahe,Seychelles,2027-01-19,Tue,2027-01-27,8,6134,,2115,1,0,6E,free,
 intl,DXB,HKG,Hong Kong,Hong Kong,2027-02-01,Mon,2027-02-07,6,6134,,2115,1,1,5J,free,Free online Pre-Arrival Registration (14 days)
 intl,DXB,HKG,Hong Kong,Hong Kong,2027-03-01,Mon,2027-03-06,5,6134,,2115,1,1,5J,free,Free online Pre-Arrival Registration (14 days)
 intl,SHJ,HAN,Hanoi,Vietnam,2027-01-22,Fri,2027-01-30,8,6134,,2115,1,1,IX,evisa,e-visa ~USD 25 pp (up to 90 days)
-intl,AUH,SEZ,Mahe,Seychelles,2027-01-24,Sun,2027-01-30,6,6145,,2119,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
 intl,AUH,MRU,Mauritius,Mauritius,2027-01-30,Sat,2027-02-04,5,6145,,2119,1,1,6E,free,Visa-free on arrival
 intl,AUH,MRU,Mauritius,Mauritius,2027-02-02,Tue,2027-02-10,8,6145,,2119,1,1,6E,free,Visa-free on arrival
 intl,DXB,SEZ,Mahe,Seychelles,2027-01-07,Thu,2027-01-15,8,6145,,2119,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
@@ -2252,23 +2495,20 @@ intl,SHJ,HKG,Hong Kong,Hong Kong,2027-01-26,Tue,2027-01-31,5,6276,,2164,1,1,AI,f
 intl,DXB,SEZ,Mahe,Seychelles,2027-02-08,Mon,2027-02-14,6,6284,,2167,1,1,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2027-02-10,Wed,2027-02-18,8,6284,,2167,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,DXB,DPS,Bali,Indonesia,2027-01-14,Thu,2027-01-22,8,6293,,2170,1,1,SV,voa,e-VoA / VoA about IDR 500k per person
-intl,DXB,SEZ,Mahe,Seychelles,2027-04-12,Mon,2027-04-22,10,6293,,2170,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
 intl,DXB,SEZ,Mahe,Seychelles,2027-04-14,Wed,2027-04-22,8,6293,,2170,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2027-02-10,Wed,2027-02-20,10,6293,,2170,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2027-02-08,Mon,2027-02-18,10,6296,,2171,1,1,QP,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,MRU,Mauritius,Mauritius,2027-01-17,Sun,2027-01-25,8,6305,,2174,1,1,6E,free,Visa-free on arrival
 intl,AUH,MRU,Mauritius,Mauritius,2027-02-17,Wed,2027-02-26,9,6305,,2174,1,1,6E,free,Visa-free on arrival
-intl,DXB,SEZ,Mahe,Seychelles,2027-04-14,Wed,2027-04-21,7,6305,,2174,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
 india,DXB,JAI,Jaipur,India,2027-01-03,Sun,2027-01-08,5,6316,,2178,1,1,WY,home,Home country
 intl,DXB,SEZ,Mahe,Seychelles,2027-01-17,Sun,2027-01-22,5,6316,,2178,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
 india,SHJ,ATQ,Amritsar,India,2026-12-27,Sun,2027-01-03,7,6325,,2181,1,1,IX,home,Home country
+intl,AUH,MRU,Mauritius,Mauritius,2027-01-30,Sat,2027-02-08,9,6348,,2189,1,1,6E,free,Visa-free on arrival
 intl,DXB,HKG,Hong Kong,Hong Kong,2027-01-22,Fri,2027-01-31,9,6348,,2189,1,1,5J,free,Free online Pre-Arrival Registration (14 days)
 intl,SHJ,HKG,Hong Kong,Hong Kong,2027-01-26,Tue,2027-02-04,9,6348,,2189,1,1,AI,free,Free online Pre-Arrival Registration (14 days)
 intl,AUH,MRU,Mauritius,Mauritius,2027-01-29,Fri,2027-02-05,7,6368,,2196,1,1,6E,free,Visa-free on arrival
 intl,DXB,SGN,Ho Chi Minh City,Vietnam,2027-02-01,Mon,2027-02-08,7,6380,,2200,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
-intl,AUH,SEZ,Mahe,Seychelles,2027-01-06,Wed,2027-01-15,9,6389,,2203,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
 intl,DXB,DPS,Bali,Indonesia,2027-01-05,Tue,2027-01-15,10,6392,,2204,1,1,SV,voa,e-VoA / VoA about IDR 500k per person
-intl,AUH,MRU,Mauritius,Mauritius,2027-01-30,Sat,2027-02-08,9,6400,,2207,1,1,6E,free,Visa-free on arrival
 intl,DXB,DPS,Bali,Indonesia,2027-01-05,Tue,2027-01-13,8,6412,,2211,1,1,SV,voa,e-VoA / VoA about IDR 500k per person
 intl,DXB,DPS,Bali,Indonesia,2027-01-26,Tue,2027-02-05,10,6412,,2211,1,1,SV,voa,e-VoA / VoA about IDR 500k per person
 india,SHJ,JAI,Jaipur,India,2026-12-26,Sat,2027-01-05,10,6421,,2214,1,1,IX,home,Home country
@@ -2334,7 +2574,6 @@ intl,AUH,HAN,Hanoi,Vietnam,2026-12-31,Thu,2027-01-07,7,7125,,2457,1,1,6E,evisa,e
 intl,DXB,DPS,Bali,Indonesia,2027-02-13,Sat,2027-02-19,6,7146,,2464,1,1,6E,voa,e-VoA / VoA about IDR 500k per person
 intl,DXB,DPS,Bali,Indonesia,2027-09-12,Sun,2027-09-19,7,7146,,2464,1,1,6E,voa,e-VoA / VoA about IDR 500k per person
 intl,AUH,HKG,Hong Kong,Hong Kong,2027-01-14,Thu,2027-01-22,8,7166,,2471,1,1,6E,free,Free online Pre-Arrival Registration (14 days)
-intl,AUH,DPS,Bali,Indonesia,2027-03-24,Wed,2027-03-29,5,7169,,2472,1,1,IX,voa,e-VoA / VoA about IDR 500k per person
 intl,AUH,DPS,Bali,Indonesia,2027-03-17,Wed,2027-03-27,10,7178,,2475,1,1,IX,voa,e-VoA / VoA about IDR 500k per person
 intl,AUH,DPS,Bali,Indonesia,2027-03-17,Wed,2027-03-22,5,7189,,2479,1,1,IX,voa,e-VoA / VoA about IDR 500k per person
 intl,DXB,DPS,Bali,Indonesia,2027-02-26,Fri,2027-03-05,7,7233,,2494,1,1,6E,voa,e-VoA / VoA about IDR 500k per person
@@ -2347,6 +2586,7 @@ intl,DXB,DPS,Bali,Indonesia,2027-02-03,Wed,2027-02-11,8,7412,,2556,1,1,6E,voa,e-
 intl,DXB,HKG,Hong Kong,Hong Kong,2027-01-21,Thu,2027-01-26,5,7424,,2560,1,1,5J,free,Free online Pre-Arrival Registration (14 days)
 intl,DXB,HKG,Hong Kong,Hong Kong,2027-01-16,Sat,2027-01-21,5,7424,,2560,1,1,5J,free,Free online Pre-Arrival Registration (14 days)
 intl,DXB,DPS,Bali,Indonesia,2027-02-20,Sat,2027-02-28,8,7424,,2560,1,1,6E,voa,e-VoA / VoA about IDR 500k per person
+intl,DXB,DPS,Bali,Indonesia,2027-02-03,Wed,2027-02-10,7,7424,,2560,1,1,6E,voa,e-VoA / VoA about IDR 500k per person
 intl,DXB,DPS,Bali,Indonesia,2027-02-05,Fri,2027-02-12,7,7444,,2567,1,1,6E,voa,e-VoA / VoA about IDR 500k per person
 intl,AUH,HAN,Hanoi,Vietnam,2027-01-07,Thu,2027-01-13,6,7456,,2571,1,1,IX,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-29,Tue,2027-01-03,5,7468,,2575,1,1,EY,evisa,e-visa ~USD 25 pp (up to 90 days)
@@ -2362,18 +2602,18 @@ intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-29,Tue,2027-01-06,8,7894,,2722,1,1
 intl,SHJ,PEN,Penang,Malaysia,2027-01-09,Sat,2027-01-16,7,7914,,2729,1,1,G9,check,As Kuala Lumpur
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-31,Thu,2027-01-06,6,7966,,2747,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,DXB,DPS,Bali,Indonesia,2027-07-23,Fri,2027-08-01,9,8010,,2762,1,1,6E,voa,e-VoA / VoA about IDR 500k per person
+intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-25,Fri,2026-12-30,5,8018,,2765,1,1,QR,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-30,Wed,2027-01-09,10,8039,,2772,1,1,EY,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-28,Mon,2027-01-03,6,8085,,2788,1,1,EY,evisa,e-visa ~USD 25 pp (up to 90 days)
-intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-25,Fri,2026-12-30,5,8190,,2824,1,1,3L,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-30,Wed,2027-01-08,9,8242,,2842,1,1,EY,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2027-01-04,Mon,2027-01-10,6,8253,,2846,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,DXB,DPS,Bali,Indonesia,2027-08-07,Sat,2027-08-17,10,8297,,2861,1,1,6E,voa,e-VoA / VoA about IDR 500k per person
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2027-01-04,Mon,2027-01-11,7,8306,,2864,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-31,Thu,2027-01-09,9,8326,,2871,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
+intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-25,Fri,2027-01-01,7,8445,,2912,1,1,QR,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-29,Tue,2027-01-08,10,8456,,2916,1,1,EY,evisa,e-visa ~USD 25 pp (up to 90 days)
-intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-25,Fri,2027-01-01,7,8616,,2971,1,1,3L,evisa,e-visa ~USD 25 pp (up to 90 days)
+intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-25,Fri,2027-01-03,9,8520,,2938,1,1,QR,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,HKG,Hong Kong,Hong Kong,2026-12-31,Thu,2027-01-07,7,8668,,2989,1,0,AI,free,Free online Pre-Arrival Registration (14 days)
-intl,AUH,SGN,Ho Chi Minh City,Vietnam,2026-12-25,Fri,2027-01-03,9,8691,,2997,1,1,3L,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,DXB,SGN,Ho Chi Minh City,Vietnam,2026-12-26,Sat,2027-01-01,6,8755,,3019,1,1,AI,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2027-01-02,Sat,2027-01-10,8,8767,,3023,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 intl,AUH,SGN,Ho Chi Minh City,Vietnam,2027-01-02,Sat,2027-01-11,9,8819,,3041,1,1,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
