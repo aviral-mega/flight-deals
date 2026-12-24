@@ -1,0 +1,40 @@
+name: Airline sales
+# Reads the news for airline sales (about 20 seconds). A new one starts a flight scan at once, which sends the push.
+on:
+  schedule:
+    - cron: "27 3-19 * * *"   # every hour, 07:27 to 23:27 UAE time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write     # start the flight scan
+
+concurrency:
+  group: airline-sales
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Read the news
+        id: news
+        run: python3 -u sales.py
+      - name: Save
+        if: steps.news.outputs.changed == 'true'
+        run: |
+          git config user.name "flight-deals-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/sales.json
+          git commit -m "Airline sales $(TZ=Asia/Dubai date '+%F %H:%M') GST"
+          for i in 1 2 3 4; do git pull --rebase --autostash -X theirs && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
+          exit 1
+      - name: Scan our routes now
+        if: steps.news.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run flight-deals.yml --ref "$GITHUB_REF_NAME" -f mode=scan

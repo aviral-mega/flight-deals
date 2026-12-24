@@ -36,7 +36,15 @@ Rules it applies (all editable in the dashboard):
 7. **One email at 23:15** with the day's best prices (Watchlist / Section 1 / Section 2), new drops highlighted, and an **Open Live Dashboard** button.
 
 **Extras in the dashboard:**
-* **🔎 Search bar** (top of Deals): **🇦🇪 All UAE airports** (tap it to type one airport instead) · **⇄** swap direction · destination (city or code, e.g. *Kochi*, *TRV*, *Tbilisi*) · **Search**.
+* **🔎 Search bar** (top of Deals): **From** and **To** work the same way. Type a country, city or code and tick up to 6 airports a side (12 routes a search):
+  * *UAE* → **All UAE airports**, or tick some. *Georgia* → all 3 airports, or tick some.
+  * *India* and other big countries are greyed out (too many airports): tick from the list, e.g. Amritsar + Chandigarh + Delhi. The result shows the best price of each one.
+  * Newest prices come first. "Seen" is the day a traveller last found that price; **LIVE** = checked on Google Flights at that moment (needs a SerpApi key).
+  * **+ Add route** (Alerts & routes) uses the same picker and adds all ticked routes together.
+* **💡 Suggestions**: places to add (price, visa, how far below usual) or to remove (over your limit, no fitting flight), each with its reason.
+* **🏷️ Airline sales** (`sales.py`, workflow *Airline sales*): reads the news every hour from 07:27 to 23:27 UAE time. A new sale starts a scan at once and pushes the news with that airline's best fares for your family.
+* **🔀 Via Kuala Lumpur**: two separate tickets with a night there each way, shown only when at least 5% cheaper than flying direct to the place. Needs a Malaysian visa from 1 Jan 2027.
+* **✅ I already have this visa** (tap a visa label): kept on that phone only.
   * Results from today's scans show instantly, also offline.
   * **⟳ Live search** searches any route for all 10 months in the cloud: about 120 calls, 1–3 min. It runs automatically when the route isn't scanned yet.
   * Results are saved to `docs/custom/` (last 20). **⭐ Add to watchlist** makes the route part of the daily scans.
@@ -142,6 +150,7 @@ Everything runs on **GitHub** for free: Actions does the scans, Pages hosts the 
    ```sh
    mkdir flight-tracker && cd flight-tracker
    curl -O https://raw.githubusercontent.com/<you>/flight-deals/main/flight_tracker.py
+   curl -O https://raw.githubusercontent.com/<you>/flight-deals/main/places.py
    ```
 3. Create `secrets.json` (copy `secrets.example.json` and fill in your keys) in the same folder. Or edit the `SECRETS = {...}` block at the top of the script.
 4. Run:
@@ -160,7 +169,7 @@ python3 flight_tracker.py
 If it fails in the background, turn on the action's option to open a-Shell.
 
 ### Option 2: Pythonista 3 (about $10 one-time, nicest experience)
-1. Install **Pythonista 3**. Create a folder `flight-tracker`, then a new file `flight_tracker.py`, and paste the code in (or import it via Files).
+1. Install **Pythonista 3**. Create a folder `flight-tracker`, then new files `flight_tracker.py` and `places.py`, and paste the code in (or import it via Files).
 2. Paste your keys into the `SECRETS = {...}` block at the top.
 3. Tap ▶. The report opens automatically, and alerts show as iOS notifications.
 4. **Shortcut / Home Screen button:** use Pythonista's **Run Script** Shortcuts action, or an **Open URL** action with
@@ -194,7 +203,7 @@ Results are always sorted **cheapest first** and grouped like this:
 
 The frozen top bar shows when prices were last updated. **Pull down and release** to load the newest prices (this does not start a scan). Every trip is one small row; tap it for booking links, dates and price history. **🏆 Best deals now** comes first: AED 2,000 or less for all 3 (the alert price; AED 1,200 for Near / GCC), easy visa, nonstop or 1 short stop. **🇮🇳 India & Nepal** has its own section grouped by area.
 
-1. **⭐ Priority watchlist**, right under the best deals. It starts with UAE → TRV, IXC → UAE and DEL → UAE.
+1. **⭐ Priority watchlist**, right under the best deals. It starts with UAE → TRV, SIN, LGK and CMB, IXC → UAE and DEL → UAE.
    * Use **+ Add route** to add any origin → destination (airport code or `UAE`), and **Remove** to drop one. Routes outside the built-in list are scanned from the next search.
    * A route in the watchlist appears only there, never again in the sections below.
 2. **✈️ Section 1 · Main deals**: India, Georgia, Central Asia, Asia, Africa, Egypt and so on.
