@@ -1440,8 +1440,9 @@ def fx_inr(state, log=print, demo=False):
 def build_dashboard(results, state, settings, path):
     secrets = load_secrets()
     daily = state.get("daily") or {}
+    build = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d%H%M%S")
     data = {
-        "generated": results.get("generated"), "demo": results.get("demo", False),
+        "generated": results.get("generated"), "demo": results.get("demo", False), "build": build,
         "currency": CONFIG["currency"], "mult": round(family_multiplier(), 4),
         "fx": state.get("fx") or {"inr": CONFIG["inr_per_aed"], "date": None},
         "adults": CONFIG["adults"], "child_ages": CONFIG["child_ages"],
@@ -1468,11 +1469,15 @@ def build_dashboard(results, state, settings, path):
         "school": CONFIG["school_holidays"], "last_full": state.get("last_full"),
         "holidays": CONFIG["public_holidays"], "saver_pct": CONFIG["saver_pct"],
     }
+    # small file the open app compares with its own build to see whether a newer page is online
+    version_file = os.path.join(os.path.dirname(os.path.abspath(path)), "version.json")
     blob = json.dumps(data, separators=(",", ":"), default=str).replace("</", "<\\/")
     page = DASHBOARD_TEMPLATE.replace("__NOSCRIPT__", noscript_html(results)).replace("__DATA_JSON__", blob)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(page)
+    with open(version_file, "w", encoding="utf-8") as f:
+        json.dump({"build": build}, f)
     write_pwa_files(os.path.dirname(os.path.abspath(path)))
     return path
 
@@ -1556,7 +1561,6 @@ nav button{border:0;background:none;display:flex;flex-direction:column;align-ite
 code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px}
 .cty{margin-top:8px}.cty b{font-size:13px;margin-right:6px}
 .b.deal{background:#e11d48;border-color:#e11d48;color:#fff;font-weight:700}.dealbox{border-color:#e11d48;box-shadow:0 0 0 1px #e11d48 inset}
-.scanbar{font-size:12.5px;color:var(--mute);margin:0 2px 4px}.scanbar b{color:var(--ink)}.scanbar.on{color:var(--acc);font-weight:600}
 .keybox{font:12px ui-monospace,Menlo,monospace;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px;user-select:all;-webkit-user-select:all}
 .ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
 .b.school{color:#7c3aed;border-color:#7c3aed}.curt{display:inline-flex;padding:3px;gap:2px}.curt b{font-weight:600;padding:4px 7px;border-radius:7px;color:var(--mute);font-size:13px}.curt b.on{background:var(--acc);color:#fff}.b.pair{color:#0e7490;border-color:#0e7490;font-weight:600}.b.saver{color:#b45309;border-color:#b45309;font-weight:600}.b.hol{color:#be185d;border-color:#be185d}
@@ -1576,14 +1580,14 @@ code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);border:1px so
 .l1,.l2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.l1 .city,.l2>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.l1 .city{font-size:14.5px;line-height:20px}.l1 .city .muted{font-weight:400}.ic{font-size:11px;letter-spacing:1px}
 .l1 .price{font-size:16px;line-height:20px;flex-shrink:0}.l2{font-size:12px;line-height:16px;color:var(--mute)}.l2>span:last-child{flex-shrink:0}.rowc.hit{box-shadow:none;border-left:3px solid var(--good);border-color:var(--line) var(--line) var(--line) var(--good)}
 .l2 i{font-style:normal}@media(max-width:400px){.l2 i{display:none}.l2{font-size:11px;gap:4px}}.rowc.dim{background:transparent;box-shadow:none}.rowc.dim .l1 .city,.rowc.dim .price{color:var(--mute);font-weight:500}.rowc.dim .ic{filter:grayscale(1);opacity:.6}.rowc[open]{border-color:var(--acc)}.cbody{padding:0 11px 10px;border-top:1px solid var(--line)}.cbody>.meta:first-child{margin-top:7px}
-header{align-items:center;flex-wrap:nowrap;padding:7px 0 3px}h1{font-size:18px}.hbtn .btn{padding:5px 9px;font-size:13px}.hbtn .curt{padding:2px}.curt b{padding:3px 7px}.scanbar{font-size:12px;margin:0 2px 2px}
+header{align-items:center;flex-wrap:nowrap;padding:7px 0 3px}h1{font-size:18px}.hbtn .btn{padding:5px 9px;font-size:13px}.hbtn .curt{padding:2px}.curt b{padding:3px 7px}#topbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#upd.on{color:var(--acc);font-weight:600}html,body{overscroll-behavior-y:none}#ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute)}#ptr.sn{transition:height .2s}#ptr.go{color:var(--acc);font-weight:600}
 .sbar{padding:7px;margin:5px 0}.sbar .btn{padding:8px 11px;flex-shrink:0}.srow .sside:has(.sfull){flex:0 0 auto}.sfull{padding:9px 10px}.swap{width:34px;height:34px;font-size:16px}
 .chips.top{padding:3px 0;align-items:center}.chips.top .seg{width:auto;flex-shrink:0;border-radius:999px}.chips.top .seg button{padding:4px 10px;font-size:13px;white-space:nowrap}
 .panel{padding:8px 11px;margin:5px 0;border-radius:11px}.panel>summary{font-size:14px}.panel>summary .muted{font-weight:400}h2.sec{margin:12px 2px 4px;font-size:15px}.alp .panel{margin-top:10px}
 nav{padding-top:4px}nav button b{font-size:18px;line-height:22px}#topbar{background:var(--card);color:var(--mute);border-bottom:1px solid var(--line)}#topbar b{color:var(--ink)}
 </style></head><body>
 <noscript>__NOSCRIPT__</noscript>
-<div id="topbar">✈️ Program created by <b>Aviral</b></div>
+<div id="topbar">✈️ Program created by <b>Aviral</b><span id="upd"></span></div><div id="ptr" aria-hidden="true"></div>
 <div class="wrap" id="app"></div>
 <nav id="nav"></nav><div id="toast"></div>
 <script>window.FFT_SERVER=null;</script>
@@ -1700,13 +1704,29 @@ const credit=()=>'<div class="credit">'+esc(D.credit)+'</div>';
 const gst=(iso,o)=>new Date(iso).toLocaleString('en-GB',Object.assign({timeZone:'Asia/Dubai'},o||{hour:'2-digit',minute:'2-digit'}));
 function nextScan(){const g=new Date(Date.now()+4*36e5),now=g.getUTCHours()*60+g.getUTCMinutes(),t=(D.schedule||[]).map(x=>{const p=x.split(':');return +p[0]*60+ +p[1]});
  if(!t.length)return'';const i=t.findIndex(x=>x>now);return i<0?D.schedule[0]+' tomorrow':D.schedule[i]}
-function scanLine(){const sc=LS.get('fft-scan',0);if(sc&&Date.now()-sc<30*6e4)return'<div class="scanbar on" id="scanbar">\u27F3 Scanning in the cloud\u2026 started '+Math.max(1,Math.round((Date.now()-sc)/6e4))+' min ago. This page refreshes when the new prices are live.</div>';
- const rn=D.runs||[],tr=D.today_runs||[],last=[rn.length?rn[rn.length-1].t:D.generated,tr[tr.length-1]].filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
- return'<div class="scanbar" id="scanbar">Updated <b>'+(last?gst(last,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</b> ('+ago(last)+')':'never</b>')
- +(nextScan()?' \u00b7 next '+nextScan()+' GST':'')+'</div>'}
+function lastScan(){const rn=D.runs||[],tr=D.today_runs||[];return[rn.length?rn[rn.length-1].t:D.generated,tr[tr.length-1]].filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]}
+function updTop(){const el=$('#upd');if(!el)return;const sc=LS.get('fft-scan',0),l=lastScan();
+ if(sc&&Date.now()-sc<30*6e4){el.className='on';el.textContent=' \u00b7 \u27F3 Scanning\u2026 '+Math.max(1,Math.round((Date.now()-sc)/6e4))+' min';return}
+ el.className='';if(!l){el.textContent='';return}const old=Date.now()-Date.parse(l)>72e6;
+ el.textContent=' \u00b7 Updated '+gst(l,old?{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}:undefined)+' ('+ago(l)+')'}
+let CHK=0,HID=0;
+async function checkNew(quiet){if(SRV){if(!quiet)location.reload();return}CHK=Date.now();
+ try{const r=await fetch('version.json?t='+CHK,{cache:'no-store'});if(!r.ok)throw 0;const v=(await r.json()).build;
+  if(v&&v!==D.build){if(quiet&&LS.get('fft-tried','')===v)return;LS.set('fft-tried',v);toast('New prices \u2713 Loading\u2026');setTimeout(()=>location.reload(),350);return}
+  if(!quiet){updTop();toast('Already the latest prices'+(nextScan()?' \u00b7 next scan '+nextScan():''))}}
+ catch(e){if(!quiet)toast(navigator.onLine===false?'You are offline: showing saved prices':'Could not check. Try again in a minute.')}}
+(function(){const p=$('#ptr'),TH=64;let y0=0,x0=0,d=0,on=false;const put=(h,t,c)=>{p.style.height=h+'px';p.textContent=t;p.className=c||''};
+ addEventListener('touchstart',e=>{on=e.touches.length===1&&scrollY<=0&&!e.target.closest('input,select,textarea,nav,.chips,.cal');d=0;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
+ addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],dy=t.clientY-y0;if(scrollY>0||dy<0||Math.abs(t.clientX-x0)>Math.max(24,dy)){on=false;d=0;put(0,'','sn');return}
+  d=dy*.5;if(d>6)put(Math.min(d,84),d>=TH?'\u2191 Release to refresh':'\u2193 Pull to refresh',d>=TH?'go':'')},{passive:true});
+ const end=async()=>{if(!on)return;on=false;if(d<TH){put(0,'','sn');return}put(34,'\u27F3 Checking for new prices\u2026','sn go');await checkNew(false);setTimeout(()=>put(0,'','sn'),300)};
+ addEventListener('touchend',end);addEventListener('touchcancel',()=>{on=false;put(0,'','sn')});
+ setInterval(updTop,6e4);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){HID=Date.now();return}updTop();const a=document.activeElement;
+  if(Date.now()-HID>6e4&&Date.now()-CHK>12e4&&!SQ&&TAB!=='settings'&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))checkNew(true)})})();
 function header(){
  return'<header><div><h1>Flight Deals '+(D.demo?'<span class="demo">DEMO</span>':'')+'</h1></div>'
- +'<div class="hbtn"><button class="btn curt" data-act="cur" title="Show prices in AED or Indian rupees" aria-label="Currency: '+CUR+'"><b'+(CUR!=='INR'?' class="on"':'')+'>AED</b><b'+(CUR==='INR'?' class="on"':'')+'>\u20B9</b></button><button class="btn" data-act="run" aria-label="Scan now">\u27F3 Scan</button><button id="savebtn" class="btn '+(dirty?'pri':'ghost')+'" data-act="sync">'+(dirty?'\u25CF Save':'Saved')+'</button></div></header>'+scanLine()}
+ +'<div class="hbtn"><button class="btn curt" data-act="cur" title="Show prices in AED or Indian rupees" aria-label="Currency: '+CUR+'"><b'+(CUR!=='INR'?' class="on"':'')+'>AED</b><b'+(CUR==='INR'?' class="on"':'')+'>\u20B9</b></button><button class="btn" data-act="run" aria-label="Scan now">\u27F3 Scan</button><button id="savebtn" class="btn '+(dirty?'pri':'ghost')+'" data-act="sync">'+(dirty?'\u25CF Save':'Saved')+'</button></div></header>'}
 
 function controls(){const r=R(),months=Array.from(new Set(OFF.map(x=>x.dep.slice(0,7)))).sort(),n=nActive(),dr=range(D.defaults.dash_min,D.defaults.dash_max);
  const cnt={};OFF.forEach(x=>{if(x.al)cnt[x.al]=(cnt[x.al]||0)+1});const als=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
@@ -1974,7 +1994,7 @@ async function runNow(mode){mode=mode||'scan';try{
 }catch(e){toast('Could not start: '+e.message,6000)}}
 let WATCHING=false;
 async function watchScan(){const t0=LS.get('fft-scan',0);if(WATCHING||!t0||!(GH.repo&&GH.token))return;WATCHING=true;
- while(Date.now()-t0<30*6e4){await new Promise(z=>setTimeout(z,20000));const sb=$('#scanbar');if(sb)sb.outerHTML=scanLine();
+ while(Date.now()-t0<30*6e4){await new Promise(z=>setTimeout(z,20000));updTop();
   try{const r=await gh('/actions/workflows/'+D.workflow+'/runs?per_page=3&event=workflow_dispatch');if(!r.ok)continue;const run=((await r.json()).workflow_runs||[]).find(x=>Date.parse(x.created_at)>=t0-90000);
    if(run&&run.status==='completed'){LS.set('fft-scan',0);WATCHING=false;if(run.conclusion!=='success'){render();toast('Scan finished with '+run.conclusion+'. See GitHub \u2192 Actions.',8000);return}
     toast('Scan done \u2713 Loading new prices\u2026',6000);await new Promise(z=>setTimeout(z,60000));location.reload();return}}catch(e){}}
@@ -2050,7 +2070,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='sbdest'){SB.de
  if(t.dataset.act==='lay'){const l=$('#laylbl');if(l)l.textContent='Max layover: '+t.value+' h'}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&(d.classList.contains('more')||d.classList.contains('rowc'))){if(d.open){OPEN.add(d.dataset.k);fillCals()}else OPEN.delete(d.dataset.k)}},true);
 const TABS=[['deals','\u2708\ufe0f','Deals'],['targets','\uD83C\uDFAF','Budget'],['history','\uD83D\uDCC8','History'],['settings','\u2699\ufe0f','Settings']];
-function render(){$('#app').innerHTML=header()+'<div id="body"></div>';
+function render(){updTop();$('#app').innerHTML=header()+'<div id="body"></div>';
  $('#nav').innerHTML=TABS.map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('');
  ({deals:renderDeals,targets:renderTargets,history:renderHistory,settings:renderSettings}[TAB]||renderDeals)()}
 render();watchScan();

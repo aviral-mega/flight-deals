@@ -174,7 +174,7 @@ If it fails in the background, turn on the action's option to open a-Shell.
 
 Results are always sorted **cheapest first** and grouped like this:
 
-Every trip is one small row; tap it for booking links, dates and price history. **🏆 Best deals now** (up to 5, DEALs and in-budget fares) comes first.
+The frozen top bar shows when prices were last updated. **Pull down and release** to load the newest prices (this does not start a scan). Every trip is one small row; tap it for booking links, dates and price history. **🏆 Best deals now** (up to 5, DEALs and in-budget fares) comes first.
 
 1. **⭐ Priority watchlist**, right under the best deals. It starts with UAE → TRV, IXC → UAE and DEL → UAE.
    * Use **+ Add route** to add any origin → destination (airport code or `UAE`), and **Remove** to drop one. Routes outside the built-in list are scanned from the next search.
