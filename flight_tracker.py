@@ -1753,7 +1753,9 @@ let TAB=LS.get('fft3-tab','deals');if(/[?&]tab=hotels/.test(location.search)){TA
 
 const fmt=v=>(CUR==='INR'?'\u20B9':CUR+' ')+Math.round(cx(v)).toLocaleString(CUR==='INR'?'en-IN':'en-US');
 const val=x=>S.mode==='adult'?adult(x):fam(x),dv=f=>S.mode==='adult'?f/M:f,toFam=v=>S.mode==='adult'?v*M:v;
-const unit=()=>S.mode==='adult'?'per person':'total \u00b7 '+PAX+' pax';
+/* who a price is for; the child's age shows only if it was entered on this phone */
+const who=()=>{const a=LS.get('fft-cage',''),n=(c,w,m)=>c+' '+(c===1?w:m);return S.mode==='adult'?'1 adult':n(D.adults,'adult','adults')+(NK?' + '+n(NK,'child','children')+(a===''?'':' '+a+'y'):'')};
+const unit=()=>S.mode==='adult'?'per person (1 adult)':'total for '+who();
 const short=v=>{v=cx(v);return CUR==='INR'&&v>=1e5?(v/1e5).toFixed(v>=1e6?0:1)+'L':v>=1000?(v/1000).toFixed(v>=10000?0:1)+'k':Math.round(v)+''};
 const dd=s=>new Date(s+'T12:00:00'),wdOf=s=>(dd(s).getDay()+6)%7;
 const fd=s=>dd(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}),fdy=s=>dd(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
@@ -1785,8 +1787,12 @@ function tripL(L){const a=L[0],c=x=>(CTY[x]||x).toLowerCase();return'https://ae.
 function bookL(L){const a=L[0];return'https://flights.booking.com/flights/'+a[0]+'.AIRPORT-'+a[1]+'.AIRPORT/?type='+(L[1]?'ROUNDTRIP':'ONEWAY')+'&adults='+D.adults+(NK?'&children='+kids().join(','):'')+'&cabinClass=ECONOMY&sort=CHEAPEST&from='+a[0]+'.AIRPORT&to='+a[1]+'.AIRPORT&depart='+a[2]+(L[1]?'&return='+L[1][2]:'')+'&selected_currency='+CUR}
 function mmtL(L){const f=x=>x[0]+'-'+x[1]+'-'+x[2].split('-').reverse().join('/');return'https://www.makemytrip.com/flight/search?itinerary='+L.map(f).join('_')+'&tripType='+(L[1]?'R':'O')+'&paxType=A-'+D.adults+'_C-'+NK+'_I-0&intl=true&cabinClass=E&ccde=AE&lang=eng'}
 function sites(L,g,live){const a=L[0],r=L[1],ru=isRU({o:a[0],d:a[1]}),A=(c,u,t)=>'<a class="bk '+c+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>',av=r?avia({o:a[0],d:a[1],dep:a[2],ret:r[2]}):aviaow(a[0],a[1],a[2]);
- if(ru)return'<div class="links">'+A('pri',tripL(L),'Trip.com \u2197')+A('min',av,'Aviasales')+'</div>';
- const T=/trip\.com$/i.test(g||'')&&!/^my/i.test(g);return'<div class="links">'+(live?A('pri',live,'Google Flights \u2197'):'')+A(T||!live?'pri':'min',tripL(L),'Trip.com \u2197')+A('min',bookL(L),'Booking.com')+A('min',mmtL(L),'MakeMyTrip')+(live?'':A('min',gfl(L),'Google'))+A('min',r?sky({o:a[0],d:a[1],dep:a[2],ret:r[2]}):skyow(a[0],a[1],a[2]),'Skyscanner')+A('min',av,'Aviasales')+'</div>'}
+ /* the main button is the site the price came from; the rest are for comparing */
+ const T=/^trip\.com$/i.test(g||''),X=[],add=(u,t,main)=>main?X.unshift(A('pri',u,t+': price seen here \u2197')):X.push(A('min',u,t));
+ if(!live)add(av,'Aviasales',!T);add(tripL(L),'Trip.com',T&&!live);
+ if(!ru){add(bookL(L),'Booking.com');add(mmtL(L),'MakeMyTrip');if(!live)add(gfl(L),'Google');add(r?sky({o:a[0],d:a[1],dep:a[2],ret:r[2]}):skyow(a[0],a[1],a[2]),'Skyscanner')}
+ if(live)X.unshift(A('pri',live,'Google Flights: price seen here \u2197'));if(live)add(av,'Aviasales');
+ return'<div class="links">'+X.join('')+'</div>'}
 function skyow(o,d,day){if(isRU({o:o,d:d}))return aviaow(o,d,day);let u='https://www.skyscanner.ae/transport/flights/'+o.toLowerCase()+'/'+d.toLowerCase()+'/'+ymd6(day)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=0';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u+skc()}
 const RUS=new Set('MOW SVO DME VKO ZIA LED KZN AER SVX OVB UFA KUF VOG MRV KRR ROV MCX GRV KGD KJA IKT VVO KHV CEK GOJ PEE TJM OMS'.split(' ')),isRU=x=>RUS.has(x.o)||RUS.has(x.d),aviaow=(o,d,day)=>'https://www.aviasales.com/search/'+o+dm(day)+d+D.adults+(NK||'')+avc();
 function goog(x){if(isRU(x)&&!x.pr)return avia(x);if(x.lu)return x.lu;if(x.pr)return gow(x.o,x.d,x.dep);return gfl([[x.o,x.d,x.dep],[x.d,x.o,x.ret]])}
@@ -1913,8 +1919,8 @@ function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),
  +(pb?'<div class="prefalt">\u2b50 Best on '+PREF.map(i=>WD[i]).join('/')+': <a href="'+esc(goog(pb))+'" target="_blank" rel="noopener">'+fmt(val(pb))+' \u00b7 '+WD[pb.wd]+' '+fd(pb.dep)+' \u2192 '+fd(pb.ret)+'</a> (+'+fmt(val(pb)-val(b))+')</div>':'')
  +(ns?'<div class="prefalt" style="color:var(--acc)">\u2708\ufe0f Nonstop: <a style="color:var(--acc)" href="'+esc(ns.pr?gow(ns.o,ns.d,ns.dep):goog(ns))+'" target="_blank" rel="noopener">'+fmt(val(ns))+' \u00b7 '+WD[ns.wd]+' '+fd(ns.dep)+' \u2192 '+fd(ns.ret)+'</a> (+'+fmt(val(ns)-val(b))+')'+(ns.pr?' \u00b7 \u2702\ufe0f 2 one-ways':'')+'</div>':'')
  +(hp.length>1?chart([{pts:hp,color:COL[m.group]||'#888'}],{mini:true,w:300,h:30}):'')
- +(b.pr?'<div class="legt">\u2708\ufe0f Outbound '+fd(b.dep)+' \u2248 '+fmt(S.mode==='adult'?b.pr[2]:b.pr[2]*M)+'</div>'+sites([[b.o,b.d,b.dep]],b.g)+'<div class="legt">\u21A9\ufe0f Return '+fd(b.ret)+' \u2248 '+fmt(S.mode==='adult'?b.pr[3]:b.pr[3]*M)+'</div>'+sites([[b.pr[0],b.pr[1],b.ret]],b.pr[6]):sites([[b.o,b.d,b.dep],[b.d,b.o,b.ret]],b.g,b.lu))
- +(isRU(b)?'<div class="muted small" style="margin-top:6px">Skyscanner, Google and Booking.com show few or no flights to Russia. Cards from outside Russia often fail with Russian airlines and inside Russia: check payment and travel advice before booking.</div>':'')
+ +(b.pr?'<div class="legt">\u2708\ufe0f Outbound '+fd(b.dep)+' \u2248 '+fmt(S.mode==='adult'?b.pr[2]:b.pr[2]*M)+' <span class="muted">('+who()+')</span></div>'+sites([[b.o,b.d,b.dep]],b.g)+'<div class="legt">\u21A9\ufe0f Return '+fd(b.ret)+' \u2248 '+fmt(S.mode==='adult'?b.pr[3]:b.pr[3]*M)+' <span class="muted">('+who()+')</span></div>'+sites([[b.pr[0],b.pr[1],b.ret]],b.pr[6]):sites([[b.o,b.d,b.dep],[b.d,b.o,b.ret]],b.g,b.lu))
+ +(isRU(b)?'<div class="muted small" style="margin-top:6px">Skyscanner, Google and Booking.com show few or no flights to Russia, and Trip.com may show only dearer airlines. Cards from outside Russia often fail with Russian airlines and inside Russia: check payment and travel advice before booking.</div>':'')
  +'<details class="more" data-k="'+esc(w?'w:'+w.from+w.to:k)+'"'+(OPEN.has(w?'w:'+w.from+w.to:k)?' open':'')+'><summary>More dates \u00b7 price history \u00b7 my target</summary>'
  +'<div class="lbl" style="margin-top:8px">\uD83D\uDCC5 Price calendar: cheapest trip departing each day</div><div class="calw" data-ck="'+esc(w?'w:'+w.from+'>'+w.to:k)+'"></div>'
  +(alts?'<div class="lbl" style="margin-top:8px">Other dates (cheapest first)</div>'+alts:'')
