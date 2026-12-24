@@ -43,6 +43,8 @@ SALE = re.compile(r"""\b(?:fare|flash|mega|super\ seat|seat|ticket|flight|christ
 NOT = re.compile(r"""\b(?:aircraft\ parts|components|stolen|theft|stake|shares?|stocks?|ipo|lawsuit|court|fined?|\bfir\b|orders?\ \d|boeing|airbus|engines?|
     for\ sale|up\ for|sale\ of|divest\w*|bidders?|hijack\w*|crash\w*|cancel\w*|raises?|hikes?|costlier|scam|fake|fraud|cargo|hotels?|jobs?|duty[- ]free|
     holiday\ packages?|cruise|credit\ cards?|miles|kris\w*|points|scraps?|ends?\ sale|sale\ ends|ended|loan|property|bonds?|discount\ codes?|promo\ codes?|vouchers?|coupons?)\b""", re.I | re.X)
+# Sites that show old articles with a new date
+STALE = ("safariindia.com",)
 # A sale named after a festival, printed months away from it, is an old article shown again
 SEASON = {r"independence day": (7, 8, 9), r"republic day": (1, 2), r"diwali|deepavali": (9, 10, 11), r"holi\b": (2, 3), r"onam": (8, 9),
           r"christmas|xmas|boxing day": (11, 12, 1), r"new year|year-end": (12, 1), r"black friday|cyber monday|white friday": (11, 12),
@@ -82,7 +84,7 @@ def parse(xml):
         if src and t.endswith(" - " + src):
             t = t[:-len(src) - 3]
         t = re.sub(r"\s+-\s+https?://\S+$", "", re.sub(r"\s+", " ", t)).strip()
-        if t and u.startswith("https://"):
+        if t and u.startswith("https://") and not any(x in src.lower() for x in STALE):
             out.append({"t": t[:180], "src": re.sub(r"^https?://(www\.)?|/$", "", src)[:40], "u": u[:900], "at": at})
     return out
 
