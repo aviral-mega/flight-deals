@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # a queued scan starts from the newest copy
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -46,5 +48,5 @@ jobs:
           git add hotels_state.json docs/hotels.json
           git diff --cached --quiet && exit 0
           git commit -m "Hotel deals $(TZ=Asia/Dubai date '+%F %H:%M') GST"
-          for i in 1 2 3 4; do git pull --rebase --autostash && git push && exit 0; sleep 5; done
+          for i in 1 2 3 4; do git pull --rebase --autostash -X theirs && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
           exit 1

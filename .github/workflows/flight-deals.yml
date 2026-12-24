@@ -39,6 +39,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # a queued scan starts from the newest copy
 
       - uses: actions/setup-python@v5
         with:
@@ -88,5 +90,5 @@ jobs:
           if [ "$MODE" = "custom" ]; then git add docs/custom; else git add -A; fi
           git diff --cached --quiet && exit 0
           git commit -m "Flight deals $(TZ=Asia/Dubai date '+%F %H:%M') GST"
-          for i in 1 2 3; do git pull --rebase --autostash && git push && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull --rebase --autostash -X theirs && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
           exit 1
