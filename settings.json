@@ -1,0 +1,102 @@
+{
+ "version": 3,
+ "saved_at": "2026-12-24T08:56:37.554Z",
+ "alert_max": 2000,
+ "alert_super": true,
+ "push": {
+  "vapid_public": "BHM0G5jyenNT2GXyHgRfII5u3E3qByBgh0kyLsBcQJe5NUfvP23pIYopL5DhNJJGNMM-anYLjbeG1U69JrnJw78",
+  "subs": [
+   {
+    "endpoint": "https://web.push.apple.com/QJM_F9RpESaGjVvZgMCXnUKix6nzquyXa9b3tw7xPc3Z-Wp0WsvM739_aubOsfOtZ4n-skAAf5uVvL9Tq1dEkyhQessMNukecrraD4qrkL1MwTMt068zpRGBaKvZT63hMN968T-BuCEVtLIpLP92tzFRPRhRfwSQ5_i6jkvrbh4",
+    "keys": {
+     "p256dh": "BKGOb_kfZHrvEsg7GUWXacVpLpWYm_CC-4lnxcoVZ9had4l9tRfNuvbhWokM0ufnAPA5kIaaPv0MVdMrj4Yv1xM",
+     "auth": "hOEZ1w4w2a70Ma-ee2cL6A"
+    },
+    "name": "iPhone"
+   }
+  ]
+ },
+ "true_cost": false,
+ "visa": {},
+ "school": [
+  {
+   "name": "Mid-term break",
+   "from": "2026-10-12",
+   "to": "2026-10-18"
+  },
+  {
+   "name": "Winter break",
+   "from": "2026-12-14",
+   "to": "2027-01-03"
+  },
+  {
+   "name": "Spring break",
+   "from": "2027-04-05",
+   "to": "2027-04-11"
+  },
+  {
+   "name": "Summer holidays",
+   "from": "2027-07-03",
+   "to": "2027-08-29"
+  }
+ ],
+ "mode": "family",
+ "budget": {
+  "family": 2500,
+  "adult": 900
+ },
+ "targets": {
+  "dest": {}
+ },
+ "hidden": [],
+ "near": [
+  "BAH",
+  "DOH",
+  "KWI",
+  "MCT",
+  "SLL",
+  "RUH",
+  "JED",
+  "DMM",
+  "MED",
+  "AHB",
+  "ULH"
+ ],
+ "near_v": 2,
+ "near_target": 1200,
+ "watch": [
+  {
+   "from": "UAE",
+   "to": "TRV"
+  },
+  {
+   "from": "IXC",
+   "to": "UAE"
+  },
+  {
+   "from": "DEL",
+   "to": "UAE"
+  }
+ ],
+ "drop_pct": 15,
+ "rules": {
+  "use_for_alerts": true,
+  "weekdays": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "min_days": 5,
+  "max_days": 10,
+  "direct_only": false,
+  "max_layover_hours": 4,
+  "hidden_airlines": [],
+  "hide_low_cost": false,
+  "school_only": false,
+  "holiday_only": false
+ }
+}
