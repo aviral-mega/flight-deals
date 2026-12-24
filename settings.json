@@ -1,6 +1,6 @@
 {
  "version": 3,
- "saved_at": "2026-12-24T09:30:54.117Z",
+ "saved_at": "2026-12-24T09:52:08.748Z",
  "alert_max": 2000,
  "alert_super": true,
  "daily_push": true,
@@ -51,8 +51,8 @@
  ],
  "mode": "family",
  "budget": {
-  "family": 2500,
-  "adult": 900
+  "family": 2000,
+  "adult": 700
  },
  "targets": {
   "dest": {}
@@ -69,7 +69,14 @@
   "DMM",
   "MED",
   "AHB",
-  "ULH"
+  "ULH",
+  "GOI",
+  "TRV",
+  "PNQ",
+  "JAI",
+  "ATQ",
+  "VNS",
+  "IXC"
  ],
  "near_v": 2,
  "near_target": 1200,
