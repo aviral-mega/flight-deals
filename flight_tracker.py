@@ -2118,7 +2118,7 @@ async function watchScan(){const t0=LS.get('fft-scan',0);if(WATCHING||!t0||!(GH.
  LS.set('fft-scan',0);WATCHING=false;render()}
 const code3=v=>{const m=String(v||'').toUpperCase().match(/[A-Z0-9]{3}/);return m?m[0]:''};
 
-function act(a,ds,el){const r=R();if(/^h(beach|fri|area|more|run|add|rm|tgt|bud|bf|age)$/.test(a)){hAct(a,ds,el);return}switch(a){
+function act(a,ds,el){const r=R();if(/^h(kind|fri|area|more|run|add|rm|tgt|bud|bf|age)$/.test(a)){hAct(a,ds,el);return}switch(a){
  case'cur':{CUR=CUR==='INR'?BASE:'INR';LS.set('fft-cur',CUR);const y=window.scrollY;render();window.scrollTo(0,y);
   toast('Prices in '+(CUR==='INR'?'Indian rupees':CUR)+' \u00b7 1 AED = \u20B9'+FXR.INR.toFixed(2)+(D.fx&&D.fx.date?' ('+fd(D.fx.date)+')':' (approx.)'),3500);break}
  case'tab':TAB=ds.v;LS.set('fft3-tab',TAB);render();window.scrollTo(0,0);if(TAB==='settings')guestLoad();break;
@@ -2191,23 +2191,29 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='sbdest'){SB.de
  if(t.dataset.act==='lay'){const l=$('#laylbl');if(l)l.textContent='Max layover: '+t.value+' h'}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&(d.classList.contains('more')||d.classList.contains('rowc'))){if(d.open){OPEN.add(d.dataset.k);fillCals()}else OPEN.delete(d.dataset.k)}},true);
 /* ---- Hotels tab: data comes from docs/hotels.json, loaded only when the tab is opened ---- */
-let HD=null,HERR='',HQ='',hT=0,HF=Object.assign({beach:false,fri:false,area:''},LS.get('fft-hf',{}));const HMORE={};
+let HD=null,HERR='',HQ='',hT=0,HF=Object.assign({kind:'',fri:true,area:''},LS.get('fft-hf2',{}));const HMORE={};
 const HS=()=>S.hotels&&Array.isArray(S.hotels.fav)?S.hotels:{fav:clone((HD||{}).fav||[]),budget:(HD||{}).budget||150,bf:(HD||{}).bf||200};
 const hEdit=()=>{if(!(S.hotels&&Array.isArray(S.hotels.fav)))S.hotels=HS();return S.hotels};
-const HN=()=>HD._n||(HD._n=HD.names.reduce((o,a)=>{o[a[0]]={k:a[0],n:a[1],a:a[2],b:a[3],r:a[4],c:a[5],u:a[6]};return o},{}));
+const HN=()=>HD._n||(HD._n=HD.names.reduce((o,a)=>{o[a[0]]={k:a[0],n:a[1],a:a[2],b:a[3],r:a[4],c:a[5],u:a[6],g:a[7]||(a[3]?'nb':'c')};return o},{}));
 async function loadHotels(){try{const r=await fetch('hotels.json',{cache:'no-store'});if(!r.ok)throw 0;HD=await r.json();HERR=''}catch(e){if(!HD)HERR='No hotel prices yet. The first scan may still be running: pull down to check again.'}if(TAB==='hotels')hList(true)}
 const cAge=()=>{const v=LS.get('fft-cage','');return v===''?D.child_ages[0]:+v};
-const hUrl=(h,d,bf)=>'https://www.booking.com/searchresults.html?ss='+encodeURIComponent(h.n+(h.a&&h.a!=='Other'?', '+h.a:''))+(d?'&checkin='+d+'&checkout='+addD(d,1):'')+'&group_adults='+D.adults+'&no_rooms=1&group_children='+NK+(NK?'&age='+cAge():'')+'&selected_currency='+CUR+(bf?'&nflt=mealplan%3D1':'');
-const hOff=k=>((HD.hotels[k]||{}).o||[]).filter(o=>o[0]>=HD._t&&(!HF.fri||dd(o[0]).getDay()===5));
+const HK={br:['\uD83C\uDFD6\uFE0F','Beach resort'],bh:['\uD83C\uDFD6\uFE0F','Beach hotel'],nb:['\uD83C\uDF0A','Near the beach'],dr:['\uD83C\uDFDC\uFE0F','Desert resort'],r:['\uD83C\uDF34','Resort'],c:['\uD83C\uDFD9\uFE0F','City hotel']};
+const inKind=h=>!HF.kind||(HF.kind==='beach'?['br','bh','nb']:HF.kind==='desert'?['dr']:['br','dr','r']).indexOf(h.g)>=0;
+/* Google Hotels link: opens the hotel with 1 night from d for 2 adults + the child. (Booking.com search links open an empty page.) */
+const gTs=d=>{const vi=n=>{const o=[];while(n>127){o.push(n&127|128);n>>=7}o.push(n);return o},V=(f,n)=>vi(f<<3).concat(vi(n)),L=(f,b)=>vi(f<<3|2).concat(vi(b.length),b),D8=x=>{const p=x.split('-');return V(1,+p[0]).concat(V(2,+p[1]),V(3,+p[2]))};let oc=[];
+ for(let i=0;i<D.adults;i++)oc=oc.concat(L(1,V(1,3)));for(let i=0;i<NK;i++)oc=oc.concat(L(1,V(1,2).concat(V(2,cAge()))));
+ return b64u(new Uint8Array(V(1,1).concat(L(2,oc.concat(V(2,0))),L(3,L(1,L(2,[])).concat(L(2,L(2,L(1,D8(d)).concat(L(2,D8(addD(d,1))),V(3,1))).concat(L(6,V(2,0)))))))))};
+const hUrl=(h,d)=>'https://www.google.com/travel/search?hl=en&gl=ae&curr='+CUR+'&q='+encodeURIComponent(h.n+(h.a&&h.a!=='Other'&&h.n.indexOf(h.a)<0?' '+h.a:''))+(d?'&ts='+gTs(d):'');
+const isFri=o=>dd(o[0]).getDay()===5,hOff=k=>((HD.hotels[k]||{}).o||[]).filter(o=>o[0]>=HD._t).sort((a,b)=>(HF.fri?isFri(b)-isFri(a):0)||a[1]-b[1]);
 const night=d=>dd(d).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});
 function hCard(k,f){const h=HN()[k]||{k:k,n:(f||{}).n||k,a:'',b:0,r:0,c:0,u:''},O=hOff(k),s=HS(),i=f?s.fav.findIndex(x=>x.k===f.k&&x.n===f.n):-1,t=(f&&+f.t)||+s.budget;
- const title=esc(h.n)+' <span class="muted">'+esc(h.a)+'</span>'+(h.b?' <span class="ic">\uD83C\uDFD6\uFE0F</span>':'');
- if(!O.length)return'<div class="card nodata"><div class="row"><div><div class="city">'+title+'</div><div class="meta">'+(k?(HF.fri?'No Friday price found yet.':'No price found yet: checked at every scan.'):'Not in the price list under this name: search for it above and add it again.')+'</div></div><button class="btn sm danger" data-act="hrm" data-i="'+i+'">Remove</button></div></div>';
- const b=O[0],hit=b[1]<=t,st=hit?(f&&+f.t?'under your target':'in budget'):!(f&&+f.t)&&b[1]<=s.bf?'OK if breakfast is included':fmt(b[1]-t)+' over',id='h:'+k,H=(HD.hotels[k]||{}).h||[];
- return'<details class="card rowc'+(hit?' hit':'')+'" data-k="'+esc(id)+'"'+(OPEN.has(id)?' open':'')+'><summary><div class="l1"><span class="city">'+title+'</span><span class="price">'+fmt(b[1])+'</span></div><div class="l2"><span>'+(h.r?'\u2605 '+h.r+' \u00b7 ':'')+night(b[0])+' \u00b7 '+esc(b[2])+'</span><span'+(hit?' class="ok"':'')+'>'+st+'</span></div></summary><div class="cbody"><div class="meta">1 night, 2 adults'+(h.c?' \u00b7 '+h.c.toLocaleString('en-US')+' reviews':'')+' \u00b7 '+b[3].map(x=>esc(x[0])+' '+fmt(x[1])).join(' \u00b7 ')+'</div>'
- +'<div class="links"><a class="bk pri" target="_blank" rel="noopener" href="'+esc(hUrl(h,b[0]))+'">Booking.com, family of '+PAX+'</a><a class="bk" target="_blank" rel="noopener" href="'+esc(hUrl(h,b[0],1))+'">With breakfast</a><a class="bk min" target="_blank" rel="noopener" href="https://www.google.com/travel/search?q='+encodeURIComponent(h.n+' '+h.a)+'">Google Hotels</a>'+(h.u?'<a class="bk min" target="_blank" rel="noopener" href="https://www.tripadvisor.com/Hotel_Review-'+esc(h.u)+'">Reviews</a>':'')+'</div>'
+ const title=esc(h.n)+' <span class="muted">'+esc(h.a)+'</span>';const kd=HK[h.g];
+ if(!O.length)return'<div class="card nodata"><div class="row"><div><div class="city">'+title+'</div><div class="meta">'+(k?'No price found yet: checked at every scan.':'Not in the price list under this name: search for it above and add it again.')+'</div></div><button class="btn sm danger" data-act="hrm" data-i="'+i+'">Remove</button></div></div>';
+ const b=O[0],hit=b[1]<=t,alt=hit?null:O.find(o=>o[1]<=t),st=alt?night(alt[0])+': '+fmt(alt[1]):hit?(f&&+f.t?'under your target':'in budget'):!(f&&+f.t)&&b[1]<=s.bf?'OK if breakfast is included':fmt(b[1]-t)+' over',id='h:'+k,H=(HD.hotels[k]||{}).h||[];
+ return'<details class="card rowc'+(hit?' hit':'')+'" data-k="'+esc(id)+'"'+(OPEN.has(id)?' open':'')+'><summary><div class="l1"><span class="city">'+title+'</span><span class="price">'+fmt(b[1])+'</span></div><div class="l2"><span>'+(kd?kd[0]+' '+kd[1]+' \u00b7 ':'')+(h.r?'\u2605 '+h.r+' \u00b7 ':'')+night(b[0])+'</span><span'+(hit||alt?' class="ok"':'')+'>'+st+'</span></div></summary><div class="cbody"><div class="meta">1 night, 2 adults'+(h.c?' \u00b7 '+h.c.toLocaleString('en-US')+' reviews':'')+' \u00b7 '+b[3].map(x=>esc(x[0])+' '+fmt(x[1])).join(' \u00b7 ')+'</div>'
+ +'<div class="links"><a class="bk pri" target="_blank" rel="noopener" href="'+esc(hUrl(h,b[0]))+'">Check & book: '+night(b[0])+', family of '+PAX+'</a>'+(h.u?'<a class="bk min" target="_blank" rel="noopener" href="https://www.tripadvisor.com/Hotel_Review-'+esc(h.u)+'">Reviews</a>':'')+'</div>'
  +(H.length>1?chart([{pts:H.map(e=>[Date.parse(e[0]+'T12:00:00'),e[1]]),color:'#1f9e89'}],{mini:1}):'')
- +O.slice(1,8).map(o=>'<div class="alt"><a target="_blank" rel="noopener" href="'+esc(hUrl(h,o[0]))+'">'+night(o[0])+'</a><span>'+fmt(o[1])+' <span class="muted">'+esc(o[2])+'</span></span></div>').join('')
+ +O.slice(1).filter(isFri).slice(0,5).concat(O.slice(1).filter(o=>!isFri(o)).slice(0,3)).map(o=>'<div class="alt"><a target="_blank" rel="noopener" href="'+esc(hUrl(h,o[0]))+'">'+night(o[0])+'</a><span>'+fmt(o[1])+' <span class="muted">'+esc(o[2])+'</span></span></div>').join('')
  +(f?'<div class="inl"><label class="lbl">Target per night</label><input type="number" inputmode="numeric" data-act="htgt" data-i="'+i+'" placeholder="'+Math.round(cx(+s.budget))+'" value="'+(+f.t?Math.round(cx(+f.t)):'')+'"><button class="btn sm danger" data-act="hrm" data-i="'+i+'">Remove \u2b50</button></div>':'<div class="inl"><button class="btn sm" data-act="hadd" data-k="'+esc(k)+'">\u2b50 Add to favourites</button></div>')+'</div></details>'}
 function hSearch(){const q=HQ.trim();if(!q)return'';const m=q.match(/(g\d+)-(d\d+)(?:-Reviews-([^-.?]+))?/),N=Object.values(HN());let L;
  if(m){L=N.filter(h=>h.k.endsWith('-'+m[2]));if(!L.length)L=[{k:m[1]+'-'+m[2],n:(m[3]||'Hotel '+m[2]).replace(/_/g,' '),a:'Other',b:0,r:0}]}
@@ -2218,16 +2224,16 @@ function hList(all){const el=$('#hlist');if(!el)return;if(!HD){el.innerHTML='<di
  HD._t=new Date(Date.now()+4*36e5).toISOString().slice(0,10);const s=HS(),fk=s.fav.map(f=>f.k),N=HN(),p=k=>(hOff(k)[0]||[0,9e9])[1];
  if(all){updTop();$('#hset').innerHTML=hSet()}
  $('#hres').innerHTML=hSearch();
- const L=Object.keys(HD.hotels).filter(k=>fk.indexOf(k)<0&&N[k]&&hOff(k).length&&(!HF.beach||N[k].b)&&(!HF.area||N[k].a===HF.area)).sort((a,b)=>p(a)-p(b));
+ const L=Object.keys(HD.hotels).filter(k=>fk.indexOf(k)<0&&N[k]&&hOff(k).length&&inKind(N[k])&&(!HF.area||N[k].a===HF.area)).sort((a,b)=>p(a)-p(b));
  const F1=s.fav.slice().sort((a,b)=>p(a.k)-p(b.k)),top=L.filter(k=>p(k)<=s.budget),bf=L.filter(k=>p(k)>s.budget&&p(k)<=s.bf),hi=L.filter(k=>p(k)>s.bf&&p(k)>s.budget);
- el.innerHTML='<h2 class="sec"><span>\u2b50 Favourite hotels</span><span class="muted small">cheapest night first</span></h2>'+(F1.map(f=>hCard(f.k,f)).join('')||'<div class="empty">None yet: search above and tap \u2b50 Add.</div>')
- +(hSec('t','\uD83C\uDFC6','In budget',fmt(s.budget)+' or less a night',top)||'<h2 class="sec"><span>\uD83C\uDFC6 In budget</span></h2><div class="empty">Nothing at '+fmt(s.budget)+' or less right now'+(HF.beach||HF.fri||HF.area?' with these filters':'')+'.</div>')
- +hSec('b','\uD83C\uDF73','Good if breakfast is included','up to '+fmt(s.bf),bf)+hSec('w','\uD83C\uDFD6\uFE0F','Beach hotels & resorts','up to '+fmt(HD.max),hi.filter(k=>N[k].b))+hSec('c','\uD83C\uDFD9\uFE0F','Other good deals','up to '+fmt(HD.max),hi.filter(k=>!N[k].b))
- +'<div class="note">Prices are the lowest found for 1 room, 2 adults, 1 night. They do not say if breakfast, taxes or your child are included: tap a hotel to check on Booking.com with the whole family.</div>'}
+ el.innerHTML='<h2 class="sec"><span>\u2b50 Favourite hotels</span><span class="muted small">cheapest Friday first</span></h2>'+(F1.map(f=>hCard(f.k,f)).join('')||'<div class="empty">None yet: search above and tap \u2b50 Add.</div>')
+ +(hSec('t','\uD83C\uDFC6','In budget',fmt(s.budget)+' or less a night',top)||'<h2 class="sec"><span>\uD83C\uDFC6 In budget</span></h2><div class="empty">Nothing at '+fmt(s.budget)+' or less right now'+(HF.kind||HF.area?' with these filters':'')+'.</div>')
+ +hSec('b','\uD83C\uDF73','Good if breakfast is included','up to '+fmt(s.bf),bf)+hSec('w','\uD83C\uDFD6\uFE0F','Beach hotels & resorts','up to '+fmt(HD.rmax||HD.max),hi.filter(k=>/^b[rh]$/.test(N[k].g)))+hSec('r','\uD83C\uDFDC\uFE0F','Desert & other resorts','up to '+fmt(HD.rmax||HD.max),hi.filter(k=>/^d?r$/.test(N[k].g)))+hSec('c','\uD83C\uDFD9\uFE0F','Other good deals','up to '+fmt(HD.max),hi.filter(k=>/^(c|nb)$/.test(N[k].g)))
+ +'<div class="note">Prices are the lowest found for 1 room, 2 adults, 1 night, Friday check-in first. They do not say if breakfast, taxes or your child are included: tap a hotel, then Check & book opens it on Google Hotels for your date and family, with every booking site\u2019s price. Beach, resort and desert labels come from the name and map position, so check the photos.</div>'}
 function hSet(){const s=HS();return'<div class="grid"><div class="ctl"><label>Max per night ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="hbud" value="'+Math.round(cx(+s.budget))+'"></div><div class="ctl"><label>Max with breakfast</label><input type="number" inputmode="numeric" data-act="hbf" value="'+Math.round(cx(+s.bf))+'"></div><div class="ctl full"><label>Child\u2019s age, for the booking links (stays on this phone)</label><input type="number" inputmode="numeric" min="0" max="17" data-act="hage" value="'+esc(LS.get('fft-cage',''))+'" placeholder="Enter age"></div></div>'}
 function renderHotels(){const A=['Dubai','Sharjah','Ajman','Ras Al Khaimah','Khorfakkan','Fujairah','Abu Dhabi','Al Ain','Umm Al Quwain'];
  $('#body').innerHTML='<div class="panel sbar"><div class="srow"><div class="sside"><input type="search" id="hq" value="'+esc(HQ)+'" placeholder="Hotel, city or Tripadvisor link" autocapitalize="off" autocorrect="off" aria-label="Search hotels"></div></div></div>'
- +'<div class="chips top">'+chipT('hbeach','\uD83C\uDFD6\uFE0F Beach',HF.beach)+chipT('hfri','Fri night',HF.fri)+chipT('harea','All UAE',!HF.area,'')+A.map(a=>chipT('harea',a,HF.area===a,a)).join('')+'</div>'
+ +'<div class="chips top">'+chipT('hfri','Fri check-in',HF.fri)+chipT('hkind','\uD83C\uDFD6\uFE0F Beach',HF.kind==='beach','beach')+chipT('hkind','\uD83C\uDF34 Resorts',HF.kind==='resort','resort')+chipT('hkind','\uD83C\uDFDC\uFE0F Desert',HF.kind==='desert','desert')+chipT('harea','All UAE',!HF.area,'')+A.map(a=>chipT('harea',a,HF.area===a,a)).join('')+'</div>'
  +'<div id="hres"></div><details class="panel"><summary>\uD83C\uDFAF Budget & child</summary><div id="hset"></div></details><div id="hlist"></div>';
  hList(true);if(!HD||Date.now()-(HD._at||0)>6e5)loadHotels().then(()=>{if(HD)HD._at=Date.now()})}
 async function runHotels(){if(!(GH.repo&&GH.token)){toast('One-time setup: connect GitHub in Settings first. Hotels are scanned twice a day anyway.',7000);return}
@@ -2237,14 +2243,14 @@ async function runHotels(){if(!(GH.repo&&GH.token)){toast('One-time setup: conne
    if(x&&x.status==='completed'){if(x.conclusion==='success')await new Promise(z=>setTimeout(z,60000));LS.set('fft-hscan',0);await loadHotels();toast(x.conclusion==='success'?'Hotel prices updated \u2713':'Hotel scan failed: see GitHub \u2192 Actions.',6000);return}}catch(e){}}
   LS.set('fft-hscan',0)}catch(e){toast('Could not start: '+e.message,6000)}}
 function hAct(a,ds,el){switch(a){
- case'hbeach':HF.beach=!HF.beach;break;case'hfri':HF.fri=!HF.fri;break;case'harea':HF.area=ds.v||'';break;
+ case'hkind':HF.kind=HF.kind===ds.v?'':ds.v;break;case'hfri':HF.fri=!HF.fri;break;case'harea':HF.area=ds.v||'';break;
  case'hmore':HMORE[ds.v]=!HMORE[ds.v];hList();return;case'hrun':runHotels();return;
  case'hadd':{const s=hEdit(),h=HN()[ds.k];if(!s.fav.some(f=>f.k===ds.k))s.fav.push({k:ds.k,n:h?h.n:ds.n||ds.k,t:0});touch();toast('Added \u2b50 Open it to set a target price.'+(hOff(ds.k).length?'':' Tap Scan for its prices.'),5000);hList();return}
  case'hrm':hEdit().fav.splice(+ds.i,1);touch();hList();return;
  case'htgt':hEdit().fav[+ds.i].t=+el.value>0?Math.round(ux(+el.value)):0;touch();hList();return;
  case'hbud':case'hbf':if(+el.value>0){hEdit()[a==='hbf'?'bf':'budget']=Math.round(ux(+el.value));touch()}hList(true);return;
  case'hage':{const v=el.value===''?'':Math.max(0,Math.min(17,Math.round(+el.value)));LS.set('fft-cage',v);hList();return}}
- LS.set('fft-hf',HF);render()}
+ LS.set('fft-hf2',HF);render()}
 document.addEventListener('input',e=>{if(e.target.id==='hq'){HQ=e.target.value;clearTimeout(hT);hT=setTimeout(()=>{if(HD)$('#hres').innerHTML=hSearch()},200)}});
 const TABS=[['deals','\u2708\ufe0f','Flights'],['hotels','\uD83C\uDFE8','Hotels'],['targets','\uD83C\uDFAF','Budget'],['history','\uD83D\uDCC8','History'],['settings','\u2699\ufe0f','Settings']];
 function render(){updTop();$('#app').innerHTML=header()+'<div id="body"></div>';
@@ -2568,7 +2574,8 @@ def daily_summary(by_dest, settings, hotels, url=None):
     fav = {f.get("k") for f in (hs.get("fav") if isinstance(hs.get("fav"), list) else (hotels or {}).get("fav") or [])}
     best = []
     for k, h in H.items():
-        o = min((x for x in h.get("o") or [] if x[0] > str(today_gst())), key=lambda x: x[1], default=None)
+        o = min((x for x in h.get("o") or [] if x[0] > str(today_gst())),  # Friday check-in first
+                key=lambda x: (dt.date.fromisoformat(x[0]).weekday() != 4, x[1]), default=None)
         if o:
             best.append((o[1], names.get(k, "Hotel"), o[0], k in fav))
     best.sort()

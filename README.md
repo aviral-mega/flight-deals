@@ -84,12 +84,13 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 ## Hotels tab
 
 - `hotel_tracker.py` (workflow `hotels.yml`, about 06:23 and 16:41 UAE time) saves prices to `docs/hotels.json`. The app loads it only when the Hotels tab is opened.
-- Favourites are checked for 10 months (one Friday and one Tuesday night a month, a different week each day). Well-rated UAE hotels are checked in turn, and the cheapest ones are followed daily.
+- Favourites are checked for 10 months (two Fridays and one Tuesday a month, different weeks each day); the app shows the cheapest Friday check-in first. Well-rated UAE hotels are checked in turn, and the cheapest ones are followed daily.
 - Budget: AED 150 a night, or AED 200 with breakfast. Both can be changed in the app, and each favourite can have its own target.
 - Add any hotel by name, or by pasting its Tripadvisor link (any country).
 - Once a day, with the morning scan, every signed-up phone gets one summary push: best flights, priority routes and hotels (Settings → Notifications → Morning summary).
 - Push alerts: a favourite at or below its target, or a hotel rated 4.2+ that drops into the budget.
-- Source: Xotelo (free, no key, unofficial). It gives room prices for 2 adults only, with no breakfast, child or tax details, so confirm on the booking site.
+- Source: Xotelo (free, no key, unofficial). It gives room prices for 2 adults only, with no breakfast, child or tax details, so confirm on the booking site: links open Google Hotels with the date and family filled in (Booking.com search links open an empty page).
+- Labels (beach hotel, beach resort, desert resort, resort, near the beach, city) come from the name and map position.
 
 ## 2. Get your free keys (10 min)
 

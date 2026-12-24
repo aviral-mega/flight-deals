@@ -32,6 +32,7 @@ CFG = {
     "budget": 150,                 # per night, 2 adults + child in the same bed
     "budget_breakfast": 200,       # per night when breakfast is included
     "good_deal_max": 300,          # "other good deals" go up to this price
+    "resort_max": 450,             # beach hotels and resorts are listed up to this price
     "min_rating": 4.0,
     "min_reviews": 150,
     "workers": 4,                  # gentle on a free service
@@ -44,7 +45,7 @@ CFG = {
 }
 FAVOURITES = [  # editable in the dashboard; t = target per night (0 = the budget)
     {"k": "g294012-d305257", "n": "BM Beach Hotel", "t": 0},
-    {"k": "", "n": "BM Beach Resort", "t": 0},
+    {"k": "g298063-d34756874", "n": "BM Beach Resort", "t": 0},
     {"k": "g294012-d583973", "n": "Oceanic Khorfakkan Resort & Spa", "t": 0},
     {"k": "g294012-d13513876", "n": "Gevora Hotel", "t": 0},
 ]
@@ -55,10 +56,13 @@ COAST = [[(24.462, 54.318), (24.478, 54.345), (24.500, 54.370)], [(24.535, 54.40
          [(25.070, 55.125), (25.083, 55.137), (25.103, 55.160), (25.142, 55.186), (25.200, 55.233), (25.236, 55.262)],
          [(25.104, 55.150), (25.130, 55.117), (25.112, 55.110), (25.135, 55.140)],
          [(25.300, 55.335), (25.318, 55.348), (25.330, 55.362), (25.352, 55.378), (25.372, 55.395)],
-         [(25.398, 55.420), (25.415, 55.437), (25.432, 55.455)], [(25.560, 55.545), (25.600, 55.580)],
+         [(25.398, 55.420), (25.415, 55.437), (25.432, 55.455)], [(25.548, 55.538), (25.565, 55.565), (25.584, 55.579)], [(25.133, 56.357), (25.140, 56.356)],
          [(25.670, 55.735), (25.700, 55.775), (25.735, 55.830), (25.790, 55.930), (25.825, 55.975)],
-         [(25.110, 56.358), (25.175, 56.362), (25.250, 56.368)], [(25.335, 56.355), (25.365, 56.355)],
+         [(25.110, 56.358), (25.175, 56.362), (25.250, 56.368)], [(25.340, 56.356), (25.356, 56.350), (25.372, 56.349)],
          [(25.430, 56.363), (25.510, 56.363), (25.590, 56.355), (25.625, 56.280)]]
+
+
+KINDS = {"br": " \u00b7 beach resort", "bh": " \u00b7 beach hotel", "nb": " \u00b7 near the beach", "dr": " \u00b7 desert resort", "r": " \u00b7 resort"}
 
 
 def log(*a):
@@ -91,6 +95,20 @@ def near_coast(lat, lon, km=0.9):
     return False
 
 
+def kind_of(name, typ, lat, lon):
+    """br beach resort, bh beach hotel, nb near the beach, dr desert resort, r resort, c city hotel."""
+    n = name.lower()
+    resort = bool(re.search(r"\bresort\b", n)) or "Resort" in (typ or "")
+    if re.search(r"desert(?! palm| island)|bab al shams|qasr al sarab|\btelal\b|al badayer|aldhafra resort|\bdunes camp", n):
+        return "dr"
+    beach = bool(re.search(r"\bbeach\b", n)) and not re.search(r"creek beach|beach walk|beach view", n)
+    if resort and (beach or near_coast(lat, lon, 0.6)):
+        return "br"
+    if beach or near_coast(lat, lon, 0.3):
+        return "bh"
+    return "r" if resort else "nb" if near_coast(lat, lon) else "c"
+
+
 def area_of(url):
     tail = url.rsplit("-", 1)[-1].replace(".html", "")
     city, _, em = tail.partition("_Emirate_of_")
@@ -104,21 +122,34 @@ def area_of(url):
 
 
 def catalogue(old):
-    """All UAE hotels: {key: {n, a(rea), b(each), r(ating), c(ount), u(rl)}}; refreshed weekly."""
-    H = {}
-    first = api("list", location_key=CFG["location"], limit=100, offset=0, sort="best_value")
-    if not first or not first.get("list"):
+    """All UAE hotels: {key: {n, a(rea), g(kind), b(each), r(ating), c(ount), u(rl), t(ype)}}; refreshed weekly.
+    The UAE list leaves some hotels out, so the lists of the smaller towns and emirates are read too."""
+    H, seen, towns = {}, set(), set()
+
+    def pages(loc, top):
+        first = api("list", location_key=loc, limit=100, offset=0, sort="best_value") or {}
+        with cf.ThreadPoolExecutor(3) as ex:
+            return [first] + list(ex.map(lambda o: api("list", location_key=loc, limit=100, offset=o, sort="best_value"),
+                                         range(100, min(int(first.get("total_count") or 0), top), 100)))
+
+    def add(P):
+        for h in [h for p in P for h in (p or {}).get("list") or []]:
+            d, url = h["key"].split("-")[-1], h.get("url") or ""
+            if d in seen:
+                continue
+            seen.add(d)
+            rv, g, t = h.get("review_summary") or {}, h.get("geo") or {}, h.get("accommodation_type") or ""
+            kind, area = kind_of(h["name"], t, g.get("latitude"), g.get("longitude")), area_of(url)
+            town = re.search(r"-(g\d+)-", url)
+            if town and area not in ("Dubai", "Abu Dhabi"):
+                towns.add(town.group(1))
+            H[h["key"]] = {"n": h["name"], "a": area, "g": kind, "b": int(kind in ("br", "bh", "nb")), "r": rv.get("rating") or 0,
+                           "c": rv.get("count") or 0, "u": url, "t": t}
+    add(pages(CFG["location"], 4000))
+    if not H:
         return old
-    pages = [first]
-    with cf.ThreadPoolExecutor(3) as ex:
-        pages += list(ex.map(lambda o: api("list", location_key=CFG["location"], limit=100, offset=o, sort="best_value"),
-                             range(100, min(int(first.get("total_count") or 0), 4000), 100)))
-    for p in pages:
-        for h in (p or {}).get("list") or []:
-            rv, g = h.get("review_summary") or {}, h.get("geo") or {}
-            beach = near_coast(g.get("latitude"), g.get("longitude")) or bool(re.search(r"\bbeach\b", h["name"], re.I))
-            H[h["key"]] = {"n": h["name"], "a": area_of(h.get("url") or ""), "b": int(beach), "r": rv.get("rating") or 0,
-                           "c": rv.get("count") or 0, "u": h.get("url") or "", "t": h.get("accommodation_type") or ""}
+    for loc in sorted(towns)[:25]:
+        add(pages(loc, 400))
     return H if len(H) >= 0.6 * len(old) else old
 
 
@@ -128,14 +159,14 @@ def shortlist(cat):
     return sorted(L, key=lambda k: -cat[k]["c"])
 
 
-def dates_for(today, months, nth):
-    """One Friday night and one Tuesday night per month; nth (0-3) rotates the week from day to day."""
+def dates_for(today, months, nth, tuesday=False):
+    """Check-in dates: two Fridays a month (plus one Tuesday). nth (0-3) rotates the weeks from day to day."""
     out = []
     for m in range(months):
         y, mo = today.year + (today.month - 1 + m) // 12, (today.month - 1 + m) % 12 + 1
-        for wd in (4, 1):
+        for wd, week in ((4, nth % 4), (4, (nth + 2) % 4)) + (((1, nth % 4),) if tuesday else ()):
             d = dt.date(y, mo, 1)
-            d += dt.timedelta(days=(wd - d.weekday()) % 7 + 7 * nth)
+            d += dt.timedelta(days=(wd - d.weekday()) % 7 + 7 * week)
             if d <= today:
                 d += dt.timedelta(days=7 * ((today - d).days // 7 + 1))
             out.append(d)
@@ -182,6 +213,18 @@ def cheapest(st, k):
     return min(((v[0], d) for d, v in P.items()), default=None)
 
 
+def is_friday(d):
+    return dt.date.fromisoformat(d).weekday() == 4
+
+
+def preferred(st, k, limit=0):
+    """The cheapest Friday night; another day only without a Friday price, or when just that one is within the limit."""
+    P = st["prices"].get(k) or {}
+    fri = min(((v[0], d) for d, v in P.items() if is_friday(d)), default=None)
+    c = cheapest(st, k)
+    return c if not fri or (fri[0] > limit >= c[0]) else fri
+
+
 def clean(s):
     """Hotel settings saved by the dashboard."""
     s = s if isinstance(s, dict) else {}
@@ -217,9 +260,9 @@ def find_alerts(st, cat, S, today):
         c, h = cheapest(st, k), cat.get(k)
         if not c or not h:
             continue
-        p, d = c
         was, target = prev.get(k), (fav.get(k) or {}).get("t") or S["budget"]
-        drop = bool(was and p <= was * (1 - CFG["drop_pct"] / 100.0))
+        drop = bool(was and c[0] <= was * (1 - CFG["drop_pct"] / 100.0))
+        p, d = preferred(st, k, target)
         if p > target or (k not in fav and not (h["r"] >= 4.2 and was and was > target)):
             continue
         last = sent.get(k) or {}
@@ -229,12 +272,16 @@ def find_alerts(st, cat, S, today):
         day = dt.date.fromisoformat(d)
         out.append((k in fav, p, {"title": "\U0001F3E8 %s AED %d est." % (h["n"], p),
                                   "body": "%s, 1 night \u00b7 %s%s%s \u00b7 %s \u00b7 check taxes and breakfast" % (
-                                      day.strftime("%a %d %b %y"), h["a"], " \u00b7 near the beach" if h["b"] else "", " \u00b7 rated %s" % h["r"] if h["r"] else "",
-                                      "%d%% cheaper than before" % round(100 - 100.0 * p / was) if drop else "at or under your AED %d target" % target),
+                                      day.strftime("%a %d %b %y"), h["a"], KINDS.get(h.get("g"), ""), " \u00b7 rated %s" % h["r"] if h["r"] else "",
+                                      "%d%% cheaper than before" % round(100 - 100.0 * c[0] / was) if drop else "at or under your AED %d target" % target),
                                   "url": "./?tab=hotels", "tag": "hotel:" + k}))
     st["best"] = {**prev, **{k: cheapest(st, k)[0] for k in st["prices"] if cheapest(st, k)}}
     out.sort(key=lambda x: (not x[0], x[1]))
     return [x[2] for x in out[:CFG["max_push"]]]
+
+
+def limit_of(h):
+    return CFG["resort_max"] if h.get("g") in ("br", "bh", "dr", "r") else CFG["good_deal_max"]
 
 
 def write_page(st, cat, S, path):
@@ -242,17 +289,17 @@ def write_page(st, cat, S, path):
     H = {}
     for k in st["prices"]:
         c, h = cheapest(st, k), cat.get(k)
-        if not h or not c or (k not in fav and c[0] > CFG["good_deal_max"]):
+        if not h or not c or (k not in fav and c[0] > limit_of(h)):
             continue
         off = sorted(([d, v[0], v[1], v[2], v[3]] for d, v in st["prices"][k].items()), key=lambda x: (x[1], x[0]))
         fri = [o for o in off if dt.date.fromisoformat(o[0]).weekday() == 4]
         n = 10 if k in fav else 4
         off = sorted({o[0]: o for o in fri[:n] + [o for o in off if o not in fri][:n]}.values(), key=lambda x: (x[1], x[0]))
         H[k] = {"o": off, "h": (st["history"].get(k) or [])[-60:]}
-    names = [[k, h["n"], h["a"], h["b"], h["r"], h["c"], h["u"].split("Hotel_Review-")[-1]] for k, h in cat.items()
+    names = [[k, h["n"], h["a"], h["b"], h["r"], h["c"], h["u"].split("Hotel_Review-")[-1], h.get("g") or "c"] for k, h in cat.items()
              if k in H or k in fav or (h["r"] >= 3.5 and h["c"] >= 25 and h["t"] not in ("Condominium", "Limited Service Property"))]
     data = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "budget": CFG["budget"],
-            "bf": CFG["budget_breakfast"], "max": CFG["good_deal_max"], "fav": resolve(clean({})["fav"], cat),
+            "bf": CFG["budget_breakfast"], "max": CFG["good_deal_max"], "rmax": CFG["resort_max"], "fav": resolve(clean({})["fav"], cat),
             "checked": st["checked"], "names": names, "hotels": H}
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -267,7 +314,7 @@ def scan(args):
         st.setdefault(k, {})
     settings = ft.load_json(args.settings, {}) or {}
     S = clean(settings.get("hotels"))
-    if not st["catalogue"] or str(today - dt.timedelta(days=7)) >= st.get("cat_date", ""):
+    if not any("g" in h for h in st["catalogue"].values()) or str(today - dt.timedelta(days=7)) >= st.get("cat_date", ""):
         st["catalogue"], st["cat_date"] = catalogue(st["catalogue"]), str(today)
     cat = dict(st["catalogue"])
     if not cat:
@@ -275,8 +322,11 @@ def scan(args):
         return 1
     resolve(S["fav"], cat)
     for f in S["fav"]:  # hotels added by link, e.g. in another country
-        if f["k"] and f["k"] not in cat:
-            cat[f["k"]] = {"n": f["n"], "a": "Other", "b": 0, "r": 0, "c": 0, "u": f["k"] + ".html", "t": ""}
+        same = [k for k in cat if f["k"] and k.endswith("-" + f["k"].split("-")[-1])]
+        if same and f["k"] not in cat:
+            cat[f["k"]] = cat.pop(same[0])
+        elif f["k"] and f["k"] not in cat:
+            cat[f["k"]] = {"n": f["n"], "a": "Other", "g": "", "b": 0, "r": 0, "c": 0, "u": f["k"] + ".html", "t": ""}
     log("Catalogue %d hotels \u00b7 favourites: %s" % (len(cat), ", ".join("%s%s" % (f["n"], "" if f["k"] else " (NOT FOUND)") for f in S["fav"])))
     old = str(today - dt.timedelta(days=CFG["keep_days"]))
     for k in list(st["prices"]):
@@ -289,15 +339,17 @@ def scan(args):
 
     def cheap_first(n):
         L = [(cheapest(st, k)[0], k) for k in st["prices"] if k in cat and k not in fav and cheapest(st, k)]
-        return [k for p, k in sorted(L) if p <= CFG["good_deal_max"]][:n]
+        L = [(p, k) for p, k in sorted(L) if p <= limit_of(cat[k])]
+        beach = [k for p, k in L if cat[k]["g"] in ("br", "bh", "dr", "r")][:n // 3]  # keep room for beach and resorts
+        return beach + [k for p, k in L if k not in beach][:n - len(beach)]
     # 1) favourites, all months, plus their cheapest known dates again
     known = [(k, dt.date.fromisoformat(d)) for k in fav for d in sorted(st["prices"].get(k) or {}, key=lambda d: st["prices"][k][d][0])[:3]]
-    run_jobs([(k, d) for k in fav for d in dates_for(today, 3 if args.quick else CFG["months"], nth)] + known, st, today, "Favourites")
-    # 2) discovery: one midweek night about a month ahead
+    run_jobs([(k, d) for k in fav for d in dates_for(today, 3 if args.quick else CFG["months"], nth, not args.quick)] + known, st, today, "Favourites")
+    # 2) discovery: one Friday night about a month ahead
     if not args.quick:
         probe = today + dt.timedelta(days=28)
-        probe += dt.timedelta(days=(1 - probe.weekday()) % 7)
-        L = [k for k in shortlist(cat) if k not in fav and k not in st["checked"]]
+        probe += dt.timedelta(days=(4 - probe.weekday()) % 7)
+        L = [k for k in shortlist(cat) if k not in fav and (args.full or k not in st["checked"])]
         todo = L if args.full else L[:CFG["discover_per_day"]]
         run_jobs([(k, probe) for k in todo], st, today, "Discovery")
         for k in todo:
