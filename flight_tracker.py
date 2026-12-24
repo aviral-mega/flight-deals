@@ -2124,7 +2124,7 @@ function renderList(){
  const ALLM=LS.get('fft-allmain',false)||!!F.q,s1v=ALLM?s1:s1.slice(0,10);
  const hits=rows.filter(r=>hit(r.k,r.b)).length+W.filter(r=>r.b&&hit(r.b.k,r.b)).length;
  const hc=$('#hitcount');if(hc)hc.innerHTML='<b style="color:var(--good)">'+hits+' in budget</b>';
- const wc=W.filter(r=>!topW(r.i)).map(r=>r.b?card(r,r.w,r.i):'<div class="card nodata"><div class="row"><div><div class="city">'+esc(place(r.w.from))+' \u2192 '+esc(place(r.w.to))+'</div><div class="meta">No fares match your filters yet'+(D.demo?'':': widen the filters, or Save and run a new search')+'.</div></div><button class="btn sm danger" data-act="rmw" data-i="'+r.i+'">Remove</button></div></div>').join('');
+ const wc=W.filter(r=>!topW(r.i)).map(r=>r.b?card(r,r.w,r.i):'<div class="card nodata"><div class="row"><div><div class="city">'+esc(place(r.w.from))+' \u2192 '+esc(place(r.w.to))+'</div><div class="meta">'+(OFF.some(x=>inW(x,r.w))?'No fares match your filters: widen them':(D.scanned||[]).some(z=>{const p=z.split('>');return mEnd(r.w.from,p[0],p[0])&&mEnd(r.w.to,p[1],p[1])})?'No ticket found in the last scan; it is checked again every scan':'New route: fares appear after Save and the next scan')+'.</div></div><button class="btn sm danger" data-act="rmw" data-i="'+r.i+'">Remove</button></div>'+(r.w.from==='UAE'?viaHtml('intl:'+r.w.to):'')+'</div>').join('');
  $('#list').innerHTML='<div'+(topR.length?' class="best"':'')+'><h2 class="sec"><span>\uD83C\uDFC6 Best deals now</span><span class="muted small">'+fmt(cap)+' or less for '+PAX+'</span></h2>'+(topR.length?topR.map(r=>card(r,r.w,r.i)).join(''):'<div class="empty">Nothing at this price right now with an easy visa and at most 1 short stop from a well-known seller.</div>')+'</div>'+salesPanel()+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">'+(W.length?'All your priority routes are in Best deals above.':'No routes yet: add one below.')+'</div>')+sugPanel(rest)+alertPanel(rest)
  +'<h2 class="sec"><span>\u2708\ufe0f Section 1 \u00b7 Main deals</span><span class="muted small">'+s1.length+' destinations</span></h2>'+(s1.length?s1v.map(r=>card(r)).join('')+(s1.length>10&&!F.q?'<button class="btn ghost morebtn" data-act="allmain">'+(ALLM?'Show top 10 only':'Show all '+s1.length)+'</button>':''):'<div class="empty">No fares match. Loosen the filters.</div>')
  +(indH?'<h2 class="sec"><span>\uD83C\uDDEE\uD83C\uDDF3 India & Nepal by area</span><span class="muted small">'+ind.length+' airports</span></h2>'+indH:'')
@@ -2141,17 +2141,17 @@ function sugPanel(rest){const no=LS.get('fft-nosug',{}),off=k=>+no[k]>Date.now()
  const use=k=>{const h=hist(k).slice(-31,-1).map(e=>e[1]);return h.length>=5?h.reduce((a,b)=>a+b,0)/h.length:0};
  const add=rowsFor(rest.filter(x=>(D.dests[x.k]||{}).group!=='to_uae'&&x.k.indexOf('q:')!==0&&!(ag(x)>2))).filter(r=>!vBad(r.k)&&!isNear(r.k)&&!off('a:'+r.k)&&fam(r.b)<=lim(r.k)*1.15).map(r=>{const u=use(r.k),dr=u?Math.round((1-fam(r.b)/u)*100):0,m=D.dests[r.k];
   return{r:r,s:fam(r.b)/lim(r.k)-Math.max(0,dr)/100-(m.tier==='free'||m.tier==='home'||vMine(r.k)?.05:0),w:[fmt(fam(r.b))+' for '+PAX+', '+(fam(r.b)>lim(r.k)?'only '+fmt(fam(r.b)-lim(r.k))+' over':fmt(lim(r.k)-fam(r.b))+' under')+' your limit'].concat(dr>=8?[dr+'% below its usual price']:[],vMine(r.k)?['you have the visa']:m.tier==='free'?['visa-free']:m.tier==='voa'?['visa on arrival']:m.tier==='evisa'?['e-visa']:[],r.b.so+r.b.sb?[]:['direct flight'])}}).sort((a,b)=>a.s-b.s).slice(0,3);
- const rm=S.watch.map((w,i)=>{const k='r:'+w.from+w.to;if(off(k)||!(D.scanned||[]).some(r=>{const p=r.split('>');return mEnd(w.from,p[0],p[0])&&mEnd(w.to,p[1],p[1])}))return null;/* not scanned yet */const l=OFF.filter(x=>inW(x,w)&&pass(x)).sort(byK),b=l[0],L=b?lim(b.k):0;
-  if(!b)return{w:w,i:i,k:k,s:9,t:'no flight fits your rules in the last scan (time, stops, airlines)'};
+ const rm=S.watch.map((w,i)=>{const k='r:'+w.from+w.to;if(off(k)||(w.from==='UAE'&&(D.watch_added||[]).indexOf(w.to)>=0&&Date.now()<Date.parse('2027-01-24'))/* just asked for */||!(D.scanned||[]).some(r=>{const p=r.split('>');return mEnd(w.from,p[0],p[0])&&mEnd(w.to,p[1],p[1])}))return null;/* not scanned yet */const l=OFF.filter(x=>inW(x,w)&&pass(x)).sort(byK),b=l[0],L=b?lim(b.k):0;
+  if(!b&&(D.via||{})['intl:'+w.to])return null;if(!b)return{w:w,i:i,k:k,s:9,t:'no flight fits your rules in the last scan (time, stops, airlines)'};
   return fam(b)>L*1.5?{w:w,i:i,k:k,s:fam(b)/L,t:'cheapest is '+fmt(fam(b))+', '+Math.round((fam(b)/L-1)*100)+'% over your '+fmt(L)+' limit'}:null}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,2);
  if(!add.length&&!rm.length)return'';
  return'<details class="panel sug" id="sugp"'+(LS.get('fft-gopen',true)?' open':'')+'><summary>\uD83D\uDCA1 Suggestions <span class="muted">'+[add.length?add.length+' to add':'',rm.length?rm.length+' to remove':''].filter(Boolean).join(' \u00b7 ')+'</span></summary>'
  +add.map(a=>'<div class="sg"><div><b>'+esc(dname(a.r.k))+'</b><div class="small muted">'+esc(a.w.join(' \u00b7 '))+'</div></div><span class="sgb"><button class="btn sm pri" data-act="addwk" data-k="'+esc(a.r.k)+'">\uFF0B Add</button><button class="btn sm ghost" data-act="nosug" data-k="a:'+esc(a.r.k)+'" aria-label="Not now">\u2715</button></span></div>').join('')
  +rm.map(a=>'<div class="sg"><div><b>Remove '+esc(pn(a.w.from)+' \u2192 '+pn(a.w.to))+'?</b><div class="small muted">'+esc(a.t)+'</div></div><span class="sgb"><button class="btn sm danger" data-act="rmw" data-i="'+a.i+'">Remove</button><button class="btn sm ghost" data-act="nosug" data-k="'+esc(a.k)+'">Keep</button></span></div>').join('')+'</details>'}
 /* a night in Kuala Lumpur each way, on separate tickets */
-function viaHtml(k){const v=(D.via||{})[k]||[],m=D.dests[k];if(!v.length)return'';const a=v[0],H=D.via_hub,hub=D.places[H]||H,A=(u,t)=>'<a class="bk min" target="_blank" rel="noopener" href="'+esc(u)+'">'+t+' \u2197</a>';
- return'<div class="viab"><b>\uD83D\uDD00 Via '+esc(hub)+': '+fmt(dv(a[0]))+'</b> <span class="muted small">'+unit()+', separate tickets</span><div class="small">'+esc(a[1])+' \u2192 '+H+' '+fd(a[2])+', back '+fd(a[3])+' \u2248 '+fmt(dv(a[4]))+' \u00b7 '+H+' \u2192 '+esc(m.dq)+' '+fd(a[5])+', back '+fd(a[6])+' \u2248 '+fmt(dv(a[7]))+'</div><div class="small muted">Nights in '+esc(hub)+' both ways (hotel extra). You must enter Malaysia: Indian passports need a Malaysian visa from 1 Jan 2027.</div><div class="links">'
- +A(goog({o:a[1],d:H,dep:a[2],ret:a[3]}),esc(a[1])+' \u21C4 '+H)+A(goog({o:H,d:m.dq,dep:a[5],ret:a[6]}),H+' \u21C4 '+esc(m.dq))+'</div></div>'}
+function viaHtml(k){const v=(D.via||{})[k]||[],m=D.dests[k]||{dq:k.slice(5)};if(!v.length)return'';const a=v[0],h1=a[12]||D.via_hub,h2=a[13]||D.via_hub,H=D.via_hub,hub=D.places[H]||H,A=(u,t)=>'<a class="bk min" target="_blank" rel="noopener" href="'+esc(u)+'">'+t+' \u2197</a>';
+ return'<div class="viab"><b>\uD83D\uDD00 Via '+esc(hub)+': '+fmt(dv(a[0]))+'</b> <span class="muted small">'+unit()+', separate tickets</span><div class="small">'+esc(a[1])+' \u2192 '+H+' '+fd(a[2])+', back '+fd(a[3])+' \u2248 '+fmt(dv(a[4]))+' \u00b7 '+esc(h1)+' \u2192 '+esc(m.dq)+' '+fd(a[5])+', '+esc(m.dq)+' \u2192 '+esc(h2)+' '+fd(a[6])+' \u2248 '+fmt(dv(a[7]))+'</div><div class="small muted">Nights in '+esc(hub)+' both ways (hotel extra). You must enter Malaysia: Indian passports need a Malaysian visa from 1 Jan 2027.</div><div class="links">'
+ +A(goog({o:a[1],d:H,dep:a[2],ret:a[3]}),esc(a[1])+' \u21C4 '+H)+(h1===h2?A(goog({o:h1,d:m.dq,dep:a[5],ret:a[6]}),esc(h1)+' \u21C4 '+esc(m.dq)):A(gow(h1,m.dq,a[5]),esc(h1)+' \u2192 '+esc(m.dq))+A(gow(m.dq,h2,a[6]),esc(m.dq)+' \u2192 '+esc(h2)))+'</div></div>'}
 function alertPanel(rest){const lim=k=>{const t=+S.targets.dest[k]||(isNear(k)?+S.near_target:0);return t?Math.min(t,S.alert_max):S.alert_max};
  const on=S.push.subs.length&&D.push_server;
  return'<details class="panel alp" id="alp"'+(LS.get('fft-aopen',false)?' open':'')+'><summary>\uD83D\uDD14 Alerts & routes <span class="muted">'+S.watch.length+' route'+(S.watch.length===1?'':'s')+' \u00b7 '+fmt(S.alert_max)+' or less'+(on?'':' \u00b7 off')+'</span></summary><div class="muted small" style="margin-top:6px">Alert me when the round trip for '+PAX+' is at or below this, nonstop or 1 stop (max '+R().max_layover_hours+' h layover):</div>'
@@ -2775,7 +2775,7 @@ def find_alerts(by_dest, state, settings):
 
 def via_trips(wide, token, ow, state, log=print):
     """Trips with a stopover in the hub (Kuala Lumpur) on separate tickets: a UAE <-> hub trip that keeps the rules,
-    then one-way tickets hub -> place two days later and back the day before the flight home, so every change
+    then one-way tickets hub -> place 2-3 days later and back 1-2 days before the flight home, so every change
     has a night in between. Kept only when clearly cheaper than flying there directly. {key: [[...], ...]}"""
     hub, mult, out = CONFIG["via_hub"], family_multiplier(), {}
     ok = lambda x: known_seller(x.get("gate"), x.get("airline")) and x["stops"] == 0
@@ -2803,11 +2803,12 @@ def via_trips(wide, token, ow, state, log=print):
     for c, (go, back) in legs.items():
         trips = []
         for o in base:
-            a, b = go.get(o["dep"] + dt.timedelta(days=2)), back.get(o["ret"] - dt.timedelta(days=1))
-            if a and b:
+            near = lambda L, day, ns: min((L[x] for x in (day + dt.timedelta(days=n) for n in ns) if x in L), key=lambda x: x["pp"], default=None)
+            a, b = near(go, o["dep"], (2, 3)), near(back, o["ret"], (-1, -2))
+            if a and b and (b["date"] - a["date"]).days >= 3:
                 extra = round((a["pp"] + b["pp"]) * mult)
                 trips.append([o["family_est"] + extra, o["origin"], str(o["dep"]), str(o["ret"]), o["family_est"], str(a["date"]), str(b["date"]),
-                              extra, a["airline"], b["airline"], min(o.get("seen") or "", a["seen"], b["seen"]), o["airline"]])
+                              extra, a["airline"], b["airline"], min(o.get("seen") or "", a["seen"], b["seen"]), o["airline"], a["from"], b["to"]])
         trips.sort()
         if trips and trips[0][0] <= best.get(c, 9e12) * (1 - CONFIG["via_min_saving_pct"] / 100.0):
             out["intl:" + c] = trips[:3]
