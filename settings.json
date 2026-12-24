@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "saved_at": "2026-12-24T13:03:56.000Z",
+  "saved_at": "2026-12-24T13:06:45.000Z",
   "alert_max": 2200,
   "alert_super": true,
   "daily_push": true,
@@ -69,13 +69,7 @@
     "DMM",
     "MED",
     "AHB",
-    "ULH",
-    "GOI",
-    "PNQ",
-    "JAI",
-    "ATQ",
-    "VNS",
-    "IXC"
+    "ULH"
   ],
   "near_v": 2,
   "near_target": 1200,
