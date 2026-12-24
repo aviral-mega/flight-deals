@@ -110,6 +110,11 @@ CONFIG = {
     "budget_adult": 900,
     # Phone alerts: ONLY for watchlist (priority) routes whose total for the family is at or below this
     "alert_max_total": 2000,
+    # Super deals: also push easy-visa places that suddenly drop to the alert price or less
+    "alert_super": True,
+    "alert_max_stops": 1,           # pushes: nonstop, or 1 stop with a layover up to max_layover_hours
+    "nonstop_bonus_pct": 10,        # prefer the nonstop fare when it costs at most this % more
+    "visa_high_usd": 75,            # visa fee per person from which the visa label turns red
     # DEAL = fare >= this % below its 30-day average, or a sudden drop of this % since the last scan
     "alert_drop_pct": 15,
     "deal_avg_days": 30,
@@ -198,7 +203,7 @@ CONFIG = {
 }
 
 # Destinations: (IATA code, city, country, tier, visa note for Indian passport + UAE residence).
-# tier: home | free | voa | evisa | check
+# tier: home | free | voa | evisa | check | hard (visa needed: shown only when the fare is within budget, never pushed)
 # Visa rules change often. ALWAYS confirm on the official government site before booking.
 # Comment out a line (#) to skip that destination.
 INDIA_DESTINATIONS = [
@@ -216,6 +221,10 @@ INDIA_DESTINATIONS = [
     ("MAA", "Chennai", "India", "home", "Home country"),
     ("AMD", "Ahmedabad", "India", "home", "Home country"),
 ]
+
+GEORGIA_NOTE = "Reported visa-free 90 days with a valid UAE residence permit + travel insurance (30,000 GEL cover); sources conflict, confirm first"
+MALAYSIA_NOTE = "Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel"
+SCHENGEN_NOTE = "Schengen visa: appointment, bank statements, insurance, bookings; EUR 90 per adult, EUR 45 per child 6-11, plus centre fee"
 
 INTERNATIONAL_DESTINATIONS = [
     # --- Visa-free / free on arrival ---
@@ -239,11 +248,11 @@ INTERNATIONAL_DESTINATIONS = [
     ("BAH", "Bahrain", "Bahrain", "voa", "eVisa / VoA for eligible GCC residents"),
     ("AMM", "Amman", "Jordan", "check", "VoA / Jordan Pass; confirm eligibility"),
     # --- Easy e-visa ---
-    ("TBS", "Tbilisi", "Georgia", "evisa", "GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"),
-    ("KUT", "Kutaisi", "Georgia", "evisa", "As Tbilisi; budget-airline airport"),
-    ("BUS", "Batumi", "Georgia", "evisa", "As Tbilisi; beach city"),
-    ("KUL", "Kuala Lumpur", "Malaysia", "check", "Visa-free was set to end 31 Dec 2026; check for extension, else eVisa"),
-    ("PEN", "Penang", "Malaysia", "check", "As Kuala Lumpur"),
+    ("TBS", "Tbilisi", "Georgia", "check", GEORGIA_NOTE),
+    ("KUT", "Kutaisi", "Georgia", "check", GEORGIA_NOTE),
+    ("BUS", "Batumi", "Georgia", "check", GEORGIA_NOTE),
+    ("KUL", "Kuala Lumpur", "Malaysia", "evisa", MALAYSIA_NOTE),
+    ("PEN", "Penang", "Malaysia", "evisa", MALAYSIA_NOTE),
     ("SGN", "Ho Chi Minh City", "Vietnam", "evisa", "e-visa ~USD 25 pp (up to 90 days)"),
     ("HAN", "Hanoi", "Vietnam", "evisa", "e-visa ~USD 25 pp (up to 90 days)"),
     ("TAS", "Tashkent", "Uzbekistan", "evisa", "e-visa ~USD 20 pp"),
@@ -262,15 +271,47 @@ INTERNATIONAL_DESTINATIONS = [
     ("MOW", "Moscow", "Russia", "evisa", "Unified e-visa ~USD 52 pp (allow 4+ days)"),
     ("CAI", "Cairo", "Egypt", "check", "e-visa / VoA rules for Indians vary; confirm"),
     ("HRG", "Hurghada", "Egypt", "check", "As Cairo; Red Sea resort"),
+    # --- Visa is hard or costly: listed only when the round trip is within budget ---
+    ("IST", "Istanbul", "Turkey", "hard", "Reported: e-visa only with a valid US / UK / Schengen / Irish visa or permit; otherwise a sticker visa from the UAE"),
+    ("LON", "London", "United Kingdom", "hard", "Standard Visitor visa: online form, fingerprints, bank statements; high fee"),
+    ("VIE", "Vienna", "Austria", "hard", SCHENGEN_NOTE),
+    ("BUD", "Budapest", "Hungary", "hard", SCHENGEN_NOTE),
+    ("ROM", "Rome", "Italy", "hard", SCHENGEN_NOTE),
+    ("MIL", "Milan", "Italy", "hard", SCHENGEN_NOTE),
+    ("ATH", "Athens", "Greece", "hard", SCHENGEN_NOTE),
+    ("SOF", "Sofia", "Bulgaria", "hard", SCHENGEN_NOTE),
+    ("BUH", "Bucharest", "Romania", "hard", SCHENGEN_NOTE),
+    ("WAW", "Warsaw", "Poland", "hard", SCHENGEN_NOTE),
 ]
+
+# Official visa pages, opened from the visa label in the dashboard
+SCHENGEN_URL = "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy_en"
+VISA_LINKS = {
+    "Thailand": "https://www.thaievisa.go.th/", "Maldives": "https://imuga.immigration.gov.mv/",
+    "Mauritius": "https://passport.govmu.org/", "Seychelles": "https://seychelles.govtas.com/",
+    "Nepal": "https://www.immigration.gov.np/", "Armenia": "https://evisa.mfa.am/", "Qatar": "https://hayya.qa/",
+    "Philippines": "https://evisa.gov.ph/", "Indonesia": "https://evisa.imigrasi.go.id/",
+    "Hong Kong": "https://www.immd.gov.hk/eng/services/visas/pre-arrival_registration_for_indian_nationals.html",
+    "Kazakhstan": "https://www.vmp.gov.kz/", "Sri Lanka": "https://eta.gov.lk/", "Azerbaijan": "https://evisa.gov.az/",
+    "Bahrain": "https://www.evisa.gov.bh/", "Jordan": "https://www.jordanpass.jo/", "Georgia": "https://geoconsul.gov.ge/",
+    "Malaysia": "https://malaysiavisa.imi.gov.my/", "Vietnam": "https://evisa.gov.vn/", "Uzbekistan": "https://e-visa.gov.uz/",
+    "Kyrgyzstan": "https://www.evisa.e-gov.kg/", "Oman": "https://evisa.rop.gov.om/",
+    "Saudi Arabia": "https://visa.visitsaudi.com/", "Kuwait": "https://kuwaitvisa.moi.gov.kw/",
+    "Kenya": "https://www.etakenya.go.ke/", "Tanzania": "https://visa.immigration.go.tz/",
+    "Russia": "https://electronic-visa.kdmid.ru/", "Egypt": "https://visa2egypt.gov.eg/",
+    "Turkey": "https://www.evisa.gov.tr/", "United Kingdom": "https://www.gov.uk/standard-visitor",
+    "Austria": SCHENGEN_URL, "Hungary": SCHENGEN_URL, "Italy": SCHENGEN_URL, "Greece": SCHENGEN_URL,
+    "Bulgaria": SCHENGEN_URL, "Romania": SCHENGEN_URL, "Poland": SCHENGEN_URL,
+}
 
 NEAR_ADDED = ["KWI", "DMM", "MED", "AHB", "ULH"]  # added to near lists saved before near_v 2
 
 # Approximate visa / e-visa / arrival fees per person in USD for Indian passport + UAE residence.
 # Rough guide for the "true cost" toggle only; edit per destination in the dashboard (Budget tab).
-VISA_FEE_USD = {"SEZ": 10, "DPS": 32, "GYD": 26, "AMM": 56, "TBS": 25, "KUT": 25, "BUS": 25, "SGN": 25, "HAN": 25,
+VISA_FEE_USD = {"SEZ": 10, "DPS": 32, "GYD": 26, "AMM": 56, "SGN": 25, "HAN": 25,
                 "TAS": 20, "BSZ": 50, "MCT": 13, "SLL": 13, "RUH": 120, "JED": 120, "DMM": 120, "MED": 120, "AHB": 120, "ULH": 120, "KWI": 10, "NBO": 30, "ZNZ": 50,
-                "MOW": 52, "CAI": 25, "HRG": 25, "BAH": 25}
+                "MOW": 52, "CAI": 25, "HRG": 25, "BAH": 25, "KUL": 0, "PEN": 0,
+                "LON": 170, "VIE": 105, "BUD": 105, "ROM": 105, "MIL": 105, "ATH": 105, "SOF": 105, "BUH": 105, "WAW": 105}
 
 UAE_DESTINATIONS = [
     ("DXB", "Dubai", "UAE", "home", "Emirates ID / residence"),
@@ -285,7 +326,7 @@ GROUP_LABELS = {
     "to_uae": "India (IXC/DEL) \u2192 UAE",
 }
 TIER_LABELS = {"home": "Home", "free": "Visa-free", "voa": "On arrival",
-               "evisa": "e-Visa", "check": "Check rules"}
+               "evisa": "e-Visa", "check": "Check rules", "hard": "Visa needed"}
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 UAE_CODES = ["DXB", "DWC", "AUH", "SHJ", "RKT", "FJR"]
 AIRLINES = {
@@ -1067,6 +1108,10 @@ def push_item(o, reason, url):
     route = "%s\u2192%s %s" % (o["origin"], o["dest"], o["city"])
     deal = reason.startswith("DEAL")
     extra = (" \u00b7 \u2702\ufe0f 2 one-ways, back %s\u2192%s" % (o["pair"]["in_from"], o["pair"]["in_to"])) if o.get("pair") else ""
+    st, lay = max(o.get("stops_out") or 0, o.get("stops_back") or 0), max(o.get("lay_out") or 0, o.get("lay_back") or 0)
+    extra += " \u00b7 " + ("nonstop" if not st else "%d stop%s%s" % (st, "" if st == 1 else "s", " ~%dh%02d" % divmod(lay, 60) if lay else ""))
+    if o["group"] == "intl":
+        extra += " \u00b7 visa: " + ("hard / costly, check first" if visa_hard(o) else TIER_LABELS.get(o.get("tier"), "check").lower())
     hol = holidays_in(o["dep"], o["ret"], home_cc(o))
     extra += (" \u00b7 \U0001F389 " + ", ".join(hol)) if hol else ""
     return {"title": ("\U0001F525 DEAL " if deal else "\u2705 Under budget ") + route + " " + price,
@@ -1131,7 +1176,8 @@ def email_sections(day_best, settings):
         best = next(((k, e) for k, e in rows if in_watch(e, [w])), None)
         W.append((watch_label(w), best))
     W.sort(key=lambda x: x[1][1]["price"] if x[1] else 9e9)
-    rest = [(k, e) for k, e in rows if not in_watch(e, watch)]
+    rest = [(k, e) for k, e in rows if not in_watch(e, watch) and
+            not (e["group"] == "intl" and visa_hard(e, settings) and e["price"] > target_for(k, e["group"], settings))]
     s1 = [(k, e) for k, e in rest if e["dest_query"] not in near]
     s2 = [(k, e) for k, e in rest if e["dest_query"] in near]
     return W, s1, s2
@@ -1440,6 +1486,9 @@ def fx_inr(state, log=print, demo=False):
 def build_dashboard(results, state, settings, path):
     secrets = load_secrets()
     daily = state.get("daily") or {}
+    info = {d[0]: d for d in INTERNATIONAL_DESTINATIONS}  # newest visa notes, also for fares scanned earlier
+    dests = {k: dict(m, tier=info[m["dq"]][3], visa=info[m["dq"]][4]) if m.get("group") == "intl" and m.get("dq") in info else m
+             for k, m in results.get("dests", {}).items()}
     build = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d%H%M%S")
     data = {
         "generated": results.get("generated"), "demo": results.get("demo", False), "build": build,
@@ -1456,7 +1505,7 @@ def build_dashboard(results, state, settings, path):
         "places": dict([(d[0], d[1]) for d in INDIA_DESTINATIONS + INTERNATIONAL_DESTINATIONS + UAE_DESTINATIONS]
                        + [("DWC", "Dubai World Central"), ("FJR", "Fujairah")]),
         "groups": GROUP_LABELS, "tiers": TIER_LABELS, "workflow": "flight-deals.yml",
-        "dests": results.get("dests", {}), "offers": results.get("offers", []),
+        "dests": dests, "offers": results.get("offers", []),
         "history": state.get("history", {}), "runs": state.get("runs", [])[-180:],
         "alerts": state.get("alerts_log", [])[-60:], "settings": settings or {},
         "deals": day_deals(state), "schedule": CONFIG["scan_times_gst"], "email_time": CONFIG["email_time_gst"],
@@ -1465,6 +1514,7 @@ def build_dashboard(results, state, settings, path):
         "email_on": bool(secrets.get("RESEND_API_KEY") or secrets.get("SMTP_PASSWORD")),
         "cal": results.get("cal", {}), "calib": {k: v["r"] for k, v in (state.get("calib") or {}).items() if v.get("n")},
         "bag_fees": CONFIG["bag_fee_aed"], "bag_default": CONFIG["bag_fee_default_lcc"],
+        "visa_links": VISA_LINKS, "visa_high": round(CONFIG["visa_high_usd"] * CONFIG["usd_to_currency"]),
         "visa_fees": {k: round(v * CONFIG["usd_to_currency"]) for k, v in VISA_FEE_USD.items()},
         "school": CONFIG["school_holidays"], "last_full": state.get("last_full"),
         "holidays": CONFIG["public_holidays"], "saver_pct": CONFIG["saver_pct"],
@@ -1579,7 +1629,11 @@ code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);border:1px so
 .rowc{padding:0;margin:5px 0;border-radius:11px}.rowc>summary{list-style:none;cursor:pointer;padding:7px 11px}.rowc>summary::-webkit-details-marker{display:none}
 .l1,.l2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.l1 .city,.l2>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.l1 .city{font-size:14.5px;line-height:20px}.l1 .city .muted{font-weight:400}.ic{font-size:11px;letter-spacing:1px}
 .l1 .price{font-size:16px;line-height:20px;flex-shrink:0}.l2{font-size:12px;line-height:16px;color:var(--mute)}.l2>span:last-child{flex-shrink:0}.rowc.hit{box-shadow:none;border-left:3px solid var(--good);border-color:var(--line) var(--line) var(--line) var(--good)}
-.l2 i{font-style:normal}@media(max-width:400px){.l2 i{display:none}.l2{font-size:11px;gap:4px}}.rowc.dim{background:transparent;box-shadow:none}.rowc.dim .l1 .city,.rowc.dim .price{color:var(--mute);font-weight:500}.rowc.dim .ic{filter:grayscale(1);opacity:.6}.rowc[open]{border-color:var(--acc)}.cbody{padding:0 11px 10px;border-top:1px solid var(--line)}.cbody>.meta:first-child{margin-top:7px}
+.l2 i{font-style:normal}@media(max-width:400px){.l2 i{display:none}.l2{font-size:11px;gap:4px}}.rowc.dim{background:transparent;box-shadow:none}.rowc.dim .l1 .city,.rowc.dim .price{color:var(--mute);font-weight:500}.rowc.dim .ic{filter:grayscale(1);opacity:.6}.vz{flex-shrink:0;margin-right:auto;align-self:center;border:0;border-radius:6px;padding:2px 7px;font-size:11px;line-height:14px;background:rgba(120,130,145,.13);color:var(--mute);cursor:pointer;position:relative}.vz:after{content:"";position:absolute;inset:-9px -5px}
+.v-free.vst,.v-voa.vst{background:rgba(16,160,80,.13)}.v-check.vst{background:rgba(200,130,20,.14)}.v-bad.vst,.v-hard.vst{background:rgba(210,60,60,.12)}
+.v-free,.v-voa{background:rgba(16,160,80,.13);color:var(--good)}.v-check{background:rgba(200,130,20,.14);color:var(--warn)}.v-bad,.v-hard{background:rgba(210,60,60,.12);color:#b4524f}@media(prefers-color-scheme:dark){.v-bad,.v-hard{color:#e39a97}}
+#sheet{display:none}#sheet.on{display:flex;position:fixed;inset:0;z-index:20;background:rgba(10,15,25,.45);align-items:flex-end;justify-content:center}.shb{background:var(--card);width:100%;max-width:560px;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}.shb p{margin:8px 0;font-size:14px}.shb ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}.vst{display:inline-block;background:rgba(120,130,145,.13);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;margin-top:8px}
+.rowc[open]{border-color:var(--acc)}.cbody{padding:0 11px 10px;border-top:1px solid var(--line)}.cbody>.meta:first-child{margin-top:7px}
 header{align-items:center;flex-wrap:nowrap;padding:7px 0 3px}h1{font-size:18px}.hbtn .btn{padding:5px 9px;font-size:13px}.hbtn .curt{padding:2px}.curt b{padding:3px 7px}#topbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#upd.on{color:var(--acc);font-weight:600}html,body{overscroll-behavior-y:none}#ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute)}#ptr.sn{transition:height .2s}#ptr.go{color:var(--acc);font-weight:600}
 .sbar{padding:7px;margin:5px 0}.sbar .btn{padding:8px 11px;flex-shrink:0}.srow .sside:has(.sfull){flex:0 0 auto}.sfull{padding:9px 10px}.swap{width:34px;height:34px;font-size:16px}
 .chips.top{padding:3px 0;align-items:center}.chips.top .seg{width:auto;flex-shrink:0;border-radius:999px}.chips.top .seg button{padding:4px 10px;font-size:13px;white-space:nowrap}
@@ -1589,7 +1643,7 @@ nav{padding-top:4px}nav button b{font-size:18px;line-height:22px}#topbar{backgro
 <noscript>__NOSCRIPT__</noscript>
 <div id="topbar">✈️ Program created by <b>Aviral</b><span id="upd"></span></div><div id="ptr" aria-hidden="true"></div>
 <div class="wrap" id="app"></div>
-<nav id="nav"></nav><div id="toast"></div>
+<div id="sheet"></div><nav id="nav"></nav><div id="toast"></div>
 <script>window.FFT_SERVER=null;</script>
 <script>const DATA=__DATA_JSON__;</script>
 <script>
@@ -1605,6 +1659,8 @@ function holIn(dep,ret,cc){return HOL.filter(h=>h.cc===cc&&h.from<=ret&&h.to>=de
 function leaveN(dep,ret,cc){let n=0;for(let d=dep;d<=ret;d=addD(d,1)){const wd=(dd(d).getDay()+6)%7;if(wd<5&&!HOL.some(h=>h.cc===cc&&h.from<=d&&h.to>=d))n++}return n}
 const bagOf=al=>al&&D.bag_fees[al]!=null?D.bag_fees[al]:(al&&D.low_cost.indexOf(al)>=0?D.bag_default:0);
 const visaOf=k=>{const m=D.dests[k];if(!m||m.group!=='intl')return 0;const v=(S.visa||{})[m.dq];return v!=null?+v:(D.visa_fees[m.dq]||0)};
+const vBad=k=>{const m=D.dests[k];return!!m&&m.group==='intl'&&(m.tier==='hard'||visaOf(k)>=D.visa_high)};
+const vTag=k=>{const m=D.dests[k];return m&&m.group==='intl'?'<button class="vz v-'+(vBad(k)?'bad':m.tier)+'" data-act="vinfo" data-k="'+esc(k)+'" aria-label="Visa requirements for '+esc(m.city)+'">'+esc((D.tiers[m.tier]||m.tier)+(vBad(k)&&m.tier!=='hard'?' \u00b7 high fee':''))+'</button>':''};
 const xpp=x=>S.true_cost?bagOf(x.al)+bagOf(x.pr?x.pr[4]:x.al)+visaOf(x.k):0;
 const fam=x=>(x.lp||x.fam)+PAX*xpp(x),adult=x=>(x.lp?x.lp/M:x.pp)+xpp(x);
 function schoolFit(dep,ret){for(const h of(S.school||[])){const f=dd(h.from);f.setDate(f.getDate()-3);if(dd(dep)>=f&&dd(ret)<=dd(h.to))return h.name||'School holidays'}return null}
@@ -1614,7 +1670,7 @@ const cx=v=>v*FXR[CUR],ux=v=>v/FXR[CUR],SYM=()=>CUR==='INR'?'\u20B9':CUR;
 const clone=o=>JSON.parse(JSON.stringify(o));
 function autoRepo(){const h=location.hostname;if(!/\.github\.io$/.test(h))return'';const o=h.split('.')[0],r=location.pathname.split('/').filter(Boolean)[0];return o+'/'+(r&&r.indexOf('.html')<0?r:h)}
 const DR=D.defaults.rules;
-const DEF=()=>({push:{vapid_public:'',subs:[]},true_cost:false,visa:{},school:clone(D.school||D.defaults.school),mode:'family',budget:clone(D.defaults.budget),targets:{dest:{}},hidden:[],near:D.defaults.near.slice(),near_v:2,near_target:D.defaults.near_target,watch:clone(D.defaults.watch),drop_pct:D.defaults.drop_pct,alert_max:D.defaults.alert_max,rules:clone(DR),saved_at:''});
+const DEF=()=>({push:{vapid_public:'',subs:[]},true_cost:false,visa:{},school:clone(D.school||D.defaults.school),mode:'family',budget:clone(D.defaults.budget),targets:{dest:{}},hidden:[],near:D.defaults.near.slice(),near_v:2,near_target:D.defaults.near_target,watch:clone(D.defaults.watch),drop_pct:D.defaults.drop_pct,alert_max:D.defaults.alert_max,alert_super:true,rules:clone(DR),saved_at:''});
 const upN=o=>{if(o&&Array.isArray(o.near)&&!(o.near_v>=2)){['KWI','DMM','MED','AHB','ULH'].forEach(c=>{if(o.near.indexOf(c)<0)o.near.push(c)});o.near=o.near.filter(c=>c!=='AMM');o.near_v=2}return o};
 let S=Object.assign(DEF(),upN(LS.get('fft3-settings',{})));
 const EMB=D.settings||{};
@@ -1627,7 +1683,7 @@ if(!S.push||typeof S.push!=='object')S.push={vapid_public:'',subs:[]};if(!Array.
 {const EP=EMB.push||{};if(!S.push.vapid_public&&EP.vapid_public)S.push=clone(EP);else if(EP.vapid_public&&EP.vapid_public===S.push.vapid_public)(EP.subs||[]).forEach(x=>{if(!S.push.subs.some(y=>y.endpoint===x.endpoint))S.push.subs.push(x)})}
 const R=()=>S.rules;
 const defF=()=>({tiers:Object.keys(D.tiers),month:'',q:'',maxPrice:0,below:false,showHidden:false});
-let F=Object.assign(defF(),LS.get('fft3-filters',{}));
+let F=Object.assign(defF(),LS.get('fft3-filters',{}));if(!F.tv){if(F.tiers.indexOf('hard')<0)F.tiers.push('hard');F.tv=1}
 let GH=Object.assign({repo:autoRepo(),branch:'main',token:''},LS.get('fft-gh',{}));
 let TAB=LS.get('fft3-tab','deals'),dirty=LS.get('fft3-dirty',false),OPEN=new Set(),qT=0,sT=0;
 
@@ -1754,7 +1810,7 @@ const pn=c=>c==='UAE'?'UAE':(D.places[c]||c);
 function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),pref=PREF.indexOf(b.wd)>=0,own=S.targets.dest[k],hid=S.hidden.indexOf(k)>=0;
  const ok=w?'w:'+w.from+w.to:k,title=w?esc(pn(w.from))+' \u2192 '+esc(pn(w.to)):m.group==='to_uae'?esc(dname(k)):esc(m.city)+(m.country&&m.country!==m.city?' <span class="muted">'+esc(m.country)+'</span>':'');
  let bd='';if(D.deals&&D.deals[k])bd+='<span class="b deal" title="'+esc(D.deals[k])+'">\uD83D\uDD25 DEAL</span>';if(pref)bd+='<span class="b pref">\u2b50 '+WD[b.wd]+' \u00b7 preferred day</span>';
- bd+='<span class="b t-'+m.tier+'">'+esc(D.tiers[m.tier]||m.tier)+'</span>';
+ if(m.group!=='intl')bd+='<span class="b t-'+m.tier+'">'+esc(D.tiers[m.tier]||m.tier)+'</span>';
  bd+=h?'<span class="b hit">\u2713 Under '+(own?'your target':'budget')+'</span>':'<span class="b">'+fmt(dv(fam(b)-lim))+' over '+(own?'target':'budget')+'</span>';
  if(r.tr){if(r.tr.low)bd+='<span class="b down">Lowest seen</span>';if(Math.abs(r.tr.pct)>=1)bd+='<span class="b '+(r.tr.pct<0?'down':'up')+'">'+(r.tr.pct<0?'\u2193':'\u2191')+Math.abs(r.tr.pct).toFixed(0)+'% vs yesterday</span>'}
  if(b.pr)bd+='<span class="b pair" title="Two separate one-way tickets: book each leg">\u2702\ufe0f 2 one-way tickets'+(b.pr[4]&&b.pr[4]!==b.al?' \u00b7 '+esc(an(b.al))+' + '+esc(an(b.pr[4])):'')+'</span>';
@@ -1766,15 +1822,17 @@ function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),
  if(S.true_cost&&xpp(b))bd+='<span class="b">\uD83D\uDCBC incl. '+fmt(S.mode==='adult'?xpp(b):PAX*xpp(b))+' bags/visa</span>';
  if(b.ll)bd+='<span class="b">Google: '+esc(b.ll)+'</span>';if(hid)bd+='<span class="b">hidden</span>';
  const pb=pref?null:r.l.find(x=>PREF.indexOf(x.wd)>=0);
+ const ns=b.so+b.sb?r.l.find(x=>!(x.so+x.sb)):null;
  const alts=r.l.slice(1,9).map(a=>'<div class="alt"><span>'+(PREF.indexOf(a.wd)>=0?'\u2b50':'')+WD[a.wd]+' '+fd(a.dep)+' \u2192 '+fd(a.ret)+' \u00b7 '+a.days+'d \u00b7 '+(a.so+a.sb?'1 stop':'direct')+(a.pr?' \u00b7 \u2702\ufe0f':'')+(a.sv?' \u00b7 \u26a1':'')+(w?' \u00b7 '+esc(a.o)+'\u2192'+esc(a.d):'')+'</span><a href="'+esc(goog(a))+'" target="_blank" rel="noopener">'+fmt(val(a))+'</a></div>').join('');
  const hp=hpts(k,1),lp=hpts(k,2);
  const ic=(D.deals&&D.deals[k]?'\uD83D\uDD25':'')+(pref?'\u2b50':'')+(b.pr?'\u2702\ufe0f':'')+(b.sv?'\u26a1':'')+(schoolFit(b.dep,b.ret)?'\uD83C\uDF92':'')+(holIn(b.dep,b.ret,hcc(k)).length?'\uD83C\uDF89':'');
- return'<details class="card rowc'+(h?' hit':isNear(k)&&!w?' dim':'')+'" data-k="c:'+esc(ok)+'"'+(OPEN.has('c:'+ok)?' open':'')+'><summary><div class="l1"><span class="city">'+title+(ic?' <span class="ic">'+ic+'</span>':'')+'</span><span class="price">'+fmt(val(b))+'</span></div>'
+ return'<details class="card rowc'+(h?' hit':isNear(k)&&!w?' dim':'')+'" data-k="c:'+esc(ok)+'"'+(OPEN.has('c:'+ok)?' open':'')+'><summary><div class="l1"><span class="city">'+title+(ic?' <span class="ic">'+ic+'</span>':'')+'</span>'+vTag(k)+'<span class="price">'+fmt(val(b))+'</span></div>'
  +'<div class="l2"><span>'+esc(b.o)+'\u2192'+esc(b.d)+' \u00b7 '+WD[b.wd]+' '+fd(b.dep)+' \u2013 '+fd(b.ret)+' \u00b7 '+b.days+'d \u00b7 '+(b.so+b.sb?(Math.max(b.so,b.sb)>1?Math.max(b.so,b.sb)+' stops':'1 stop'):'direct')+'</span><span class="'+(h?'ok':'')+'">'+(b.lp?'LIVE':h?'\u2713<i> in budget</i>':fmt(dv(fam(b)-lim))+' over')+'</span></div></summary>'
  +'<div class="cbody"><div class="meta"><b>'+esc(b.o)+' \u2192 '+esc(b.d)+'</b>'+(b.pr&&(b.pr[0]!==b.d||b.pr[1]!==b.o)?' \u00b7 back <b>'+esc(b.pr[0])+' \u2192 '+esc(b.pr[1])+'</b>':'')+' \u00b7 '+WD[b.wd]+' '+fdy(b.dep)+' \u2192 '+WD[wdOf(b.ret)]+' '+fdy(b.ret)+' \u00b7 '+b.days+' days</div>'
  +'<div class="meta">'+stopsTxt(b)+(b.la?' \u00b7 '+esc(b.la):(b.al?' \u00b7 '+esc(an(b.al)):''))+(b.ly?' \u00b7 via '+esc(b.ly):'')+' \u00b7 '+(b.lp?'<span class="live">LIVE</span> ':'est. ')+unit()+'</div>'
  +'<div class="badges">'+bd+'</div>'+(D.deals&&D.deals[k]?'<div class="prefalt" style="color:#e11d48">'+esc(D.deals[k])+'</div>':'')
  +(pb?'<div class="prefalt">\u2b50 Best on '+PREF.map(i=>WD[i]).join('/')+': <a href="'+esc(goog(pb))+'" target="_blank" rel="noopener">'+fmt(val(pb))+' \u00b7 '+WD[pb.wd]+' '+fd(pb.dep)+' \u2192 '+fd(pb.ret)+'</a> (+'+fmt(val(pb)-val(b))+')</div>':'')
+ +(ns?'<div class="prefalt" style="color:var(--acc)">\u2708\ufe0f Nonstop: <a style="color:var(--acc)" href="'+esc(ns.pr?gow(ns.o,ns.d,ns.dep):goog(ns))+'" target="_blank" rel="noopener">'+fmt(val(ns))+' \u00b7 '+WD[ns.wd]+' '+fd(ns.dep)+' \u2192 '+fd(ns.ret)+'</a> (+'+fmt(val(ns)-val(b))+')'+(ns.pr?' \u00b7 \u2702\ufe0f 2 one-ways':'')+'</div>':'')
  +(hp.length>1?chart([{pts:hp,color:COL[m.group]||'#888'}],{mini:true,w:300,h:30}):'')
  +(b.pr?'<div class="links"><a class="bk pri" href="'+esc(b.lu||gow(b.o,b.d,b.dep))+'" target="_blank" rel="noopener">\u2708\ufe0f Outbound '+fd(b.dep)+' \u2248'+fmt(S.mode==='adult'?b.pr[2]:b.pr[2]*M)+' \u2197</a><a class="bk pri" href="'+esc(b.pr[5]||gow(b.pr[0],b.pr[1],b.ret))+'" target="_blank" rel="noopener">\u21A9\ufe0f Return '+fd(b.ret)+' \u2248'+fmt(S.mode==='adult'?b.pr[3]:b.pr[3]*M)+' \u2197</a><a class="bk min" href="'+esc(skyow(b.o,b.d,b.dep))+'" target="_blank" rel="noopener">Skyscanner out</a><a class="bk min" href="'+esc(skyow(b.pr[0],b.pr[1],b.ret))+'" target="_blank" rel="noopener">Skyscanner back</a></div>'
   :'<div class="links"><a class="bk pri" href="'+esc(goog(b))+'" target="_blank" rel="noopener">Google Flights \u2197</a><a class="bk" href="'+esc(sky(b))+'" target="_blank" rel="noopener">Skyscanner \u2197</a><a class="bk min" href="'+esc(avia(b))+'" target="_blank" rel="noopener">Aviasales</a></div>')
@@ -1786,7 +1844,23 @@ function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),
  +(D.calib&&D.calib[k]?'<div class="muted small">Family estimate \u00d7'+D.calib[k].toFixed(2)+', learned from live Google Flights checks on this route.</div>':'')
  +'<div class="inl"><label class="lbl">My target for '+esc(m.city)+' ('+(S.mode==='adult'?'per person':'total')+')</label><input type="number" inputmode="numeric" data-act="dtarget" data-k="'+esc(k)+'" value="'+(own?Math.round(cx(dv(own))):'')+'" placeholder="budget"></div>'
  +'<div class="inl">'+(w&&wi<0?(S.watch.some(x=>x.from===w.from&&x.to===w.to)?'<span class="muted small">\u2b50 In your watchlist</span>':'<button class="btn sm" data-act="addwq" data-f="'+esc(w.from)+'" data-t="'+esc(w.to)+'">\u2b50 Add to watchlist</button>'):w?'<button class="btn sm danger" data-act="rmw" data-i="'+wi+'">Remove from watchlist</button>':'<button class="btn sm ghost" data-act="hide" data-k="'+esc(k)+'">'+(hid?'Unhide':'Hide')+'</button><button class="btn sm ghost" data-act="addwk" data-k="'+esc(k)+'">\u2b50 Add to watchlist</button>')+'</div>'
- +'<div class="muted small" style="margin-top:8px">Visa: '+esc(m.visa)+'</div></details></div></details>'}
+ +'<div class="muted small" style="margin-top:8px">Visa: '+esc(m.visa)+(m.group==='intl'?' <a href="#" data-act="vinfo" data-k="'+esc(k)+'">Requirements</a>':'')+'</div></details></div></details>'}
+const VNEED={free:['Passports valid 6+ months','Return ticket and hotel booking','UAE residence (Emirates ID) for the trip back'],
+ voa:['Passports valid 6+ months','UAE residence valid 3\u20136+ months','Return ticket, hotel booking, card or cash for the fee'],
+ evisa:['Apply online before you travel: passport scan + photo for each of you','UAE residence / Emirates ID copy (often valid 3+ months)','Return ticket and hotel booking'],
+ check:['Rules change or reports conflict: confirm before booking','Passports valid 6+ months, UAE residence valid 6+ months','Return ticket and hotel booking'],
+ hard:['Apply weeks ahead; may need an appointment and fingerprints','Bank statements, salary or employer letter','Travel insurance, hotel and flight bookings','UAE residence valid 3+ months after the trip']};
+function openVisa(k){const m=D.dests[k];if(!m)return;const fee=visaOf(k),bad=vBad(k),u=D.visa_links[m.country];
+ $('#sheet').innerHTML='<div class="shb" role="dialog" aria-modal="true" aria-label="Visa requirements"><div class="row"><b>\uD83D\uDEC2 '+esc(m.city)+(m.country!==m.city?', '+esc(m.country):'')+'</b><button class="btn sm ghost" data-act="vclose" aria-label="Close">\u2715</button></div>'
+ +'<div class="muted small">For Indian passports with UAE residence</div>'
+ +'<div class="vst v-'+(bad?'bad':m.tier)+'">'+esc(D.tiers[m.tier]||m.tier)+(bad&&m.tier!=='hard'?' \u00b7 high fee':'')+'</div><p>'+esc(m.visa)+'</p>'
+ +'<div class="small"><b>Fee:</b> '+(fee?'about '+fmt(fee)+' each \u00b7 up to '+fmt(fee*PAX)+' for '+PAX:(m.tier==='free'?'none known':'see the official site'))+'</div>'
+ +'<div class="small" style="margin-top:8px"><b>Usually needed</b></div><ul>'+(VNEED[m.tier]||VNEED.check).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+ +'<div class="links">'+(u?'<a class="bk pri" href="'+esc(u)+'" target="_blank" rel="noopener">Official site \u2197</a>':'')
+ +'<a class="bk" href="https://www.google.com/search?q='+encodeURIComponent(m.country+' tourist visa requirements Indian passport UAE resident')+'" target="_blank" rel="noopener">Latest rules \u2197</a></div>'
+ +'<div class="muted small" style="margin-top:10px">A guide only. Rules change: check the official site before you book.</div></div>';
+ $('#sheet').className='on';const c=$('#sheet .btn');if(c)c.focus({preventScroll:true})}
+function closeVisa(){$('#sheet').className='';$('#sheet').innerHTML=''}
 
 function addRouteForm(){const froms=['UAE'].concat(UAE.filter(c=>c!=='DWC'&&c!=='FJR'),Object.keys(D.places).filter(c=>!isU(c)));
  const tos=['UAE'].concat(Object.keys(D.places));
@@ -1826,7 +1900,7 @@ function renderList(){
  const W=S.watch.map((w,i)=>{const l=OFF.filter(x=>inW(x,w)&&pass(x)).sort((a,b)=>fam(a)-fam(b));return{w:w,i:i,l:l,b:l[0],tr:l[0]?trend(l[0].k):null}})
   .sort((a,b)=>(a.b?fam(a.b):9e9)-(b.b?fam(b.b):9e9));
  const rest=OFF.filter(x=>!anyW(x)&&pass(x)&&(F.showHidden||S.hidden.indexOf(x.k)<0)&&F.tiers.indexOf((D.dests[x.k]||{}).tier)>=0);
- let rows=rowsFor(rest);if(F.below)rows=rows.filter(r=>hit(r.k,r.b));
+ let rows=rowsFor(rest);const isH=k=>(D.dests[k]||{}).tier==='hard',vh=rows.filter(r=>isH(r.k)&&hit(r.k,r.b));rows=rows.filter(r=>!isH(r.k));if(F.below)rows=rows.filter(r=>hit(r.k,r.b));
  const DL=D.deals||{},topR=rows.filter(r=>hit(r.k,r.b)||(DL[r.k]&&!isNear(r.k))).sort((a,b)=>(DL[b.k]?1:0)-(DL[a.k]?1:0)||fam(a.b)-fam(b.b)).slice(0,5);
  const low=rows.filter(r=>topR.indexOf(r)<0),s1=low.filter(r=>!isNear(r.k)),s2=low.filter(r=>isNear(r.k));
  const hits=rows.filter(r=>hit(r.k,r.b)).length+W.filter(r=>r.b&&hit(r.b.k,r.b)).length;
@@ -1834,15 +1908,17 @@ function renderList(){
  const wc=W.map(r=>r.b?card(r,r.w,r.i):'<div class="card nodata"><div class="row"><div><div class="city">'+esc(place(r.w.from))+' \u2192 '+esc(place(r.w.to))+'</div><div class="meta">No fares match your filters yet'+(D.demo?'':': widen the filters, or Save and run a new search')+'.</div></div><button class="btn sm danger" data-act="rmw" data-i="'+r.i+'">Remove</button></div></div>').join('');
  $('#list').innerHTML=(topR.length?'<h2 class="sec"><span>\uD83C\uDFC6 Best deals now</span><span class="muted small">tap a row to book</span></h2>'+topR.map(r=>card(r)).join(''):'')+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">No routes yet: add one below.</div>')+alertPanel(rest)
  +'<h2 class="sec"><span>\u2708\ufe0f Section 1 \u00b7 Main deals</span><span class="muted small">'+s1.length+' destinations</span></h2>'+(s1.length?s1.map(r=>card(r)).join(''):'<div class="empty">No fares match. Loosen the filters.</div>')
+ +(vh.length?'<h2 class="sec"><span>\uD83D\uDEC2 In budget, but hard visa</span><span class="muted small">no alerts for these</span></h2>'+vh.map(r=>card(r)).join(''):'')
  +'<h2 class="sec"><span>\uD83C\uDFDC\ufe0f Section 2 \u00b7 Near / GCC</span><span class="muted small">grey until '+fmt(S.near_target)+' or less for '+PAX+'</span></h2>'+(s2.length?s2.map(r=>card(r)).join(''):'<div class="empty">Nothing more here with the current filters.</div>')+nearManager()
  +'<div class="note"><b>est.</b> = cached fare for 1 adult \u00d7 '+M.toFixed(1)+' (child \u2248 '+Math.round((M-D.adults)/Math.max(NK,1)*100)+'% of adult), corrected per route by what live checks found.'+(S.true_cost?' <b>True cost</b> adds a checked bag each way on low-cost airlines and visa fees (estimates).':'')+' <b>LIVE</b> = checked on Google Flights for exactly '+D.adults+' adults + '+NK+' child. Per person = adult fare. Always confirm on Google Flights / Skyscanner before booking. Visa notes are a guide only.</div>'+credit();
  const nm=$('#nearmgr');if(nm)nm.addEventListener('toggle',()=>LS.set('fft-nopen',nm.open));const ap=$('#alp');if(ap)ap.addEventListener('toggle',()=>LS.set('fft-aopen',ap.open));fillCals()}
 function alertPanel(rest){const lim=k=>{const t=+S.targets.dest[k]||(isNear(k)?+S.near_target:0);return t?Math.min(t,S.alert_max):S.alert_max};
  const on=S.push.subs.length&&D.push_server;
- const sg=rowsFor(rest.filter(x=>(D.dests[x.k]||{}).group!=='to_uae'&&x.k.indexOf('q:')!==0)).filter(r=>!isNear(r.k)||hit(r.k,r.b)).slice(0,6);
- return'<details class="panel alp" id="alp"'+(LS.get('fft-aopen',false)?' open':'')+'><summary>\uD83D\uDD14 Alerts & routes <span class="muted">'+S.watch.length+' route'+(S.watch.length===1?'':'s')+' \u00b7 '+fmt(S.alert_max)+' or less'+(on?'':' \u00b7 off')+'</span></summary><div class="muted small" style="margin-top:6px">Alert me only for these routes, when the total for '+PAX+' is at or below:</div>'
- +'<div class="inl"><label class="lbl" for="almax">'+SYM()+'</label><input id="almax" type="number" inputmode="numeric" data-act="almax" value="'+Math.round(cx(S.alert_max))+'" style="max-width:110px"><span class="small '+(on?'ok':'muted')+'">'+(on?'\u2713 Notifications on':'Notifications are off: turn on in \u2699\ufe0f Settings')+'</span></div>'
+ const sg=rowsFor(rest.filter(x=>(D.dests[x.k]||{}).group!=='to_uae'&&x.k.indexOf('q:')!==0)).filter(r=>!vBad(r.k)&&(!isNear(r.k)||hit(r.k,r.b))).slice(0,6);
+ return'<details class="panel alp" id="alp"'+(LS.get('fft-aopen',false)?' open':'')+'><summary>\uD83D\uDD14 Alerts & routes <span class="muted">'+S.watch.length+' route'+(S.watch.length===1?'':'s')+' \u00b7 '+fmt(S.alert_max)+' or less'+(on?'':' \u00b7 off')+'</span></summary><div class="muted small" style="margin-top:6px">Alert me when the round trip for '+PAX+' is at or below this, nonstop or 1 stop (max '+R().max_layover_hours+' h layover):</div>'
+ +'<div class="inl"><label class="lbl" for="almax">'+SYM()+'</label><input id="almax" type="number" inputmode="numeric" data-act="almax" value="'+Math.round(cx(S.alert_max))+'" style="max-width:110px"><span class="small '+(on?'ok':'muted')+'">'+(on?'\u2713 Notifications on':'Notifications are off: turn on in \u2699\ufe0f Settings')+'</span></div>'+(+S.budget.family<+S.alert_max?'<div class="muted small" style="margin:4px 0 6px">Your budget is lower, so alerts start at '+fmt(S.budget.family)+'.</div>':'')
  +'<div class="chips wrap">'+S.watch.map((w,i)=>'<button class="chip sm on" data-act="rmw" data-i="'+i+'" aria-label="Remove '+esc(pn(w.from)+' to '+pn(w.to))+'">'+esc(pn(w.from))+' \u2192 '+esc(pn(w.to))+' \u2715</button>').join('')+'</div>'
+ +'<div class="inl">'+chipT('super','\uD83D\uDD25 Super deals elsewhere: '+(S.alert_super!==false?'on':'off'),S.alert_super!==false)+'<span class="muted small">Easy-visa places that suddenly drop to this price</span></div>'
  +(sg.length?'<div class="lbl" style="margin-top:10px">\uD83D\uDCA1 Suggested: cheapest now for '+PAX+'. Tap to add</div><div class="chips wrap">'+sg.map(r=>'<button class="chip sm" data-act="addwk" data-k="'+esc(r.k)+'">\uFF0B '+esc(dname(r.k))+' '+fmt(fam(r.b))+(fam(r.b)<=lim(r.k)?' \u2713':'')+'</button>').join('')+'</div>':'')
  +(dirty?'<div class="muted small" style="margin-top:8px">Tap <b>Save</b> (top right) so the cloud scans use your changes.</div>':'')+addRouteForm()+'</details>'}
 let SB=Object.assign({uae:true,rev:false,uaeCode:'',dest:''},LS.get('fft-sb',{})),SQ=null;
@@ -1927,7 +2003,7 @@ function schoolPanel(){return'<h2>\uD83C\uDF92 School holidays</h2><div class="p
  +S.school.map((h,i)=>'<div class="inl"><input type="text" data-act="schn" data-i="'+i+'" value="'+esc(h.name)+'" style="max-width:140px"><input type="date" data-act="schf" data-i="'+i+'" value="'+esc(h.from)+'" style="max-width:150px"><input type="date" data-act="scht" data-i="'+i+'" value="'+esc(h.to)+'" style="max-width:150px"><button class="btn sm danger" data-act="schrm" data-i="'+i+'">\u2715</button></div>').join('')
  +'<div class="inl"><button class="btn sm" data-act="schadd">+ Add a break</button><button class="btn sm ghost" data-act="schreset">Reset to UAE 2026\u201327</button></div></div>'}
 function pushPanel(){const P=S.push,sup=!!SWREG&&'PushManager'in window&&'Notification'in window,mine=LS.get('fft-mysub',''),on=!!mine&&P.subs.some(x=>x.endpoint===mine),priv=LS.get('fft-vapid-priv',''),gh=GH.repo&&GH.token;
- let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> for your \u2b50 priority routes at '+fmt(S.alert_max)+' or less for '+PAX+' (route, total price, dates + dashboard link). Free Web Push: no extra app.</div>';
+ let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> when a round trip for '+PAX+' is '+fmt(S.alert_max)+' or less, nonstop or 1 short stop: your \u2b50 priority routes'+(S.alert_super!==false?' and \uD83D\uDD25 super deals to easy-visa places':'')+'. Free Web Push: no extra app.</div>';
  if(!sup){h+='<div class="note" style="margin:10px 0 0">'+(IOS&&!STANDALONE?'<b>iPhone:</b> open this page in <b>Safari</b> \u2192 Share \u2192 <b>Add to Home Screen</b>. Then open <b>Aviral Flights</b> from the Home Screen and come back here (iOS 16.4+).':(location.protocol!=='https:'?'Push needs the GitHub Pages (https) link of this dashboard.':'This browser does not support Web Push.'))+'</div></div>';return h}
  h+='<table style="margin-top:8px"><tr><td>This device</td><td class="n">'+(on?'<span class="ok">\u2713 on</span>':'<span class="muted">off</span>')+'</td></tr>'
  +'<tr><td>Devices signed up</td><td class="n">'+P.subs.length+'</td></tr>'
@@ -1953,12 +2029,12 @@ async function pushOn(){try{if(!(GH.repo&&GH.token)){toast('Connect GitHub first
  toast('\uD83D\uDD14 Push is on for this '+devName()+' \u2713',5000)}catch(e){toast('Could not enable push: '+e.message,8000)}}
 async function pushOff(){try{const mine=LS.get('fft-mysub','');const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
  S.push.subs=S.push.subs.filter(x=>x.endpoint!==mine&&(!sub||x.endpoint!==sub.endpoint));LS.set('fft-mysub','');touch();await sync();render();toast('Push turned off on this device')}catch(e){toast(e.message,6000)}}
-function exportS(){return{version:3,saved_at:S.saved_at||new Date().toISOString(),alert_max:+S.alert_max||D.defaults.alert_max,push:S.push,true_cost:!!S.true_cost,visa:S.visa,school:S.school,mode:S.mode,budget:S.budget,targets:S.targets,hidden:S.hidden,near:S.near,near_v:2,near_target:+S.near_target||D.defaults.near_target,watch:S.watch,drop_pct:S.drop_pct,rules:S.rules}}
+function exportS(){return{version:3,saved_at:S.saved_at||new Date().toISOString(),alert_max:+S.alert_max||D.defaults.alert_max,alert_super:S.alert_super!==false,push:S.push,true_cost:!!S.true_cost,visa:S.visa,school:S.school,mode:S.mode,budget:S.budget,targets:S.targets,hidden:S.hidden,near:S.near,near_v:2,near_target:+S.near_target||D.defaults.near_target,watch:S.watch,drop_pct:S.drop_pct,rules:S.rules}}
 function renderSettings(){const r=R(),where=SRV?'Connected to the tracker on this device: Save and Search work directly.':(GH.repo&&GH.token?'GitHub connected: Save commits settings.json; Search starts the GitHub workflow.':'Offline file: Save copies your settings so you can paste them into settings.json.');
  $('#body').innerHTML='<h2>Alerts</h2><div class="panel"><div class="inl" style="justify-content:space-between;margin:0"><span>Alerts follow my Deals filters</span>'+chipT('rules',r.use_for_alerts?'On':'Off',r.use_for_alerts)+'</div>'
  +'<div class="muted small" style="margin-top:6px">'+(r.use_for_alerts?'Alerting on '+(r.weekdays.length===7?'any day':r.weekdays.map(i=>WD[i]).join('/'))+', '+r.min_days+'\u2013'+r.max_days+' day trips, '+(r.direct_only?'direct only':'layover \u2264 '+r.max_layover_hours+' h')+(r.hide_low_cost?', no low-cost':'')+(r.hidden_airlines.length?', '+r.hidden_airlines.length+' airlines hidden':'')+'.':'Off: alerts use the script defaults.')+'</div>'
  +'<div class="inl"><label class="lbl">\uD83D\uDD25 DEAL = at least</label><input type="number" inputmode="numeric" data-act="drop" value="'+S.drop_pct+'" style="max-width:80px"> <span class="muted small">% below the 30-day average, or that much cheaper than the previous scan</span></div>'
- +'<div class="muted small" style="margin-top:6px">Push only for your \u2b50 priority routes, when the total for '+PAX+' is \u2264 '+fmt(S.alert_max)+' (change it on the Deals tab). \uD83D\uDD25 DEALs elsewhere show in the app only. The same fare is not pushed again for 7 days unless it gets 3%+ cheaper.</div></div>'
+ +'<div class="muted small" style="margin-top:6px">Push for your \u2b50 priority routes'+(S.alert_super!==false?', and \uD83D\uDD25 super deals to easy-visa places,':'')+' when the total for '+PAX+' is \u2264 '+fmt(S.alert_max)+', nonstop or 1 short stop (change it on the Deals tab). The same fare is not pushed again for 7 days unless it gets 3%+ cheaper.</div></div>'
  +pushPanel()+schoolPanel()
  +'<h2>Sync</h2><div class="panel"><div class="small">'+where+'</div>'
  +'<div class="grid"><div class="ctl full"><label>GitHub repository (owner/name)</label><input type="text" id="ghrepo" value="'+esc(GH.repo)+'" placeholder="yourname/flight-deals" autocapitalize="off" autocorrect="off"></div>'
@@ -2021,6 +2097,7 @@ function act(a,ds,el){const r=R();switch(a){
  case'air':tog(r.hidden_airlines,ds.v);touch();renderDeals();break;
  case'maxPrice':F.maxPrice=el.value?toFam(ux(+el.value)):0;saveF();renderDeals();break;
  case'month':F.month=el.value;saveF();renderDeals();break;
+ case'vinfo':openVisa(ds.k);break;case'vclose':closeVisa();break;case'super':S.alert_super=S.alert_super===false;touch();render();break;
  case'tier':tog(F.tiers,ds.v);saveF();renderDeals();break;
  case'below':F.below=!F.below;saveF();renderDeals();break;
  case'showHidden':F.showHidden=!F.showHidden;saveF();renderDeals();break;
@@ -2065,7 +2142,8 @@ function act(a,ds,el){const r=R();switch(a){
 function rerender(){if(TAB==='deals')renderList();else render()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;e.preventDefault();act(b.dataset.act,b.dataset,b)});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.act&&t.dataset.act!=='q')act(t.dataset.act,t.dataset,t)});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='sbdest'||e.target.id==='sbuae')){e.preventDefault();doSearch()}});
+document.addEventListener('click',e=>{if(e.target.id==='sheet')closeVisa()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVisa();if(e.key==='Enter'&&e.target&&(e.target.id==='sbdest'||e.target.id==='sbuae')){e.preventDefault();doSearch()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='sbdest'){SB.dest=t.value;LS.set('fft-sb',SB)}if(t.id==='sbuae'){SB.uaeCode=t.value;LS.set('fft-sb',SB)}if(!t.dataset)return;if(t.dataset.act==='q'){clearTimeout(qT);qT=setTimeout(()=>{F.q=t.value;saveF();renderList()},250)}
  if(t.dataset.act==='lay'){const l=$('#laylbl');if(l)l.textContent='Max layover: '+t.value+' h'}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&(d.classList.contains('more')||d.classList.contains('rowc'))){if(d.open){OPEN.add(d.dataset.k);fillCals()}else OPEN.delete(d.dataset.k)}},true);
@@ -2137,6 +2215,7 @@ def clean_settings(s):
         "hidden": [str(x)[:40] for x in (s.get("hidden") or [])][:300],
         "drop_pct": num(s.get("drop_pct"), 100) or CONFIG["alert_drop_pct"],
         "alert_max": num(s.get("alert_max")) or CONFIG["alert_max_total"],
+        "alert_super": s.get("alert_super") is not False and CONFIG["alert_super"],
     }
     if (s.get("version") or 0) < 3 and out["drop_pct"] == 10:  # old default -> new DEAL rule (15%)
         out["drop_pct"] = CONFIG["alert_drop_pct"]
@@ -2266,23 +2345,56 @@ def detect_deal(k, price, state, today=None):
 
 def alert_limit(key, settings):
     """Family total at or below which a priority route is pushed (its own target or the Near / GCC price if lower)."""
-    mx = float((settings or {}).get("alert_max") or CONFIG["alert_max_total"])
+    st = settings or {}
+    mx = min(float(st.get("alert_max") or CONFIG["alert_max_total"]),
+             float((st.get("budget") or {}).get("family") or CONFIG["budget_family"]))
     own = (((settings or {}).get("targets") or {}).get("dest") or {}).get(key)
     if own:
         return min(mx, float(own))
     return min(mx, target_for(key, None, settings)) if is_near(key, settings) else mx
 
 
+TIERS = {}
+
+
+def visa_hard(o, settings=None):
+    """Visa is hard to get, or its fee is high: such places are never pushed as super deals."""
+    if not TIERS:
+        TIERS.update({d[0]: d[3] for d in INTERNATIONAL_DESTINATIONS})
+    return o["group"] == "intl" and (TIERS.get(o["dest_query"], o.get("tier")) == "hard" or
+                                     visa_fee_aed(o["dest_query"], settings) >= CONFIG["visa_high_usd"] * CONFIG["usd_to_currency"])
+
+
+def short_trip_time(o):
+    """Nonstop, or at most alert_max_stops each way with a short layover."""
+    return (max(o.get("stops_out") or 0, o.get("stops_back") or 0) <= CONFIG["alert_max_stops"] and
+            max(o.get("lay_out") or 0, o.get("lay_back") or 0) <= CONFIG["max_layover_hours"] * 60)
+
+
+def pick_fare(lst, settings, limit):
+    """Cheapest comfortable fare within the limit; the nonstop one if it costs only a little more."""
+    ok = [x for x in lst if short_trip_time(x) and cost_for_budget(x, settings) <= limit]
+    if not ok:
+        return None
+    best = min(ok, key=lambda x: cost_for_budget(x, settings))
+    top = cost_for_budget(best, settings) * (1 + CONFIG["nonstop_bonus_pct"] / 100.0)
+    direct = [x for x in ok if not (x.get("stops_out") or x.get("stops_back")) and cost_for_budget(x, settings) <= top]
+    return min(direct, key=lambda x: cost_for_budget(x, settings)) if direct else best
+
+
 def find_alerts(by_dest, state, settings):
-    """Alerts ONLY for priority (watchlist) routes at or below the alert price for the whole family.
-    The same fare is pushed again only after realert_days, or when it gets 3%+ cheaper.
-    DEALs elsewhere are shown in the dashboard, not pushed.
+    """Alerts for the family total at or below the alert price:
+    - priority (watchlist) routes, always;
+    - super deals elsewhere (easy visa only): a fare that just dropped to that price.
+    Only nonstop or 1 short stop. The same fare is pushed again only after realert_days,
+    or when it gets 3%+ cheaper. Other DEALs are shown in the dashboard only.
     Returns ([(offer, reason)], {key: deal reason})."""
     watch = (settings or {}).get("watch")
     watch = CONFIG["watchlist"] if watch is None else watch
     hidden = set((settings or {}).get("hidden") or [])
     today = today_gst()
     sent = state.setdefault("alerted", {})
+    old_best = state.get("best") or {}
     alerts, deals, new_best = [], {}, {}
     for k, lst in by_dest.items():
         o = lst[0]
@@ -2292,8 +2404,14 @@ def find_alerts(by_dest, state, settings):
             deals[k] = deal
         new_best[k] = {"price": price, "dep": str(o["dep"]), "ret": str(o["ret"]), "seen": str(today)}
         limit = alert_limit(k, settings)
-        o = next((x for x in lst if in_watch(x, watch)), None)  # cheapest fare on a priority route
-        if k in hidden or not o or cost_for_budget(o, settings) > limit:
+        if k in hidden:
+            continue
+        o, sup = pick_fare([x for x in lst if in_watch(x, watch)], settings, limit), False
+        if not o and (settings or {}).get("alert_super", CONFIG["alert_super"]) and not visa_hard(lst[0], settings):
+            was = (old_best.get(k) or {}).get("price")
+            if deal or (was and was > limit):
+                o, sup = pick_fare(lst, settings, limit), True
+        if not o:
             continue
         last = sent.get(k) or {}
         fresh = (not last or effective_price(o) <= last.get("price", 9e9) * 0.97 or
@@ -2301,7 +2419,7 @@ def find_alerts(by_dest, state, settings):
                  (today - dt.date.fromisoformat(last.get("date", "2000-01-01"))).days >= CONFIG["realert_days"] or
                  (deal and not last.get("deal")))
         if fresh:
-            alerts.append((o, (deal + " \u00b7 " if deal else "") + "under your %s alert price%s" % (
+            alerts.append((o, (deal + " \u00b7 " if deal else "DEAL: just dropped \u00b7 " if sup else "") + "under your %s alert price%s" % (
                 money(limit), " (incl. bags + visa)" if (settings or {}).get("true_cost") else "")))
             sent[k] = {"price": effective_price(o), "date": str(today), "deal": bool(deal)}
     for k, v in (state.get("best") or {}).items():  # keep destinations that had no fares this run
