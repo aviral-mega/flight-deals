@@ -17,7 +17,7 @@ Rules it applies (all editable in the dashboard):
 * **Budget:** a total of **AED 2,500** for the family, or **AED 900 per person**.
 
 ### How the scan works
-1. **08:00 full scan:** for every route (≈200 airport pairs, plus your watchlist) and **each of the next 10 months**, it asks Travelpayouts for the cheapest **round trips** and the cheapest **one-way fares per day, each direction** (≈6,100 free calls, ≈12 min; paced under the 600-a-minute limit, no daily cap).
+1. **08:00 full scan:** for every route (≈220 airport pairs, plus your watchlist) and **each of the next 10 months**, it asks Travelpayouts for the cheapest **round trips** and the cheapest **one-way fares per day, each direction** (≈6,100 free calls, ≈12 min; paced under the 600-a-minute limit, no daily cap).
    **15:00 / 23:00 / Scan now (light scan):** re-fetches the next 2–3 months for every route, plus all months for watchlist and DEAL routes (≈1,500 calls, 3 min). Later months reuse the morning's fares.
    **✂️ Hacker fares:** cheap one-way legs are paired into trips (often two airlines, e.g. out on Air India Express, back on Air Arabia). From the UAE, the return may land at a different UAE airport (out DXB, back SHJ).
    * Trip length **5–10 days** as standard.
@@ -180,7 +180,7 @@ Every trip is one small row; tap it for booking links, dates and price history. 
    * Use **+ Add route** to add any origin → destination (airport code or `UAE`), and **Remove** to drop one. Routes outside the built-in list are scanned from the next search.
    * A route in the watchlist appears only there, never again in the sections below.
 2. **✈️ Section 1 · Main deals**: India, Georgia, Central Asia, Asia, Africa, Egypt and so on.
-3. **🏜️ Section 2 · Near / GCC**: Oman, Saudi Arabia, Bahrain, Qatar and Jordan. **Manage Section 2** moves any city or whole country between the two sections.
+3. **🏜️ Section 2 · Near / GCC**: Bahrain, Qatar, Kuwait, Oman (Muscat, Salalah) and Saudi Arabia (Riyadh, Jeddah, Dammam, Medina, Abha, AlUla). These short trips should be cheap, so they stay **grey** until the total for 3 is **AED 1,200 or less** (change it in Manage Section 2); then they turn green and join 🏆 Best deals. **Manage Section 2** moves any city or whole country between the two sections.
 
 **Controls (⚙️ Filters & budget)**
 * **Budget:** total for 3 and/or per person. Cards within budget get a green ✓. (Phone alerts use the separate **🔔 Alerts & routes** price.)
