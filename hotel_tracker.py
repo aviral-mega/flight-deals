@@ -17,6 +17,8 @@ import math
 import os
 import re
 import statistics
+import unicodedata
+import gzip
 import time
 import urllib.parse
 import urllib.request
@@ -152,6 +154,57 @@ def catalogue(old):
     return H if len(H) >= 0.6 * len(old) else old
 
 
+EMIRATES = (("dubai",), ("abu", "dhabi"), ("sharjah",), ("ajman",), ("fujairah",), ("ras", "khaimah"), ("umm", "quwain"), ("ain",), ("khorfakkan",))
+BOOKING_NAMES = {"bm beach hotel": "bin-majid-beach-hotel"}
+
+
+def booking_pages(cat):
+    """Add each hotel's own Booking.com page (h["bk"]), matched by name in the public list of hotel pages."""
+    def get(u):
+        return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=40).read()
+
+    def read(u):
+        return re.findall(r"hotel/ae/([^./]+)", gzip.decompress(get(u)).decode("utf-8", "replace"))
+    try:
+        files = re.findall(r"<loc>([^<]*hotel-en-gb\.[^<]*)</loc>", get("https://www.booking.com/sitembk-hotel-index.xml").decode())
+        with cf.ThreadPoolExecutor(4) as ex:
+            slugs = sorted({s for L in ex.map(read, files) for s in L})
+    except Exception as e:
+        log("  Booking.com pages: not updated (%s)" % str(e)[:80])
+        return False
+    match_pages(cat, slugs)
+    log("  Booking.com pages: %d in the UAE, %d hotels matched" % (len(slugs), sum(1 for h in cat.values() if h.get("bk"))))
+    return len(slugs) > 1000
+
+
+def match_pages(cat, slugs):
+    skip = {"the", "hotel", "hotels", "by", "and", "amp", "a", "an", "at", "al", "ihg", "marriott", "uae"} | {w for e in EMIRATES for w in e}
+
+    def words(n):
+        n = "".join(c for c in unicodedata.normalize("NFKD", n.lower()) if not unicodedata.combining(c))
+        return re.sub(r"[^a-z0-9]+", " ", re.sub(r"['\u2019]", "", n)).split()
+
+    def places(w):
+        return {e for e in EMIRATES if all(x in w for x in e)}
+    by, names = {}, {}
+    for s in slugs:
+        w = words(re.sub(r"(?<=[a-z])\d$", "", s))
+        by.setdefault(frozenset(w) - skip, []).append((s, places(w)))
+    for h in cat.values():
+        names.setdefault(frozenset(words(h["n"])) - skip, []).append(h)
+    for key, hs in names.items():
+        for h in hs:
+            h.pop("bk", None)
+            mine = places(words(h["n"] + " " + h["a"]))
+            L = [(s, e) for s, e in by.get(key, []) if key and e <= mine]
+            named = [x for x in L if x[1]]
+            pick = named or (L if len(hs) == 1 else [])  # a page without a place name fits only a one-off hotel
+            if pick and (len(pick) == 1 or len({frozenset(words(x[0])) - {"dubai", "hotel"} for x in pick}) == 1):
+                h["bk"] = min((x[0] for x in pick), key=len)
+            if h["n"].lower() in BOOKING_NAMES and BOOKING_NAMES[h["n"].lower()] in slugs:
+                h["bk"] = BOOKING_NAMES[h["n"].lower()]
+
+
 def shortlist(cat):
     """Well-rated real hotels, most reviewed first."""
     L = [k for k, h in cat.items() if h["r"] >= CFG["min_rating"] and h["c"] >= CFG["min_reviews"] and h["t"] not in SKIP_TYPES]
@@ -172,22 +225,34 @@ def dates_for(today, months, nth, tuesday=False):
     return sorted(set(out))
 
 
-def best_rate(rates):
-    """(AED per night, site, [[site, AED]...]) without obviously wrong rates (e.g. day-use or per-hour)."""
+# Well-known booking sites and hotel chains. Other sites only help to check that a price is real.
+KNOWN_SITES = {"booking.com", "agoda.com", "trip.com", "expedia.com", "hotels.com", "makemytrip.com", "goibibo.com", "official site",
+               "radissonhotels.com", "steigenberger.com", "fourpoints.com", "tributeportfolio", "aloft.com", "sheraton.com",
+               "marriott.com", "hilton.com", "ihg.com", "accor.com", "rotana.com", "wyndham.com", "hyatt.com"}
+LOOSE = set()  # favourites: show whatever price there is
+
+
+def best_rate(rates, loose=False):
+    """(AED per night, site, [[site, AED]...]) of the cheapest well-known site, or None when the price looks wrong:
+    at least 3 sites must ask about the same (day-use, hourly or mixed-up listings are far below the rest)."""
     L = sorted((float(r["rate"]) + float(r.get("tax") or 0), r.get("name") or r.get("code") or "") for r in rates or [] if r.get("rate"))
     if not L:
         return None
     if len(L) >= 3:
         med = statistics.median(p for p, _ in L)
         L = [x for x in L if x[0] >= 0.6 * med]
-    A = [[n, round(p * USD)] for p, n in L]
+    A = [[n, round(p * USD)] for p, n in L if n.lower() in KNOWN_SITES]
+    if not A and loose:
+        A = [[n, round(p * USD)] for p, n in L]
+    if not A or (not loose and sum(1 for p, _ in L if round(p * USD) <= 1.5 * A[0][1]) < 3):
+        return None
     return A[0][1], A[0][0], A[:4]
 
 
 def price(job):
     k, d = job
     r = api("rates", hotel_key=k, chk_in=str(d), chk_out=str(d + dt.timedelta(days=1)))
-    return k, d, (None if r is None else best_rate(r.get("rates")) or ()), r is None
+    return k, d, (None if r is None else best_rate(r.get("rates"), k in LOOSE) or ()), r is None
 
 
 def run_jobs(jobs, st, today, label):
@@ -294,7 +359,7 @@ def write_page(st, cat, S, path):
         n = 10 if k in fav else 4
         off = sorted({o[0]: o for o in fri[:n] + [o for o in off if o not in fri][:n]}.values(), key=lambda x: (x[1], x[0]))
         H[k] = {"o": off, "h": (st["history"].get(k) or [])[-60:]}
-    names = [[k, h["n"], h["a"], h["b"], h["r"], h["c"], h["u"].split("Hotel_Review-")[-1], h.get("g") or "c"] for k, h in cat.items()
+    names = [[k, h["n"], h["a"], h["b"], h["r"], h["c"], h["u"].split("Hotel_Review-")[-1], h.get("g") or "c", h.get("bk") or ""] for k, h in cat.items()
              if k in H or k in fav or (h["r"] >= 3.5 and h["c"] >= 25 and h["t"] not in ("Condominium", "Limited Service Property"))]
     data = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "budget": CFG["budget"],
             "bf": CFG["budget_breakfast"], "max": CFG["good_deal_max"], "rmax": CFG["resort_max"], "fav": resolve(clean({})["fav"], cat),
@@ -314,6 +379,11 @@ def scan(args):
     S = clean(settings.get("hotels"))
     if not any("g" in h for h in st["catalogue"].values()) or str(today - dt.timedelta(days=7)) >= st.get("cat_date", ""):
         st["catalogue"], st["cat_date"] = catalogue(st["catalogue"]), str(today)
+        st.pop("bk_date", None)
+    if st.get("v") != 2:  # prices saved before the well-known-site rule
+        st.update(v=2, prices={}, best={}, history={}, checked={})
+    if str(today - dt.timedelta(days=7)) >= st.get("bk_date", "") and booking_pages(st["catalogue"]):
+        st["bk_date"] = str(today)
     for h in st["catalogue"].values():  # older lists called every hotel by the coast a beach hotel
         if h.get("g") == "bh" and "beach" not in h["n"].lower():
             h["g"] = "nb"
@@ -337,6 +407,7 @@ def scan(args):
     st["checked"] = {k: v for k, v in st["checked"].items() if v >= str(today - dt.timedelta(days=9))}
     nth = today.toordinal() % 4
     fav = [f["k"] for f in S["fav"] if f["k"]]
+    LOOSE.update(fav)
 
     def cheap_first(n):
         L = [(cheapest(st, k)[0], k) for k in st["prices"] if k in cat and k not in fav and cheapest(st, k)]

@@ -90,6 +90,7 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 - Once a day, with the morning scan, every signed-up phone gets one summary push: best flights, priority routes and hotels (Settings → Notifications → Morning summary).
 - Push alerts: a favourite at or below its target, or a hotel rated 4.2+ that drops into the budget.
 - Source: Xotelo (free, no key, unofficial). It gives room prices for 2 adults only, with no breakfast, child or tax details, so confirm on the booking site: links open Google Hotels with the date and family filled in (Booking.com search links open an empty page).
+- Only well-known booking sites count, and at least 3 sites must ask about the same price (favourites always show). Hotels found in Booking.com's public page list also get a button to their own page
 - Flight links carry the airports, dates, family and the currency picked in the app (AED or INR).
 - Labels (beach hotel, beach resort, desert resort, resort, near the beach, city) come from the name and map position.
 
@@ -207,7 +208,7 @@ The frozen top bar shows when prices were last updated. **Pull down and release*
 * **Trip length**, **month**, **max price**, **visa type**, **search**.
 * **Layover:** "Direct only", or a slider for the maximum layover (1–8 h, estimated from journey time; live checks show the exact layover).
 * **Airlines & baggage:** "Hide low-cost" (fares that may exclude checked bags), or tap any airline to hide it.
-* **Booking:** every card has **Google Flights** and **Skyscanner** buttons that open the exact dates for 2 adults + 1 child. **✂️ Hacker-fare** cards have **Outbound ↗** and **Return ↗** buttons instead: book **two separate one-way tickets** (if the first flight is delayed, the second airline won't rebook you).
+* **Booking:** every card has buttons for well-known sites that open the exact dates for 2 adults + 1 child. **✂️ Hacker-fare** cards have **Outbound ↗** and **Return ↗** buttons instead: book **two separate one-way tickets** (if the first flight is delayed, the second airline won't rebook you).
 * **Thu/Fri and 5–10 days are preferences, not limits:** pick any days and 4–12 days in the filters.
 
 Other tabs:
@@ -259,7 +260,7 @@ Everything else is in the `CONFIG` block at the top of `flight_tracker.py`:
 * `public_holidays`: UAE (AE) and India (IN) holidays used for 🎉 badges, the filter and leave days.
 * `preferred_weekdays`, `near_destinations`, `watchlist`: defaults; the dashboard overrides them.
 * `scan_months`, `horizon_days`, `max_layover_hours`, `min_trip_days`, `max_trip_days`
-* `child_fare_factor`: used for the estimate (0.9 = child pays 90% of an adult fare).
+* `child_fare_factor`: used for the estimate (1.0 = a child pays the adult fare, as on most low-cost airlines).
 * `uae_airports`, `india_origins`, plus the destination lists. Put `#` in front of a line to skip that destination.
 * `digest_weekday`: old weekly push summary (off; the daily email replaces it).
 
@@ -269,7 +270,8 @@ Everything else is in the `CONFIG` block at the top of `flight_tracker.py`:
 
 * **"~AED 2,650 est."** = cheapest cached fare for one adult × 2.9. Cached fares come from real searches in the last few days. They're very good for spotting cheap dates, but a fare can be gone by the time you look, and coverage thins out 6+ months ahead.
 * **"AED 2,780 LIVE · low"** = re-checked on Google Flights for exactly 2 adults + 1 child, round-trip total with taxes, with each outbound layover 4 h or less. "low" is Google's own price rating. Check the return leg's layover on the booking page.
-* Every card has a **Skyscanner** link pre-filled with 2 adults + 1 child, plus Google Flights and Aviasales links. Always confirm the final price there before booking.
+* Every card has buttons for **Trip.com, Booking.com, MakeMyTrip, Google, Skyscanner and Aviasales**, with the dates and 2 adults + 1 child filled in (Russia: Trip.com and Aviasales only). Always confirm the final price there.
+* **Sellers:** best deals and alerts use only fares from well-known sellers and airlines (`KNOWN_SELLERS` in `flight_tracker.py`). Cheaper fares from others are listed under "Cheap, but small sellers".
 * **Visa notes are a guide, not legal advice.** Rules for Indian passports changed a lot in 2026:
   * Thailand cut visa-free stays to 30 days on 15 Sep 2026.
   * Malaysia's visa-free entry was set to end on 31 Dec 2026.
