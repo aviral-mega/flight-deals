@@ -966,7 +966,16 @@ def verify_top(candidates, key, state, log):
 # =============================================================================
 # 7) Links
 # =============================================================================
+RUSSIA = set("MOW SVO DME VKO ZIA LED KZN AER SVX OVB UFA KUF VOG MRV KRR ROV MCX GRV KGD KJA IKT VVO KHV CEK GOJ PEE TJM OMS".split())
+
+
+def is_russia(o):
+    return o["origin"] in RUSSIA or o["dest"] in RUSSIA
+
+
 def link_skyscanner(o):
+    if is_russia(o):  # Skyscanner shows no flights to or from Russia (sanctions)
+        return link_aviasales(o)
     kids = urllib.parse.quote("|".join(str(a) for a in CONFIG["child_ages"]))
     url = "https://www.skyscanner.ae/transport/flights/%s/%s/%s/%s/?adultsv2=%d&cabinclass=economy&rtn=1" % (
         o["origin"].lower(), o["dest"].lower(), o["dep"].strftime("%y%m%d"), o["ret"].strftime("%y%m%d"),
@@ -1425,7 +1434,7 @@ def noscript_html(results):
     for k, (p, a) in sorted(best.items(), key=lambda x: x[1][0])[:60]:
         m = results["dests"].get(k, {})
         o = {"origin": a[1], "dest": a[2], "dep": dt.date.fromisoformat(a[3]), "ret": dt.date.fromisoformat(a[4])}
-        rows.append("<li><b>%s %s</b> %s\u2192%s %s \u00b7 %s %s\u2013%s (%dd) \u00b7 <a href='%s'>Skyscanner</a></li>" % (
+        rows.append("<li><b>%s %s</b> %s\u2192%s %s \u00b7 %s %s\u2013%s (%dd) \u00b7 <a href='%s'>Check price</a></li>" % (
             "LIVE" if a[14] else "~", money(p), e(a[1]), e(a[2]), e(m.get("city", "")), WEEKDAYS[a[6]],
             o["dep"].strftime("%d %b"), o["ret"].strftime("%d %b %y"), a[5], e(link_skyscanner(o))))
     return ("<div style='font:15px -apple-system,sans-serif;padding:16px'><h2>Family Flight Deals</h2>"
@@ -1721,10 +1730,11 @@ const isNear=k=>{const m=D.dests[k];return!!m&&S.near.indexOf(m.dq)>=0};
 function stopsTxt(x){if(!(x.so+x.sb))return'Direct both ways';const l=Math.max(x.lo,x.lb);return'Stops '+x.so+' out / '+x.sb+' back'+(l?' \u00b7 ~'+hm(l)+' layover':'')}
 function ago(iso){if(!iso)return'never';const s=(Date.now()-Date.parse(iso))/1e3;if(s<90)return'just now';if(s<5400)return Math.round(s/60)+' min ago';if(s<129600)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' days ago'}
 const ymd6=s=>s.slice(2,4)+s.slice(5,7)+s.slice(8,10),dm=s=>s.slice(8,10)+s.slice(5,7);
-function sky(x){let u='https://www.skyscanner.ae/transport/flights/'+x.o.toLowerCase()+'/'+x.d.toLowerCase()+'/'+ymd6(x.dep)+'/'+ymd6(x.ret)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=1';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u}
+function sky(x){if(isRU(x))return avia(x);let u='https://www.skyscanner.ae/transport/flights/'+x.o.toLowerCase()+'/'+x.d.toLowerCase()+'/'+ymd6(x.dep)+'/'+ymd6(x.ret)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=1';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u}
 function gow(o,d,day){return'https://www.google.com/travel/flights?hl=en&curr='+CUR+'&q='+encodeURIComponent('Flights from '+o+' to '+d+' on '+day+' one way for '+D.adults+' adults and '+NK+' child')}
-function skyow(o,d,day){let u='https://www.skyscanner.ae/transport/flights/'+o.toLowerCase()+'/'+d.toLowerCase()+'/'+ymd6(day)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=0';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u}
-function goog(x){if(x.lu)return x.lu;if(x.pr)return gow(x.o,x.d,x.dep);return'https://www.google.com/travel/flights?hl=en&curr='+CUR+'&q='+encodeURIComponent('Flights from '+x.o+' to '+x.d+' on '+x.dep+' through '+x.ret+' for '+D.adults+' adults and '+NK+' child')}
+function skyow(o,d,day){if(isRU({o:o,d:d}))return aviaow(o,d,day);let u='https://www.skyscanner.ae/transport/flights/'+o.toLowerCase()+'/'+d.toLowerCase()+'/'+ymd6(day)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=0';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u}
+const RUS=new Set('MOW SVO DME VKO ZIA LED KZN AER SVX OVB UFA KUF VOG MRV KRR ROV MCX GRV KGD KJA IKT VVO KHV CEK GOJ PEE TJM OMS'.split(' ')),isRU=x=>RUS.has(x.o)||RUS.has(x.d),aviaow=(o,d,day)=>'https://www.aviasales.com/search/'+o+dm(day)+d+D.adults+(NK||'');
+function goog(x){if(isRU(x)&&!x.pr)return avia(x);if(x.lu)return x.lu;if(x.pr)return gow(x.o,x.d,x.dep);return'https://www.google.com/travel/flights?hl=en&curr='+CUR+'&q='+encodeURIComponent('Flights from '+x.o+' to '+x.d+' on '+x.dep+' through '+x.ret+' for '+D.adults+' adults and '+NK+' child')}
 const avia=x=>'https://www.aviasales.com/search/'+x.o+dm(x.dep)+x.d+dm(x.ret)+D.adults+(NK||'');
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||3200)}
 const hist=k=>D.history[k]||[];
@@ -1847,7 +1857,8 @@ function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),
  +(pb?'<div class="prefalt">\u2b50 Best on '+PREF.map(i=>WD[i]).join('/')+': <a href="'+esc(goog(pb))+'" target="_blank" rel="noopener">'+fmt(val(pb))+' \u00b7 '+WD[pb.wd]+' '+fd(pb.dep)+' \u2192 '+fd(pb.ret)+'</a> (+'+fmt(val(pb)-val(b))+')</div>':'')
  +(ns?'<div class="prefalt" style="color:var(--acc)">\u2708\ufe0f Nonstop: <a style="color:var(--acc)" href="'+esc(ns.pr?gow(ns.o,ns.d,ns.dep):goog(ns))+'" target="_blank" rel="noopener">'+fmt(val(ns))+' \u00b7 '+WD[ns.wd]+' '+fd(ns.dep)+' \u2192 '+fd(ns.ret)+'</a> (+'+fmt(val(ns)-val(b))+')'+(ns.pr?' \u00b7 \u2702\ufe0f 2 one-ways':'')+'</div>':'')
  +(hp.length>1?chart([{pts:hp,color:COL[m.group]||'#888'}],{mini:true,w:300,h:30}):'')
- +(b.pr?'<div class="links"><a class="bk pri" href="'+esc(b.lu||gow(b.o,b.d,b.dep))+'" target="_blank" rel="noopener">\u2708\ufe0f Outbound '+fd(b.dep)+' \u2248'+fmt(S.mode==='adult'?b.pr[2]:b.pr[2]*M)+' \u2197</a><a class="bk pri" href="'+esc(b.pr[5]||gow(b.pr[0],b.pr[1],b.ret))+'" target="_blank" rel="noopener">\u21A9\ufe0f Return '+fd(b.ret)+' \u2248'+fmt(S.mode==='adult'?b.pr[3]:b.pr[3]*M)+' \u2197</a><a class="bk min" href="'+esc(skyow(b.o,b.d,b.dep))+'" target="_blank" rel="noopener">Skyscanner out</a><a class="bk min" href="'+esc(skyow(b.pr[0],b.pr[1],b.ret))+'" target="_blank" rel="noopener">Skyscanner back</a></div>'
+ +(isRU(b)?'<div class="links">'+(b.pr?'<a class="bk pri" href="'+esc(aviaow(b.o,b.d,b.dep))+'" target="_blank" rel="noopener">\u2708\ufe0f Outbound '+fd(b.dep)+' \u2248'+fmt(S.mode==='adult'?b.pr[2]:b.pr[2]*M)+' \u2197</a><a class="bk pri" href="'+esc(aviaow(b.pr[0],b.pr[1],b.ret))+'" target="_blank" rel="noopener">\u21A9\ufe0f Return '+fd(b.ret)+' \u2248'+fmt(S.mode==='adult'?b.pr[3]:b.pr[3]*M)+' \u2197</a><a class="bk min" href="'+esc(gow(b.o,b.d,b.dep))+'" target="_blank" rel="noopener">Google out</a><a class="bk min" href="'+esc(gow(b.pr[0],b.pr[1],b.ret))+'" target="_blank" rel="noopener">Google back</a>':'<a class="bk pri" href="'+esc(avia(b))+'" target="_blank" rel="noopener">Aviasales \u2197</a>')+'</div><div class="muted small" style="margin-top:6px">Skyscanner hides flights to Russia (sanctions), so these open Aviasales. Cards from outside Russia often fail with Russian airlines and inside Russia: check payment and travel advice before booking.</div>'
+  :b.pr?'<div class="links"><a class="bk pri" href="'+esc(b.lu||gow(b.o,b.d,b.dep))+'" target="_blank" rel="noopener">\u2708\ufe0f Outbound '+fd(b.dep)+' \u2248'+fmt(S.mode==='adult'?b.pr[2]:b.pr[2]*M)+' \u2197</a><a class="bk pri" href="'+esc(b.pr[5]||gow(b.pr[0],b.pr[1],b.ret))+'" target="_blank" rel="noopener">\u21A9\ufe0f Return '+fd(b.ret)+' \u2248'+fmt(S.mode==='adult'?b.pr[3]:b.pr[3]*M)+' \u2197</a><a class="bk min" href="'+esc(skyow(b.o,b.d,b.dep))+'" target="_blank" rel="noopener">Skyscanner out</a><a class="bk min" href="'+esc(skyow(b.pr[0],b.pr[1],b.ret))+'" target="_blank" rel="noopener">Skyscanner back</a></div>'
   :'<div class="links"><a class="bk pri" href="'+esc(goog(b))+'" target="_blank" rel="noopener">Google Flights \u2197</a><a class="bk" href="'+esc(sky(b))+'" target="_blank" rel="noopener">Skyscanner \u2197</a><a class="bk min" href="'+esc(avia(b))+'" target="_blank" rel="noopener">Aviasales</a></div>')
  +'<details class="more" data-k="'+esc(w?'w:'+w.from+w.to:k)+'"'+(OPEN.has(w?'w:'+w.from+w.to:k)?' open':'')+'><summary>More dates \u00b7 price history \u00b7 my target</summary>'
  +'<div class="lbl" style="margin-top:8px">\uD83D\uDCC5 Price calendar: cheapest trip departing each day</div><div class="calw" data-ck="'+esc(w?'w:'+w.from+'>'+w.to:k)+'"></div>'
