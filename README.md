@@ -81,6 +81,15 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 
 ---
 
+## Hotels tab
+
+- `hotel_tracker.py` (workflow `hotels.yml`, about 06:23 and 16:41 UAE time) saves prices to `docs/hotels.json`. The app loads it only when the Hotels tab is opened.
+- Favourites are checked for 10 months (one Friday and one Tuesday night a month, a different week each day). Well-rated UAE hotels are checked in turn, and the cheapest ones are followed daily.
+- Budget: AED 150 a night, or AED 200 with breakfast. Both can be changed in the app, and each favourite can have its own target.
+- Add any hotel by name, or by pasting its Tripadvisor link (any country).
+- Push alerts: a favourite at or below its target, or a hotel rated 4.2+ that drops into the budget.
+- Source: Xotelo (free, no key, unofficial). It gives room prices for 2 adults only, with no breakfast, child or tax details, so confirm on the booking site.
+
 ## 2. Get your free keys (10 min)
 
 1. **Travelpayouts token (required).** Sign up at <https://www.travelpayouts.com>, join the **Aviasales** program, then copy your API token from the dashboard (**Profile → API token**, or **Tools → API**).

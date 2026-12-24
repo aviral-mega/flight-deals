@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""UAE hotel deals for the dashboard's Hotels tab. Standard library only.
+
+Prices: Xotelo (free, no key): the lowest rate per booking site for 1 room / 2 adults / 1 night.
+It has no breakfast, child or tax details, so the dashboard links open the booking site with the
+whole family and dates filled in, to confirm.
+
+  python hotel_tracker.py            daily scan: favourites (10 months), value hotels, part of the catalogue
+  python hotel_tracker.py --quick    favourites and the current best deals only
+  python hotel_tracker.py --full     also price-checks the whole shortlist once
+"""
+import argparse
+import concurrent.futures as cf
+import datetime as dt
+import json
+import math
+import os
+import re
+import statistics
+import time
+import urllib.parse
+import urllib.request
+
+import flight_tracker as ft
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BASE = "https://data.xotelo.com/api/"
+USD = 3.6725                       # AED is pegged to the dollar
+CFG = {
+    "location": "g294012",         # United Arab Emirates
+    "months": 10,
+    "budget": 150,                 # per night, 2 adults + child in the same bed
+    "budget_breakfast": 200,       # per night when breakfast is included
+    "good_deal_max": 300,          # "other good deals" go up to this price
+    "min_rating": 4.0,
+    "min_reviews": 150,
+    "workers": 4,                  # gentle on a free service
+    "value_hotels": 45,            # cheapest well-rated hotels followed every day
+    "discover_per_day": 140,       # part of the shortlist price-checked per daily scan
+    "keep_days": 10,               # forget a price that was not seen again for this long
+    "drop_pct": 20,
+    "realert_days": 7,
+    "max_push": 4,
+}
+FAVOURITES = [  # editable in the dashboard; t = target per night (0 = the budget)
+    {"k": "g294012-d305257", "n": "BM Beach Hotel", "t": 0},
+    {"k": "", "n": "BM Beach Resort", "t": 0},
+    {"k": "g294012-d583973", "n": "Oceanic Khorfakkan Resort & Spa", "t": 0},
+    {"k": "g294012-d13513876", "n": "Gevora Hotel", "t": 0},
+]
+ALIASES = {"BM Beach Resort": r"(bm|bin majid).*resort|resort.*(bm\b|bin majid)"}
+SKIP_TYPES = {"Hostel", "Condominium", "Limited Service Property", "Lodge", "Guest house", "Cabin/Campground", "Villa"}
+# Rough coastline (lat, lon) used to mark hotels near a beach
+COAST = [[(24.462, 54.318), (24.478, 54.345), (24.500, 54.370)], [(24.535, 54.405), (24.552, 54.450)],
+         [(25.070, 55.125), (25.083, 55.137), (25.103, 55.160), (25.142, 55.186), (25.200, 55.233), (25.236, 55.262)],
+         [(25.104, 55.150), (25.130, 55.117), (25.112, 55.110), (25.135, 55.140)],
+         [(25.300, 55.335), (25.318, 55.348), (25.330, 55.362), (25.352, 55.378), (25.372, 55.395)],
+         [(25.398, 55.420), (25.415, 55.437), (25.432, 55.455)], [(25.560, 55.545), (25.600, 55.580)],
+         [(25.670, 55.735), (25.700, 55.775), (25.735, 55.830), (25.790, 55.930), (25.825, 55.975)],
+         [(25.110, 56.358), (25.175, 56.362), (25.250, 56.368)], [(25.335, 56.355), (25.365, 56.355)],
+         [(25.430, 56.363), (25.510, 56.363), (25.590, 56.355), (25.625, 56.280)]]
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def api(path, **q):
+    url = BASE + path + "?" + urllib.parse.urlencode(q)
+    for i in range(2):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (family hotel price tracker)"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r).get("result") or {}
+        except Exception:
+            time.sleep(2 + 3 * i)
+    return None
+
+
+def near_coast(lat, lon, km=0.9):
+    if lat is None or lon is None:
+        return False
+    kx, ky = 111.32 * math.cos(math.radians(lat)), 110.57
+    for line in COAST:
+        for (a, b), (c, d) in zip(line, line[1:]):
+            ax, ay, bx, by = (b - lon) * kx, (a - lat) * ky, (d - lon) * kx, (c - lat) * ky
+            dx, dy = bx - ax, by - ay
+            t = max(0, min(1, -(ax * dx + ay * dy) / ((dx * dx + dy * dy) or 1)))
+            if math.hypot(ax + t * dx, ay + t * dy) <= km:
+                return True
+    return False
+
+
+def area_of(url):
+    tail = url.rsplit("-", 1)[-1].replace(".html", "")
+    city, _, em = tail.partition("_Emirate_of_")
+    city, em = city.replace("_", " "), em.replace("_", " ")
+    if "Khor" in city and "Fakkan" in city:
+        return "Khorfakkan"
+    for name in ("Abu Dhabi", "Dubai", "Sharjah", "Ajman", "Fujairah", "Ras Al Khaimah", "Umm Al Quwain"):
+        if em and name.startswith(em[:6]):
+            return "Al Ain" if city == "Al Ain" else name
+    return city
+
+
+def catalogue(old):
+    """All UAE hotels: {key: {n, a(rea), b(each), r(ating), c(ount), u(rl)}}; refreshed weekly."""
+    H = {}
+    first = api("list", location_key=CFG["location"], limit=100, offset=0, sort="best_value")
+    if not first or not first.get("list"):
+        return old
+    pages = [first]
+    with cf.ThreadPoolExecutor(3) as ex:
+        pages += list(ex.map(lambda o: api("list", location_key=CFG["location"], limit=100, offset=o, sort="best_value"),
+                             range(100, min(int(first.get("total_count") or 0), 4000), 100)))
+    for p in pages:
+        for h in (p or {}).get("list") or []:
+            rv, g = h.get("review_summary") or {}, h.get("geo") or {}
+            beach = near_coast(g.get("latitude"), g.get("longitude")) or bool(re.search(r"\bbeach\b", h["name"], re.I))
+            H[h["key"]] = {"n": h["name"], "a": area_of(h.get("url") or ""), "b": int(beach), "r": rv.get("rating") or 0,
+                           "c": rv.get("count") or 0, "u": h.get("url") or "", "t": h.get("accommodation_type") or ""}
+    return H if len(H) >= 0.6 * len(old) else old
+
+
+def shortlist(cat):
+    """Well-rated real hotels, most reviewed first."""
+    L = [k for k, h in cat.items() if h["r"] >= CFG["min_rating"] and h["c"] >= CFG["min_reviews"] and h["t"] not in SKIP_TYPES]
+    return sorted(L, key=lambda k: -cat[k]["c"])
+
+
+def dates_for(today, months, nth):
+    """One Friday night and one Tuesday night per month; nth (0-3) rotates the week from day to day."""
+    out = []
+    for m in range(months):
+        y, mo = today.year + (today.month - 1 + m) // 12, (today.month - 1 + m) % 12 + 1
+        for wd in (4, 1):
+            d = dt.date(y, mo, 1)
+            d += dt.timedelta(days=(wd - d.weekday()) % 7 + 7 * nth)
+            if d <= today:
+                d += dt.timedelta(days=7 * ((today - d).days // 7 + 1))
+            out.append(d)
+    return sorted(set(out))
+
+
+def best_rate(rates):
+    """(AED per night, site, [[site, AED]...]) without obviously wrong rates (e.g. day-use or per-hour)."""
+    L = sorted((float(r["rate"]) + float(r.get("tax") or 0), r.get("name") or r.get("code") or "") for r in rates or [] if r.get("rate"))
+    if not L:
+        return None
+    if len(L) >= 3:
+        med = statistics.median(p for p, _ in L)
+        L = [x for x in L if x[0] >= 0.6 * med]
+    A = [[n, round(p * USD)] for p, n in L]
+    return A[0][1], A[0][0], A[:4]
+
+
+def price(job):
+    k, d = job
+    r = api("rates", hotel_key=k, chk_in=str(d), chk_out=str(d + dt.timedelta(days=1)))
+    return k, d, (None if r is None else best_rate(r.get("rates")) or ()), r is None
+
+
+def run_jobs(jobs, st, today, label):
+    jobs, t0, ok, err = list(dict.fromkeys(jobs)), time.time(), 0, 0
+    with cf.ThreadPoolExecutor(CFG["workers"]) as ex:
+        for k, d, res, failed in ex.map(price, jobs):
+            H = st["prices"].get(k) or {}
+            if failed:
+                err += 1
+            elif res:
+                ok += 1
+                H[str(d)] = [res[0], res[1], res[2], str(today)]
+                st["prices"][k] = H
+            else:
+                H.pop(str(d), None)
+                st["checked"][k] = str(today)
+    log("%s: %d checks, %d with prices, %d errors, %ds" % (label, len(jobs), ok, err, time.time() - t0))
+
+
+def cheapest(st, k):
+    P = st["prices"].get(k) or {}
+    return min(((v[0], d) for d, v in P.items()), default=None)
+
+
+def clean(s):
+    """Hotel settings saved by the dashboard."""
+    s = s if isinstance(s, dict) else {}
+
+    def num(v, d):
+        try:
+            v = float(v)
+            return round(v) if 0 < v < 20000 else d
+        except Exception:
+            return d
+    fav = []
+    for f in (s["fav"] if isinstance(s.get("fav"), list) else FAVOURITES)[:40]:
+        if isinstance(f, dict) and (f.get("k") or f.get("n")):
+            k = str(f.get("k") or "")
+            fav.append({"k": k if re.fullmatch(r"g\d+-d\d+", k) else "", "n": str(f.get("n") or "")[:80], "t": num(f.get("t"), 0)})
+    return {"fav": fav, "budget": num(s.get("budget"), CFG["budget"]), "bf": num(s.get("bf"), CFG["budget_breakfast"])}
+
+
+def resolve(fav, cat):
+    for f in fav:
+        if not f["k"] and f["n"]:
+            pat = ALIASES.get(f["n"]) or r".*".join(re.escape(w) for w in f["n"].split())
+            hits = [k for k, h in cat.items() if re.search(pat, h["n"], re.I)]
+            f["k"] = max(hits, key=lambda k: cat[k]["c"]) if hits else ""
+    return fav
+
+
+def find_alerts(st, cat, S, today):
+    """Favourites at or below their target; elsewhere, well-rated hotels that drop into the budget."""
+    out, sent, prev = [], st.setdefault("alerted", {}), st.get("best") or {}
+    fav = {f["k"]: f for f in S["fav"] if f["k"]}
+    for k in st["prices"]:
+        c, h = cheapest(st, k), cat.get(k)
+        if not c or not h:
+            continue
+        p, d = c
+        was, target = prev.get(k), (fav.get(k) or {}).get("t") or S["budget"]
+        drop = bool(was and p <= was * (1 - CFG["drop_pct"] / 100.0))
+        if p > target or (k not in fav and not (h["r"] >= 4.2 and was and was > target)):
+            continue
+        last = sent.get(k) or {}
+        if last and p > last["p"] * 0.97 and (today - dt.date.fromisoformat(last["d"])).days < CFG["realert_days"]:
+            continue
+        sent[k] = {"p": p, "d": str(today)}
+        day = dt.date.fromisoformat(d)
+        out.append((k in fav, p, {"title": "\U0001F3E8 %s AED %d est." % (h["n"], p),
+                                  "body": "%s, 1 night \u00b7 %s%s%s \u00b7 %s \u00b7 check taxes and breakfast" % (
+                                      day.strftime("%a %d %b %y"), h["a"], " \u00b7 near the beach" if h["b"] else "", " \u00b7 rated %s" % h["r"] if h["r"] else "",
+                                      "%d%% cheaper than before" % round(100 - 100.0 * p / was) if drop else "at or under your AED %d target" % target),
+                                  "url": "./?tab=hotels", "tag": "hotel:" + k}))
+    st["best"] = {**prev, **{k: cheapest(st, k)[0] for k in st["prices"] if cheapest(st, k)}}
+    out.sort(key=lambda x: (not x[0], x[1]))
+    return [x[2] for x in out[:CFG["max_push"]]]
+
+
+def write_page(st, cat, S, path):
+    fav = {f["k"] for f in S["fav"]}
+    H = {}
+    for k in st["prices"]:
+        c, h = cheapest(st, k), cat.get(k)
+        if not h or not c or (k not in fav and c[0] > CFG["good_deal_max"]):
+            continue
+        off = sorted(([d, v[0], v[1], v[2], v[3]] for d, v in st["prices"][k].items()), key=lambda x: (x[1], x[0]))
+        fri = [o for o in off if dt.date.fromisoformat(o[0]).weekday() == 4]
+        n = 10 if k in fav else 4
+        off = sorted({o[0]: o for o in fri[:n] + [o for o in off if o not in fri][:n]}.values(), key=lambda x: (x[1], x[0]))
+        H[k] = {"o": off, "h": (st["history"].get(k) or [])[-60:]}
+    names = [[k, h["n"], h["a"], h["b"], h["r"], h["c"], h["u"].split("Hotel_Review-")[-1]] for k, h in cat.items()
+             if k in H or k in fav or (h["r"] >= 3.5 and h["c"] >= 25 and h["t"] not in ("Condominium", "Limited Service Property"))]
+    data = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "budget": CFG["budget"],
+            "bf": CFG["budget_breakfast"], "max": CFG["good_deal_max"], "fav": resolve(clean({})["fav"], cat),
+            "checked": st["checked"], "names": names, "hotels": H}
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    log("Hotels page data: %d hotels with prices, %d searchable" % (len(H), len(names)))
+
+
+def scan(args):
+    today = ft.today_gst()
+    st = ft.load_json(args.state, {})
+    for k in ("prices", "history", "checked", "catalogue"):
+        st.setdefault(k, {})
+    settings = ft.load_json(args.settings, {}) or {}
+    S = clean(settings.get("hotels"))
+    if not st["catalogue"] or str(today - dt.timedelta(days=7)) >= st.get("cat_date", ""):
+        st["catalogue"], st["cat_date"] = catalogue(st["catalogue"]), str(today)
+    cat = dict(st["catalogue"])
+    if not cat:
+        log("! The hotel price source did not answer. Nothing changed.")
+        return 1
+    resolve(S["fav"], cat)
+    for f in S["fav"]:  # hotels added by link, e.g. in another country
+        if f["k"] and f["k"] not in cat:
+            cat[f["k"]] = {"n": f["n"], "a": "Other", "b": 0, "r": 0, "c": 0, "u": f["k"] + ".html", "t": ""}
+    log("Catalogue %d hotels \u00b7 favourites: %s" % (len(cat), ", ".join("%s%s" % (f["n"], "" if f["k"] else " (NOT FOUND)") for f in S["fav"])))
+    old = str(today - dt.timedelta(days=CFG["keep_days"]))
+    for k in list(st["prices"]):
+        st["prices"][k] = {d: v for d, v in st["prices"][k].items() if d > str(today) and v[3] >= old}
+        if not st["prices"][k]:
+            del st["prices"][k]
+    st["checked"] = {k: v for k, v in st["checked"].items() if v >= str(today - dt.timedelta(days=9))}
+    nth = today.toordinal() % 4
+    fav = [f["k"] for f in S["fav"] if f["k"]]
+
+    def cheap_first(n):
+        L = [(cheapest(st, k)[0], k) for k in st["prices"] if k in cat and k not in fav and cheapest(st, k)]
+        return [k for p, k in sorted(L) if p <= CFG["good_deal_max"]][:n]
+    # 1) favourites, all months, plus their cheapest known dates again
+    known = [(k, dt.date.fromisoformat(d)) for k in fav for d in sorted(st["prices"].get(k) or {}, key=lambda d: st["prices"][k][d][0])[:3]]
+    run_jobs([(k, d) for k in fav for d in dates_for(today, 3 if args.quick else CFG["months"], nth)] + known, st, today, "Favourites")
+    # 2) discovery: one midweek night about a month ahead
+    if not args.quick:
+        probe = today + dt.timedelta(days=28)
+        probe += dt.timedelta(days=(1 - probe.weekday()) % 7)
+        L = [k for k in shortlist(cat) if k not in fav and k not in st["checked"]]
+        todo = L if args.full else L[:CFG["discover_per_day"]]
+        run_jobs([(k, probe) for k in todo], st, today, "Discovery")
+        for k in todo:
+            st["checked"][k] = str(today)
+    # 3) value hotels: the coming months, plus their cheapest known date again
+    val = cheap_first(12 if args.quick else CFG["value_hotels"])
+    ds = dates_for(today, 1 if args.quick else 4, nth)
+    run_jobs([(k, d) for k in val for d in ds] + [(k, dt.date.fromisoformat(cheapest(st, k)[1])) for k in val], st, today, "Value hotels")
+    for k in list(st["prices"]):
+        c = cheapest(st, k)
+        if not c:
+            continue
+        L = st["history"].setdefault(k, [])
+        if L and L[-1][0] == str(today):
+            L[-1][1] = min(L[-1][1], c[0])
+        else:
+            L.append([str(today), c[0]])
+        st["history"][k] = L[-200:]
+    write_page(st, cat, S, args.out)
+    before, prev = json.loads(json.dumps(st.get("alerted") or {})), dict(st.get("best") or {})
+    items = find_alerts(st, cat, S, today)
+    for it in items:
+        log("  ALERT", it["title"], "|", it["body"])
+    if items and not args.no_notify:
+        full = ft.clean_settings(settings)
+        if not ft.send_webpush(full, ft.load_secrets(), items):
+            st["alerted"] = before  # nobody was told: keep these for the next scan
+            st["best"].update({k: v for k, v in prev.items() if "hotel:" + k in {i["tag"] for i in items}})
+    st["last_run"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    ft.save_json(st, args.state)
+    return 0
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="UAE hotel deals")
+    ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--full", action="store_true")
+    ap.add_argument("--no-notify", action="store_true")
+    ap.add_argument("--state", default=os.path.join(HERE, "hotels_state.json"))
+    ap.add_argument("--settings", default=os.path.join(HERE, "settings.json"))
+    ap.add_argument("--out", default=os.path.join(HERE, "docs", "hotels.json"))
+    raise SystemExit(scan(ap.parse_args()))

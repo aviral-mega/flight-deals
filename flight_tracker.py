@@ -1695,7 +1695,7 @@ const R=()=>S.rules;
 const defF=()=>({tiers:Object.keys(D.tiers),month:'',q:'',maxPrice:0,below:false,showHidden:false});
 let F=Object.assign(defF(),LS.get('fft3-filters',{}));if(!F.tv){if(F.tiers.indexOf('hard')<0)F.tiers.push('hard');F.tv=1}
 let GH=Object.assign({repo:autoRepo(),branch:'main',token:''},LS.get('fft-gh',{}));
-let TAB=LS.get('fft3-tab','deals'),dirty=LS.get('fft3-dirty',false),OPEN=new Set(),qT=0,sT=0;
+let TAB=LS.get('fft3-tab','deals');if(/[?&]tab=hotels/.test(location.search)){TAB='hotels';LS.set('fft3-tab',TAB);history.replaceState(null,'',location.pathname)}let dirty=LS.get('fft3-dirty',false),OPEN=new Set(),qT=0,sT=0;
 
 const fmt=v=>(CUR==='INR'?'\u20B9':CUR+' ')+Math.round(cx(v)).toLocaleString(CUR==='INR'?'en-IN':'en-US');
 const val=x=>S.mode==='adult'?adult(x):fam(x),dv=f=>S.mode==='adult'?f/M:f,toFam=v=>S.mode==='adult'?v*M:v;
@@ -1776,7 +1776,7 @@ function updTop(){const el=$('#upd');if(!el)return;const sc=LS.get('fft-scan',0)
  el.className='';if(!l){el.textContent='';return}const old=Date.now()-Date.parse(l)>72e6;
  el.textContent=' \u00b7 Updated '+gst(l,old?{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}:undefined)+' ('+ago(l)+')'}
 let CHK=0,HID=0;
-async function checkNew(quiet){if(SRV){if(!quiet)location.reload();return}CHK=Date.now();
+async function checkNew(quiet){if(TAB==='hotels')await loadHotels();if(SRV){if(!quiet)location.reload();return}CHK=Date.now();
  try{const r=await fetch('version.json?t='+CHK,{cache:'no-store'});if(!r.ok)throw 0;const v=(await r.json()).build;
   if(v&&v!==D.build){if(quiet&&LS.get('fft-tried','')===v)return;LS.set('fft-tried',v);toast('New prices \u2713 Loading\u2026');setTimeout(()=>location.reload(),350);return}
   if(!quiet){updTop();toast('Already the latest prices'+(nextScan()?' \u00b7 next scan '+nextScan():''))}}
@@ -2046,7 +2046,7 @@ async function pushOn(){try{if(!(GH.repo&&GH.token)){toast('Connect GitHub first
  toast('\uD83D\uDD14 Push is on for this '+devName()+' \u2713',5000)}catch(e){toast('Could not enable push: '+e.message,8000)}}
 async function pushOff(){try{const mine=LS.get('fft-mysub','');const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
  S.push.subs=S.push.subs.filter(x=>x.endpoint!==mine&&(!sub||x.endpoint!==sub.endpoint));LS.set('fft-mysub','');touch();await sync();render();toast('Push turned off on this device')}catch(e){toast(e.message,6000)}}
-function exportS(){return{version:3,saved_at:S.saved_at||new Date().toISOString(),alert_max:+S.alert_max||D.defaults.alert_max,alert_super:S.alert_super!==false,push:S.push,true_cost:!!S.true_cost,visa:S.visa,school:S.school,mode:S.mode,budget:S.budget,targets:S.targets,hidden:S.hidden,near:S.near,near_v:2,near_target:+S.near_target||D.defaults.near_target,watch:S.watch,drop_pct:S.drop_pct,rules:S.rules}}
+function exportS(){return{version:3,saved_at:S.saved_at||new Date().toISOString(),alert_max:+S.alert_max||D.defaults.alert_max,alert_super:S.alert_super!==false,push:S.push,true_cost:!!S.true_cost,visa:S.visa,school:S.school,mode:S.mode,budget:S.budget,targets:S.targets,hidden:S.hidden,near:S.near,near_v:2,near_target:+S.near_target||D.defaults.near_target,watch:S.watch,drop_pct:S.drop_pct,rules:S.rules,hotels:S.hotels}}
 function renderSettings(){const r=R(),where=SRV?'Connected to the tracker on this device: Save and Search work directly.':(GH.repo&&GH.token?'GitHub connected: Save commits settings.json; Search starts the GitHub workflow.':'Offline file: Save copies your settings so you can paste them into settings.json.');
  $('#body').innerHTML='<h2>Alerts</h2><div class="panel"><div class="inl" style="justify-content:space-between;margin:0"><span>Alerts follow my Deals filters</span>'+chipT('rules',r.use_for_alerts?'On':'Off',r.use_for_alerts)+'</div>'
  +'<div class="muted small" style="margin-top:6px">'+(r.use_for_alerts?'Alerting on '+(r.weekdays.length===7?'any day':r.weekdays.map(i=>WD[i]).join('/'))+', '+r.min_days+'\u2013'+r.max_days+' day trips, '+(r.direct_only?'direct only':'layover \u2264 '+r.max_layover_hours+' h')+(r.hide_low_cost?', no low-cost':'')+(r.hidden_airlines.length?', '+r.hidden_airlines.length+' airlines hidden':'')+'.':'Off: alerts use the script defaults.')+'</div>'
@@ -2094,7 +2094,7 @@ async function watchScan(){const t0=LS.get('fft-scan',0);if(WATCHING||!t0||!(GH.
  LS.set('fft-scan',0);WATCHING=false;render()}
 const code3=v=>{const m=String(v||'').toUpperCase().match(/[A-Z0-9]{3}/);return m?m[0]:''};
 
-function act(a,ds,el){const r=R();switch(a){
+function act(a,ds,el){const r=R();if(/^h(beach|fri|area|more|run|add|rm|tgt|bud|bf|age)$/.test(a)){hAct(a,ds,el);return}switch(a){
  case'cur':{CUR=CUR==='INR'?BASE:'INR';LS.set('fft-cur',CUR);const y=window.scrollY;render();window.scrollTo(0,y);
   toast('Prices in '+(CUR==='INR'?'Indian rupees':CUR)+' \u00b7 1 AED = \u20B9'+FXR.INR.toFixed(2)+(D.fx&&D.fx.date?' ('+fd(D.fx.date)+')':' (approx.)'),3500);break}
  case'tab':TAB=ds.v;LS.set('fft3-tab',TAB);render();window.scrollTo(0,0);break;
@@ -2154,7 +2154,7 @@ function act(a,ds,el){const r=R();switch(a){
   if(!GH.repo||!GH.token){toast('Saved. Add repo + token to enable sync.');render();break}
   gh('').then(x=>{toast(x.ok?'GitHub connected \u2713':'Repository not found: check the name and token access',6000);render()}).catch(e=>toast(e.message,6000));break;
  case'copy':copyText(JSON.stringify(exportS(),null,1)).then(ok=>toast(ok?'Copied':'Select the text and copy it'));break;
- case'import':try{const j=JSON.parse($('#imp').value);['mode','budget','targets','hidden','near','near_v','near_target','watch','drop_pct','rules','true_cost','visa','school'].forEach(f=>{if(j[f]!=null)S[f]=j[f]});
+ case'import':try{const j=JSON.parse($('#imp').value);['mode','budget','targets','hidden','near','near_v','near_target','watch','drop_pct','rules','true_cost','visa','school','hotels'].forEach(f=>{if(j[f]!=null)S[f]=j[f]});
   S.budget=Object.assign(clone(D.defaults.budget),S.budget);S.targets=Object.assign({dest:{}},S.targets);S.rules=Object.assign(clone(DR),S.rules);touch();render();toast('Imported \u2713')}catch(e){toast('That is not valid settings JSON')}break;
  case'resetAll':if(confirm('Reset budget, watchlist, filters and GitHub login in this browser?')){Object.keys(localStorage).filter(k=>k.indexOf('fft')===0).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}break}}
 function rerender(){if(TAB==='deals')renderList();else render()}
@@ -2165,10 +2165,67 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVisa();if(e.key
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='sbdest'){SB.dest=t.value;LS.set('fft-sb',SB)}if(t.id==='sbuae'){SB.uaeCode=t.value;LS.set('fft-sb',SB)}if(!t.dataset)return;if(t.dataset.act==='q'){clearTimeout(qT);qT=setTimeout(()=>{F.q=t.value;saveF();renderList()},250)}
  if(t.dataset.act==='lay'){const l=$('#laylbl');if(l)l.textContent='Max layover: '+t.value+' h'}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&(d.classList.contains('more')||d.classList.contains('rowc'))){if(d.open){OPEN.add(d.dataset.k);fillCals()}else OPEN.delete(d.dataset.k)}},true);
-const TABS=[['deals','\u2708\ufe0f','Deals'],['targets','\uD83C\uDFAF','Budget'],['history','\uD83D\uDCC8','History'],['settings','\u2699\ufe0f','Settings']];
+/* ---- Hotels tab: data comes from docs/hotels.json, loaded only when the tab is opened ---- */
+let HD=null,HERR='',HQ='',hT=0,HF=Object.assign({beach:false,fri:false,area:''},LS.get('fft-hf',{}));const HMORE={};
+const HS=()=>S.hotels&&Array.isArray(S.hotels.fav)?S.hotels:{fav:clone((HD||{}).fav||[]),budget:(HD||{}).budget||150,bf:(HD||{}).bf||200};
+const hEdit=()=>{if(!(S.hotels&&Array.isArray(S.hotels.fav)))S.hotels=HS();return S.hotels};
+const HN=()=>HD._n||(HD._n=HD.names.reduce((o,a)=>{o[a[0]]={k:a[0],n:a[1],a:a[2],b:a[3],r:a[4],c:a[5],u:a[6]};return o},{}));
+async function loadHotels(){try{const r=await fetch('hotels.json',{cache:'no-store'});if(!r.ok)throw 0;HD=await r.json();HERR=''}catch(e){if(!HD)HERR='No hotel prices yet. The first scan may still be running: pull down to check again.'}if(TAB==='hotels')hList(true)}
+const cAge=()=>{const v=LS.get('fft-cage','');return v===''?D.child_ages[0]:+v};
+const hUrl=(h,d,bf)=>'https://www.booking.com/searchresults.html?ss='+encodeURIComponent(h.n+(h.a&&h.a!=='Other'?', '+h.a:''))+(d?'&checkin='+d+'&checkout='+addD(d,1):'')+'&group_adults='+D.adults+'&no_rooms=1&group_children='+NK+(NK?'&age='+cAge():'')+'&selected_currency='+CUR+(bf?'&nflt=mealplan%3D1':'');
+const hOff=k=>((HD.hotels[k]||{}).o||[]).filter(o=>o[0]>=HD._t&&(!HF.fri||dd(o[0]).getDay()===5));
+const night=d=>dd(d).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});
+function hCard(k,f){const h=HN()[k]||{k:k,n:(f||{}).n||k,a:'',b:0,r:0,c:0,u:''},O=hOff(k),s=HS(),i=f?s.fav.findIndex(x=>x.k===f.k&&x.n===f.n):-1,t=(f&&+f.t)||+s.budget;
+ const title=esc(h.n)+' <span class="muted">'+esc(h.a)+'</span>'+(h.b?' <span class="ic">\uD83C\uDFD6\uFE0F</span>':'');
+ if(!O.length)return'<div class="card nodata"><div class="row"><div><div class="city">'+title+'</div><div class="meta">'+(k?(HF.fri?'No Friday price found yet.':'No price found yet: checked at every scan.'):'Not in the price list under this name: search for it above and add it again.')+'</div></div><button class="btn sm danger" data-act="hrm" data-i="'+i+'">Remove</button></div></div>';
+ const b=O[0],hit=b[1]<=t,st=hit?(f&&+f.t?'under your target':'in budget'):!(f&&+f.t)&&b[1]<=s.bf?'OK if breakfast is included':fmt(b[1]-t)+' over',id='h:'+k,H=(HD.hotels[k]||{}).h||[];
+ return'<details class="card rowc'+(hit?' hit':'')+'" data-k="'+esc(id)+'"'+(OPEN.has(id)?' open':'')+'><summary><div class="l1"><span class="city">'+title+'</span><span class="price">'+fmt(b[1])+'</span></div><div class="l2"><span>'+(h.r?'\u2605 '+h.r+' \u00b7 ':'')+night(b[0])+' \u00b7 '+esc(b[2])+'</span><span'+(hit?' class="ok"':'')+'>'+st+'</span></div></summary><div class="cbody"><div class="meta">1 night, 2 adults'+(h.c?' \u00b7 '+h.c.toLocaleString('en-US')+' reviews':'')+' \u00b7 '+b[3].map(x=>esc(x[0])+' '+fmt(x[1])).join(' \u00b7 ')+'</div>'
+ +'<div class="links"><a class="bk pri" target="_blank" rel="noopener" href="'+esc(hUrl(h,b[0]))+'">Booking.com, family of '+PAX+'</a><a class="bk" target="_blank" rel="noopener" href="'+esc(hUrl(h,b[0],1))+'">With breakfast</a><a class="bk min" target="_blank" rel="noopener" href="https://www.google.com/travel/search?q='+encodeURIComponent(h.n+' '+h.a)+'">Google Hotels</a>'+(h.u?'<a class="bk min" target="_blank" rel="noopener" href="https://www.tripadvisor.com/Hotel_Review-'+esc(h.u)+'">Reviews</a>':'')+'</div>'
+ +(H.length>1?chart([{pts:H.map(e=>[Date.parse(e[0]+'T12:00:00'),e[1]]),color:'#1f9e89'}],{mini:1}):'')
+ +O.slice(1,8).map(o=>'<div class="alt"><a target="_blank" rel="noopener" href="'+esc(hUrl(h,o[0]))+'">'+night(o[0])+'</a><span>'+fmt(o[1])+' <span class="muted">'+esc(o[2])+'</span></span></div>').join('')
+ +(f?'<div class="inl"><label class="lbl">Target per night</label><input type="number" inputmode="numeric" data-act="htgt" data-i="'+i+'" placeholder="'+Math.round(cx(+s.budget))+'" value="'+(+f.t?Math.round(cx(+f.t)):'')+'"><button class="btn sm danger" data-act="hrm" data-i="'+i+'">Remove \u2b50</button></div>':'<div class="inl"><button class="btn sm" data-act="hadd" data-k="'+esc(k)+'">\u2b50 Add to favourites</button></div>')+'</div></details>'}
+function hSearch(){const q=HQ.trim();if(!q)return'';const m=q.match(/(g\d+)-(d\d+)(?:-Reviews-([^-.?]+))?/),N=Object.values(HN());let L;
+ if(m){L=N.filter(h=>h.k.endsWith('-'+m[2]));if(!L.length)L=[{k:m[1]+'-'+m[2],n:(m[3]||'Hotel '+m[2]).replace(/_/g,' '),a:'Other',b:0,r:0}]}
+ else{const w=q.toLowerCase().split(/\s+/);L=N.filter(h=>w.every(x=>(h.n+' '+h.a).toLowerCase().indexOf(x)>=0)).sort((a,b)=>((hOff(a.k)[0]||[0,9e9])[1]-(hOff(b.k)[0]||[0,9e9])[1])||b.c-a.c)}
+ const fav=HS().fav;return'<div class="panel sres">'+(L.length?L.slice(0,12).map(h=>{const o=hOff(h.k)[0],on=fav.some(f=>f.k===h.k);return'<div class="alt"><span>'+esc(h.n)+' <span class="muted">'+esc(h.a)+(h.r?' \u2605 '+h.r:'')+(o?' \u00b7 '+fmt(o[1])+' '+night(o[0]):'')+'</span></span>'+(on?'<span class="ok">\u2b50 added</span>':'<button class="btn sm" data-act="hadd" data-k="'+esc(h.k)+'" data-n="'+esc(h.n)+'">\u2b50 Add</button>')+'</div>'}).join('')+(L.length>12?'<div class="muted small">'+(L.length-12)+' more: type more letters.</div>':''):'<div class="muted small">Not found. Paste the hotel\u2019s Tripadvisor link here to add any hotel, in any country.</div>')+'</div>'}
+function hSec(id,icon,name,note,L){if(!L.length)return'';const n=HMORE[id]?L.length:8;return'<h2 class="sec"><span>'+icon+' '+name+'</span><span class="muted small">'+note+'</span></h2>'+L.slice(0,n).map(k=>hCard(k)).join('')+(L.length>8?'<button class="btn ghost morebtn" data-act="hmore" data-v="'+id+'">'+(HMORE[id]?'Show fewer':'Show all '+L.length)+'</button>':'')}
+function hList(all){const el=$('#hlist');if(!el)return;if(!HD){el.innerHTML='<div class="empty">'+(HERR||'Loading hotels\u2026')+'</div>';return}
+ HD._t=new Date(Date.now()+4*36e5).toISOString().slice(0,10);const s=HS(),fk=s.fav.map(f=>f.k),N=HN(),p=k=>(hOff(k)[0]||[0,9e9])[1];
+ if(all){$('#hinfo').innerHTML=hInfo();$('#hset').innerHTML=hSet()}
+ $('#hres').innerHTML=hSearch();
+ const L=Object.keys(HD.hotels).filter(k=>fk.indexOf(k)<0&&N[k]&&hOff(k).length&&(!HF.beach||N[k].b)&&(!HF.area||N[k].a===HF.area)).sort((a,b)=>p(a)-p(b));
+ const F1=s.fav.slice().sort((a,b)=>p(a.k)-p(b.k)),top=L.filter(k=>p(k)<=s.budget),bf=L.filter(k=>p(k)>s.budget&&p(k)<=s.bf),hi=L.filter(k=>p(k)>s.bf&&p(k)>s.budget);
+ el.innerHTML='<h2 class="sec"><span>\u2b50 Favourite hotels</span><span class="muted small">cheapest night first</span></h2>'+(F1.map(f=>hCard(f.k,f)).join('')||'<div class="empty">None yet: search above and tap \u2b50 Add.</div>')
+ +(hSec('t','\uD83C\uDFC6','In budget',fmt(s.budget)+' or less a night',top)||'<h2 class="sec"><span>\uD83C\uDFC6 In budget</span></h2><div class="empty">Nothing at '+fmt(s.budget)+' or less right now'+(HF.beach||HF.fri||HF.area?' with these filters':'')+'.</div>')
+ +hSec('b','\uD83C\uDF73','Good if breakfast is included','up to '+fmt(s.bf),bf)+hSec('w','\uD83C\uDFD6\uFE0F','Beach hotels & resorts','up to '+fmt(HD.max),hi.filter(k=>N[k].b))+hSec('c','\uD83C\uDFD9\uFE0F','Other good deals','up to '+fmt(HD.max),hi.filter(k=>!N[k].b))
+ +'<div class="note">Prices are the lowest found for 1 room, 2 adults, 1 night. They do not say if breakfast, taxes or your child are included: tap a hotel to check on Booking.com with the whole family.</div>'}
+const hInfo=()=>{const sc=LS.get('fft-hscan',0);return sc&&Date.now()-sc<15*6e4?'\u27F3 Scanning hotels\u2026':HD?'Updated '+ago(HD.generated):''};
+function hSet(){const s=HS();return'<div class="grid"><div class="ctl"><label>Max per night ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="hbud" value="'+Math.round(cx(+s.budget))+'"></div><div class="ctl"><label>Max with breakfast</label><input type="number" inputmode="numeric" data-act="hbf" value="'+Math.round(cx(+s.bf))+'"></div><div class="ctl full"><label>Child\u2019s age, for the booking links (stays on this phone)</label><input type="number" inputmode="numeric" min="0" max="17" data-act="hage" value="'+esc(LS.get('fft-cage',''))+'" placeholder="Enter age"></div></div>'}
+function renderHotels(){const A=['Dubai','Sharjah','Ajman','Ras Al Khaimah','Khorfakkan','Fujairah','Abu Dhabi','Al Ain','Umm Al Quwain'];
+ $('#body').innerHTML='<div class="panel sbar"><div class="srow"><div class="sside"><input type="search" id="hq" value="'+esc(HQ)+'" placeholder="Hotel, city or Tripadvisor link" autocapitalize="off" autocorrect="off" aria-label="Search hotels"></div><button class="btn pri" data-act="hrun">Scan</button></div></div>'
+ +'<div class="chips top">'+chipT('hbeach','\uD83C\uDFD6\uFE0F Beach',HF.beach)+chipT('hfri','Fri night',HF.fri)+chipT('harea','All UAE',!HF.area,'')+A.map(a=>chipT('harea',a,HF.area===a,a)).join('')+'</div>'
+ +'<div id="hres"></div><details class="panel"><summary>\uD83C\uDFAF Budget & child <span class="muted small" id="hinfo"></span></summary><div id="hset"></div></details><div id="hlist"></div>';
+ hList(true);if(!HD||Date.now()-(HD._at||0)>6e5)loadHotels().then(()=>{if(HD)HD._at=Date.now()})}
+async function runHotels(){if(!(GH.repo&&GH.token)){toast('One-time setup: connect GitHub in Settings first. Hotels are scanned twice a day anyway.',7000);return}
+ try{if(dirty)await sync();const r=await gh('/actions/workflows/hotels.yml/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch,inputs:{mode:'quick'}})});if(r.status!==204)throw new Error('GitHub '+r.status);
+  const t0=Date.now();LS.set('fft-hscan',t0);hList(true);toast('Hotel scan started \u2713 New prices in about 5 minutes.',6000);
+  while(Date.now()-t0<15*6e4){await new Promise(z=>setTimeout(z,20000));try{const j=await(await gh('/actions/workflows/hotels.yml/runs?per_page=3&event=workflow_dispatch')).json(),x=(j.workflow_runs||[]).find(x=>Date.parse(x.created_at)>=t0-90000);
+   if(x&&x.status==='completed'){if(x.conclusion==='success')await new Promise(z=>setTimeout(z,60000));LS.set('fft-hscan',0);await loadHotels();toast(x.conclusion==='success'?'Hotel prices updated \u2713':'Hotel scan failed: see GitHub \u2192 Actions.',6000);return}}catch(e){}}
+  LS.set('fft-hscan',0)}catch(e){toast('Could not start: '+e.message,6000)}}
+function hAct(a,ds,el){switch(a){
+ case'hbeach':HF.beach=!HF.beach;break;case'hfri':HF.fri=!HF.fri;break;case'harea':HF.area=ds.v||'';break;
+ case'hmore':HMORE[ds.v]=!HMORE[ds.v];hList();return;case'hrun':runHotels();return;
+ case'hadd':{const s=hEdit(),h=HN()[ds.k];if(!s.fav.some(f=>f.k===ds.k))s.fav.push({k:ds.k,n:h?h.n:ds.n||ds.k,t:0});touch();toast('Added \u2b50 Open it to set a target price.'+(hOff(ds.k).length?'':' Tap Scan for its prices.'),5000);hList();return}
+ case'hrm':hEdit().fav.splice(+ds.i,1);touch();hList();return;
+ case'htgt':hEdit().fav[+ds.i].t=+el.value>0?Math.round(ux(+el.value)):0;touch();hList();return;
+ case'hbud':case'hbf':if(+el.value>0){hEdit()[a==='hbf'?'bf':'budget']=Math.round(ux(+el.value));touch()}hList(true);return;
+ case'hage':{const v=el.value===''?'':Math.max(0,Math.min(17,Math.round(+el.value)));LS.set('fft-cage',v);hList();return}}
+ LS.set('fft-hf',HF);render()}
+document.addEventListener('input',e=>{if(e.target.id==='hq'){HQ=e.target.value;clearTimeout(hT);hT=setTimeout(()=>{if(HD)$('#hres').innerHTML=hSearch()},200)}});
+const TABS=[['deals','\u2708\ufe0f','Flights'],['hotels','\uD83C\uDFE8','Hotels'],['targets','\uD83C\uDFAF','Budget'],['history','\uD83D\uDCC8','History'],['settings','\u2699\ufe0f','Settings']];
 function render(){updTop();$('#app').innerHTML=header()+'<div id="body"></div>';
  $('#nav').innerHTML=TABS.map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('');
- ({deals:renderDeals,targets:renderTargets,history:renderHistory,settings:renderSettings}[TAB]||renderDeals)()}
+ ({deals:renderDeals,hotels:renderHotels,targets:renderTargets,history:renderHistory,settings:renderSettings}[TAB]||renderDeals)()}
 render();watchScan();
 })();
 </script></body></html>"""
@@ -2248,6 +2305,11 @@ def clean_settings(s):
                              "name": str(x.get("name") or "")[:40]})
         except Exception:
             continue
+    if isinstance(s.get("hotels"), dict):  # Hotels tab (used by hotel_tracker.py)
+        h = s["hotels"]
+        out["hotels"] = {"budget": num(h.get("budget")) or 150, "bf": num(h.get("bf")) or 200, "fav": [
+            {"k": str(f.get("k") or "")[:40], "n": str(f.get("n") or "")[:80], "t": num(f.get("t"))}
+            for f in (h.get("fav") if isinstance(h.get("fav"), list) else [])[:40] if isinstance(f, dict)]}
     out["true_cost"] = bool(s.get("true_cost"))
     out["visa"] = {_code(k): num(v, 5000) if num(v, 5000) else 0 for k, v in (s.get("visa") or {}).items()
                    if _code(k) and v not in (None, "")} if isinstance(s.get("visa"), dict) else {}
@@ -3017,12 +3079,12 @@ def serve(args, ctx):
                 self.send(200, page(), "text/html")
             elif p == "/api/ping":
                 self.send(200, json.dumps(status))
-            elif p.lstrip("/") in ("manifest.webmanifest", "sw.js", "icon-180.png", "icon-192.png", "icon-512.png"):
+            elif p.lstrip("/") in ("manifest.webmanifest", "sw.js", "hotels.json", "icon-180.png", "icon-192.png", "icon-512.png"):
                 fp = os.path.join(os.path.dirname(os.path.abspath(P["report"])), p.lstrip("/"))
                 if not os.path.exists(fp):
                     return self.send(404, '{"error":"not found"}')
                 with open(fp, "rb") as f:
-                    self.send(200, f.read(), {"js": "text/javascript", "png": "image/png"}.get(
+                    self.send(200, f.read(), {"js": "text/javascript", "png": "image/png", "json": "application/json"}.get(
                         p.rsplit(".", 1)[-1], "application/manifest+json"))
             else:
                 self.send(404, '{"error":"not found"}')
