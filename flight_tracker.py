@@ -504,9 +504,53 @@ TP_BASE = "https://api.travelpayouts.com"
 OW_METHODS = ("grouped", "matrix", "pfd")
 
 
-def _leg(origin, dest, date_s, price_usd, airline="", stops=0, dur=0, gate=""):
+NO_LAYOVER_DATA = 9999  # a stop with an unknown waiting time never counts as a short one
+
+
+def real_times(row):
+    """Real times of each direction, read from the fare's own link:
+    t=RJ + (local departure, local arrival, total minutes, airports) per direction.
+    Returns [{"dep","arr","plus","total","via"}, ...]. The API's own duration fields hold flying time only."""
+    m = re.search(r"[?&]t=[A-Z0-9]{2}((?:\d{26}[A-Z]{6,})+)", str(row.get("link") or ""))
+    out = []
+    for a, b, mins, route in re.findall(r"(\d{10})(\d{10})(\d{6})([A-Z]{6,})", m.group(1) if m else ""):
+        d, r = (dt.datetime(1970, 1, 1) + dt.timedelta(seconds=int(x)) for x in (a, b))
+        out.append({"dep": d.strftime("%H:%M"), "arr": r.strftime("%H:%M"), "plus": (r.date() - d.date()).days,
+                    "total": int(mins), "via": [route[i:i + 3] for i in range(3, len(route) - 3, 3)]})
+    return out
+
+
+def flight_info(row, i, air, stops):
+    """(waiting minutes, [flight, departs, arrives, +days, stops via]) of direction i; air = minutes in the air."""
+    T = real_times(row)
+    if len(T) <= i:
+        return (NO_LAYOVER_DATA if stops else 0), None
+    t = T[i]
+    no = "%s%s" % (row.get("airline") or "", row["flight_number"]) if i == 0 and row.get("flight_number") else ""
+    wait = max(0, t["total"] - air) if air and t["total"] >= air else NO_LAYOVER_DATA
+    return (wait if stops else 0), [no, t["dep"], t["arr"], t["plus"], "/".join(t["via"])]
+
+
+def stops_of(row, i, given):
+    T = real_times(row)
+    return len(T[i]["via"]) if len(T) > i else int(given or 0)
+
+
+def demo_link(airline, *legs):
+    """A made-up fare link for demo data: legs = (day, "HH:MM", minutes in total, "AUHAMMCAI")."""
+    t = ""
+    for day, hm, mins, route in legs:
+        d = dt.datetime.combine(day, dt.time(*map(int, hm.split(":")))) - dt.datetime(1970, 1, 1)
+        t += "%010d%010d%06d%s" % (d.total_seconds(), d.total_seconds() + mins * 60, mins, route)
+    return "/search/X?t=%s%s_demo" % (airline, t)
+
+
+def _leg(origin, dest, date_s, price_usd, airline="", stops=0, dur=0, gate="", row=None):
+    stops = stops_of(row or {}, 0, stops)
+    lay, fl = flight_info(row or {}, 0, int(dur or 0), stops)
     return {"from": origin, "to": dest, "date": to_date(date_s), "pp": round(float(price_usd) * CONFIG["usd_to_currency"]),
-            "airline": airline or "", "stops": int(stops or 0), "dur": int(dur or 0), "gate": gate or ""}
+            "airline": airline or "", "stops": int(stops or 0), "dur": int(dur or 0), "gate": gate or "",
+            "lay": lay, "fl": fl}
 
 
 def tp_legs(origin, dest, token, month, method):
@@ -522,7 +566,7 @@ def tp_legs(origin, dest, token, month, method):
         items = list(data.values()) if isinstance(data, dict) else data
         return [_leg(it.get("origin_airport") or it.get("origin") or origin,
                      it.get("destination_airport") or it.get("destination") or dest, it["departure_at"], it["price"],
-                     it.get("airline"), it.get("transfers"), it.get("duration_to") or it.get("duration"), it.get("gate"))
+                     it.get("airline"), it.get("transfers"), it.get("duration_to"), it.get("gate"), it)
                 for it in items if isinstance(it, dict) and it.get("price") and it.get("departure_at")
                 and not it.get("return_at")]
     if method == "matrix":
@@ -530,14 +574,14 @@ def tp_legs(origin, dest, token, month, method):
             "origin": origin, "destination": dest, "month": month + "-01", "one_way": "true",
             "show_to_affiliates": "true", "currency": "usd"}, headers=h, retries=3)
         return [_leg(it.get("origin") or origin, it.get("destination") or dest, it["depart_date"], it["value"],
-                     it.get("airline", ""), it.get("number_of_changes"), it.get("duration"), it.get("gate"))
+                     it.get("airline", ""), it.get("number_of_changes"), 0, it.get("gate"), it)
                 for it in ((res or {}).get("data") or []) if isinstance(it, dict) and it.get("value")
                 and it.get("depart_date") and not it.get("return_date")]
     res = http_json(TP_URL, {"origin": origin, "destination": dest, "departure_at": month, "one_way": "true",
                              "direct": "false", "sorting": "price", "unique": "false", "limit": 1000, "currency": "usd"},
                     headers=h, retries=3)
     return [_leg(it.get("origin_airport") or origin, it.get("destination_airport") or dest, it["departure_at"], it["price"],
-                 it.get("airline"), it.get("transfers"), it.get("duration_to") or it.get("duration"), it.get("gate"))
+                 it.get("airline"), it.get("transfers"), it.get("duration_to"), it.get("gate"), it)
             for it in ((res or {}).get("data") or []) if isinstance(it, dict) and it.get("price")
             and it.get("departure_at") and not it.get("return_at")]
 
@@ -576,13 +620,17 @@ def demo_legs(origin, dest, month, rng):
         out.append({"from": origin, "to": dest, "date": d, "pp": round(base * rng.uniform(0.6, 1.5) * CONFIG["usd_to_currency"]),
                     "gate": "Trip.com", "airline": rng.choice(["FZ", "G9", "6E", "IX", "EK", "AI"]), "stops": rng.choice([0, 0, 1]),
                     "dur": 200 + rng.randint(0, 300)})
+        st = out[-1]["stops"]
+        out[-1].update(lay=st * rng.randint(60, 400), fl=["", "09:30", "14:10", 0, "DOH" if st else ""])
     return out
 
 
 def build_pairs(legs):
-    legs = [x for x in legs if known_seller(x[0].get("gate"), x[0].get("airline"))]
     """Pair cheapest one-way legs into 4-12 day trips. legs: [(leg, job, 'out'|'in')].
-    UAE trips may leave from one UAE airport and come back to another (all UAE airports)."""
+    UAE trips may leave from one UAE airport and come back to another (all UAE airports).
+    Only well-known sellers, and only legs with a wait the alerts accept."""
+    legs = [x for x in legs if known_seller(x[0].get("gate"), x[0].get("airline")) and
+            x[0].get("lay", 0) <= CONFIG["max_layover_hours"] * 60]
     fams = {}
     for leg, job, side in legs:
         if leg["stops"] > CONFIG["max_stops"]:
@@ -612,6 +660,7 @@ def build_pairs(legs):
                      "city": d[1], "country": d[2], "tier": d[3], "visa": d[4], "dep": day, "ret": ret, "days": L,
                      "weekday": day.weekday(), "price_pp": pp, "family_est": round(pp * mult),
                      "airline": out["airline"], "flight_number": "", "stops_out": out["stops"], "stops_back": inn["stops"],
+                     "lay_out": out.get("lay", 0), "lay_back": inn.get("lay", 0), "fl_out": out.get("fl"), "fl_back": inn.get("fl"),
                      "dur_out": out["dur"], "dur_back": inn["dur"], "verified": None,
                      "pair": {"in_from": inn["from"], "in_to": inn["to"], "pp_out": out["pp"], "pp_in": inn["pp"],
                               "al_in": inn["airline"], "gate_in": inn.get("gate", "")},
@@ -691,12 +740,14 @@ def make_offer(row, group, origin, dest_info):
         "family_est": round(pp * family_multiplier()),
         "airline": row.get("airline") or "",
         "flight_number": str(row.get("flight_number") or ""),
-        "stops_out": int(row.get("transfers") or 0),
-        "stops_back": int(row.get("return_transfers") or 0),
+        "stops_out": stops_of(row, 0, row.get("transfers")),
+        "stops_back": stops_of(row, 1, row.get("return_transfers")),
         "dur_out": int(row.get("duration_to") or 0),
         "dur_back": int(row.get("duration_back") or 0),
         "verified": None, "gate": row.get("gate") or "",
     }
+    for i, side in ((0, "out"), (1, "back")):
+        o["lay_" + side], o["fl_" + side] = flight_info(row, i, o["dur_" + side], o["stops_" + side])
     if group == "to_uae":  # fly home from UAE; show UAE as the "destination"
         o["city"], o["country"] = dest_info[1], dest_info[2]
     return o
@@ -704,32 +755,14 @@ def make_offer(row, group, origin, dest_info):
 
 def filter_offers(offers, min_days, max_days):
     """Keep valid fares (horizon, trip length, stops, layover), any weekday.
-    Adds an estimated layover per leg = journey time - fastest direct time on that city pair.
     Returns one cheapest fare per (origin, dest, dates), sorted cheapest first."""
     today = dt.date.today()
     last = today + dt.timedelta(days=CONFIG["horizon_days"])
     keep_lay = CONFIG["dashboard_max_layover_hours"] * 60
 
-    fastest = {}  # city pair -> [direct out, direct back, any out, any back]
-    for o in offers:
-        f = fastest.setdefault((o["origin_query"], o["dest_query"]), [0, 0, 0, 0])
-        for i, dur, st in ((0, o["dur_out"], o["stops_out"]), (1, o["dur_back"], o["stops_back"])):
-            if not dur:
-                continue
-            if st == 0 and (not f[i] or dur < f[i]):
-                f[i] = dur
-            if not f[i + 2] or dur < f[i + 2]:
-                f[i + 2] = dur
-
-    def lay(dur, stops_n, direct, anyf):
-        if not stops_n or not dur:
-            return 0
-        base = direct or (anyf - 90 if anyf else 0)  # no direct seen: assume ~90 min layover in the fastest
-        return max(30, dur - base) if base > 0 else 0
-
     best = {}
     for o in offers:
-        if not known_offer(o):  # other sellers only help to know the fastest journey time
+        if not known_offer(o):
             continue
         if not (today < o["dep"] <= last):
             continue
@@ -737,12 +770,11 @@ def filter_offers(offers, min_days, max_days):
             continue
         if o["stops_out"] > CONFIG["max_stops"] or o["stops_back"] > CONFIG["max_stops"]:
             continue
-        f = fastest.get((o["origin_query"], o["dest_query"]), [0, 0, 0, 0])
-        o["lay_out"] = lay(o["dur_out"], o["stops_out"], f[0], f[2])
-        o["lay_back"] = lay(o["dur_back"], o["stops_back"], f[1], f[3])
-        if max(o["lay_out"], o["lay_back"]) > keep_lay:
+        wait = max(o.get("lay_out") or 0, o.get("lay_back") or 0)
+        if wait > keep_lay:
             continue
-        k = (o["origin"], o["dest"], o["dep"], o["ret"], o["airline"], o["stops_out"] + o["stops_back"], bool(o.get("pair")))
+        k = (o["origin"], o["dest"], o["dep"], o["ret"], o["airline"], o["stops_out"] + o["stops_back"], bool(o.get("pair")),
+             wait > CONFIG["max_layover_hours"] * 60)
         if k not in best or o["family_est"] < best[k]["family_est"]:
             best[k] = o
     return sorted(best.values(), key=lambda x: x["family_est"])
@@ -1378,7 +1410,7 @@ def compact_results(wide, demo=False, generated=None):
     dests, offers, per = {}, [], {}
     for o in wide:  # cheapest first
         k = dest_key(o)
-        slot = (k, o["weekday"])
+        slot = (k, o["weekday"], short_trip_time(o))
         if per.get(slot, 0) >= CONFIG["dashboard_fares_per_day"]:
             continue
         per[slot] = per.get(slot, 0) + 1
@@ -1392,7 +1424,7 @@ def compact_results(wide, demo=False, generated=None):
                        v.get("layover"), v.get("url"), v.get("note"), o.get("lay_out", 0), o.get("lay_back", 0),
                        1 if o.get("saver") else 0,
                        [p["in_from"], p["in_to"], p["pp_out"], p["pp_in"], p["al_in"], v.get("url2"), p.get("gate_in", "")] if (p := o.get("pair")) else 0,
-                       o.get("gate", "")])
+                       o.get("gate", ""), [o.get("fl_out") or 0, o.get("fl_back") or 0]])
     return {"generated": generated or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "demo": demo, "dests": dests, "offers": offers}
 
@@ -1458,7 +1490,10 @@ def offers_from_results(res, skip):
                     "saver": bool(a[22]) if len(a) > 22 else False,
                     "pair": {"in_from": a[23][0], "in_to": a[23][1], "pp_out": a[23][2], "pp_in": a[23][3], "al_in": a[23][4],
                              "gate_in": a[23][6] if len(a[23]) > 6 else ""}
-                    if len(a) > 23 and a[23] else None, "gate": a[24] if len(a) > 24 else ""})
+                    if len(a) > 23 and a[23] else None, "gate": a[24] if len(a) > 24 else "",
+                    "fl_out": (a[25][0] or None) if len(a) > 25 else None, "fl_back": (a[25][1] or None) if len(a) > 25 else None,
+                    "lay_out": a[20] if len(a) > 25 else NO_LAYOVER_DATA if a[10] else 0,
+                    "lay_back": a[21] if len(a) > 25 else NO_LAYOVER_DATA if a[11] else 0})
     return out
 
 
@@ -1719,7 +1754,7 @@ const D=DATA,SRV=window.FFT_SERVER,$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE=D.currency,FXR={[D.currency]:1,INR:+((D.fx||{}).inr)||24};let CUR=BASE;const M=D.mult,WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],NK=D.child_ages.length,PAX=D.adults+NK,UAE=D.uae,PREF=D.preferred;
 const COL={india:'#e8743b',intl:'#1f9e89',to_uae:'#6c7bea'};
-const mapO=a=>({k:a[0],o:a[1],d:a[2],dep:a[3],ret:a[4],days:a[5],wd:a[6],pp:a[7],fam:a[8],al:a[9]||'',so:a[10],sb:a[11],lp:a[14],ll:a[15],la:a[16],ly:a[17],lu:a[18],lo:a[20]||0,lb:a[21]||0,sv:a[22]||0,pr:a[23]||null,g:a[24]||''});
+const mapO=a=>({k:a[0],o:a[1],d:a[2],dep:a[3],ret:a[4],days:a[5],wd:a[6],pp:a[7],fam:a[8],al:a[9]||'',so:a[10],sb:a[11],lp:a[14],ll:a[15],la:a[16],ly:a[17],lu:a[18],lo:a[20]||0,lb:a[21]||0,sv:a[22]||0,pr:a[23]||null,g:a[24]||'',f:a[25]||null});
 const ALLO=D.offers.map(mapO);let CUST=[];
 /* only well-known sellers and airlines */
 const HASG=ALLO.some(x=>x.g),SN={'\u0410\u0432\u0438\u0430\u0441\u0435\u0439\u043b\u0441':'Aviasales','\u0422\u0443\u0442\u0443':'Tutu','\u0422-\u0411\u0430\u043d\u043a':'T-Bank'},sn=g=>SN[g]||g||'unknown',kg=g=>D.sellers.indexOf(String(g||'').toLowerCase())>=0,
@@ -1777,7 +1812,9 @@ const isU=c=>UAE.indexOf(c)>=0,mEnd=(c,a,b)=>c==='UAE'?(isU(a)||isU(b)):(c===a||
 const inW=(x,w)=>{const m=D.dests[x.k];return!!m&&mEnd(w.from,x.o,m.oq)&&mEnd(w.to,x.d,m.dq)};
 const anyW=x=>S.watch.some(w=>inW(x,w));
 const isNear=k=>{const m=D.dests[k];return!!m&&S.near.indexOf(m.dq)>=0};
-function stopsTxt(x){if(!(x.so+x.sb))return'Direct both ways';const l=Math.max(x.lo,x.lb);return'Stops '+x.so+' out / '+x.sb+' back'+(l?' \u00b7 ~'+hm(l)+' layover':'')}
+function stopsTxt(x){if(!(x.so+x.sb))return'Direct both ways';const l=Math.max(x.lo,x.lb);return x.so+' stop'+(x.so===1?'':'s')+' out / '+x.sb+' back'+(!x.f?' \u00b7 waiting time not checked yet':l&&l<9999?' \u00b7 longest wait '+hm(l):'')}
+/* real take-off and landing times, stop and wait: enough to find the same flight on any site */
+function timesTxt(x){if(!x.f)return'';const L=(f,w,t)=>f?'<div class="meta">'+t+' <b>'+esc(f[1])+' \u2192 '+esc(f[2])+(f[3]>0?' (+'+f[3]+' day'+(f[3]>1?'s':'')+')':'')+'</b>'+(f[0]?' \u00b7 '+esc(f[0]):'')+(f[4]?' \u00b7 via '+esc(f[4].split('/').map(c=>D.places[c]?D.places[c]+' ('+c+')':c).join(', '))+', '+hm(w)+' wait':' \u00b7 direct')+'</div>':'';return L(x.f[0],x.lo,'\uD83D\uDEEB Out')+L(x.f[1],x.lb,'\uD83D\uDEEC Back')}
 function ago(iso){if(!iso)return'never';const s=(Date.now()-Date.parse(iso))/1e3;if(s<90)return'just now';if(s<5400)return Math.round(s/60)+' min ago';if(s<129600)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' days ago'}
 const ymd6=s=>s.slice(2,4)+s.slice(5,7)+s.slice(8,10),dm=s=>s.slice(8,10)+s.slice(5,7);
 function sky(x){if(isRU(x))return avia(x);let u='https://www.skyscanner.ae/transport/flights/'+x.o.toLowerCase()+'/'+x.d.toLowerCase()+'/'+ymd6(x.dep)+'/'+ymd6(x.ret)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=1';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u+skc()}
@@ -1885,7 +1922,7 @@ function controls(){const r=R(),months=Array.from(new Set(OFF.map(x=>x.dep.slice
  +'<div class="ctl"><label>Trip: min days</label><select data-act="minDays">'+dr.map(d=>opt(d,d,d===r.min_days)).join('')+'</select></div>'
  +'<div class="ctl"><label>Trip: max days</label><select data-act="maxDays">'+dr.map(d=>opt(d,d,d===r.max_days)).join('')+'</select></div>'
  +'<div class="ctl full"><label>Stops & layover</label><div class="chips wrap">'+chipT('direct','Direct only',r.direct_only)+'</div>'
- +(r.direct_only?'':'<label id="laylbl">Max layover: '+r.max_layover_hours+' h</label><input type="range" min="1" max="'+D.defaults.dash_lay+'" step="1" value="'+r.max_layover_hours+'" data-act="lay">')+'<div class="muted small">Layover = estimated from journey time vs. the fastest direct flight. Live checks show the exact layover.</div></div>'
+ +(r.direct_only?'':'<label id="laylbl">Max layover: '+r.max_layover_hours+' h</label><input type="range" min="1" max="'+D.defaults.dash_lay+'" step="1" value="'+r.max_layover_hours+'" data-act="lay">')+'<div class="muted small">Layover = the real wait between flights.</div></div>'
  +'<div class="ctl full"><label>Airlines & baggage (tap an airline to hide it)</label><div class="chips wrap">'+chipT('lcc','\uD83E\uDDF3 Hide low-cost (fares may exclude checked bags)',r.hide_low_cost)+'</div>'
  +'<div class="chips wrap" style="margin-top:6px">'+als.map(c=>'<button class="chip sm '+(r.hidden_airlines.indexOf(c)>=0||(r.hide_low_cost&&D.low_cost.indexOf(c)>=0)?'off':'')+'" data-act="air" data-v="'+esc(c)+'">'+esc(an(c))+(D.low_cost.indexOf(c)>=0?' \u00b7LCC':'')+'</button>').join('')+'</div></div>'
  +'<div class="ctl"><label>Max price ('+(S.mode==='adult'?'per person':'total')+', '+SYM()+')</label><input type="number" inputmode="numeric" data-act="maxPrice" value="'+(F.maxPrice?Math.round(cx(dv(F.maxPrice))):'')+'" placeholder="Any"></div>'
@@ -1919,8 +1956,8 @@ function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),
  return'<details class="card rowc'+(h?' hit':isNear(k)&&!w?' dim':'')+'" data-k="c:'+esc(ok)+'"'+(OPEN.has('c:'+ok)?' open':'')+'><summary><div class="l1"><span class="city">'+title+(ic?' <span class="ic">'+ic+'</span>':'')+'</span>'+vTag(k)+'<span class="price">'+fmt(val(b))+'</span></div>'
  +'<div class="l2"><span>'+esc(b.o)+'\u2192'+esc(b.d)+' \u00b7 '+WD[b.wd]+' '+fd(b.dep)+' \u2013 '+fd(b.ret)+' \u00b7 '+b.days+'d \u00b7 '+(b.so+b.sb?(Math.max(b.so,b.sb)>1?Math.max(b.so,b.sb)+' stops':'1 stop'):'direct')+'</span><span class="'+(h?'ok':'')+'">'+(b.lp?'LIVE':h?'\u2713<i> in budget</i>':fmt(dv(fam(b)-lim))+' over')+'</span></div></summary>'
  +'<div class="cbody"><div class="meta"><b>'+esc(b.o)+' \u2192 '+esc(b.d)+'</b>'+(b.pr&&(b.pr[0]!==b.d||b.pr[1]!==b.o)?' \u00b7 back <b>'+esc(b.pr[0])+' \u2192 '+esc(b.pr[1])+'</b>':'')+' \u00b7 '+WD[b.wd]+' '+fdy(b.dep)+' \u2192 '+WD[wdOf(b.ret)]+' '+fdy(b.ret)+' \u00b7 '+b.days+' days</div>'
- +'<div class="meta">'+stopsTxt(b)+(b.la?' \u00b7 '+esc(b.la):(b.al?' \u00b7 '+esc(an(b.al)):''))+(b.ly?' \u00b7 via '+esc(b.ly):'')+' \u00b7 '+(b.lp?'<span class="live">LIVE</span> ':'est. ')+unit()+'</div>'
- +(HASG&&!b.lp?'<div class="meta">Price seen at <b>'+esc(sellers(b))+'</b>'+(/^trip\.com$/i.test(b.g)?' \u00b7 on Trip.com tap <b>Cheapest</b>'+(b.pr?'':' and look for '+esc(an(b.al))+', about '+fmt(adult(b))+' each')+' (its list usually shows the price per person)':'')+(!S.true_cost&&bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)?' \u00b7 \uD83E\uDDF3 checked bags about '+fmt((S.mode==='adult'?1:PAX)*(bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)))+' extra':'')+'</div>':'')
+ +'<div class="meta">'+stopsTxt(b)+(b.la?' \u00b7 '+esc(b.la):(b.al?' \u00b7 '+esc(an(b.al)):''))+(b.ly?' \u00b7 via '+esc(b.ly):'')+' \u00b7 '+(b.lp?'<span class="live">LIVE</span> ':'est. ')+unit()+'</div>'+timesTxt(b)
+ +(HASG&&!b.lp?'<div class="meta">Price seen at <b>'+esc(sellers(b))+'</b>'+(/^trip\.com$/i.test(b.g)?' \u00b7 on Trip.com tap <b>Cheapest</b>'+(b.pr?'':' and look for '+esc(an(b.al))+(b.f&&b.f[0]?' at '+esc(b.f[0][1]):'')+', about '+fmt(adult(b))+' each')+' (its list usually shows the price per person)':'')+(!S.true_cost&&bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)?' \u00b7 \uD83E\uDDF3 checked bags about '+fmt((S.mode==='adult'?1:PAX)*(bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)))+' extra':'')+'</div>':'')
  +'<div class="badges">'+bd+'</div>'+(D.deals&&D.deals[k]?'<div class="prefalt" style="color:#e11d48">'+esc(D.deals[k])+'</div>':'')
  +(pb?'<div class="prefalt">\u2b50 Best on '+PREF.map(i=>WD[i]).join('/')+': <a href="'+esc(goog(pb))+'" target="_blank" rel="noopener">'+fmt(val(pb))+' \u00b7 '+WD[pb.wd]+' '+fd(pb.dep)+' \u2192 '+fd(pb.ret)+'</a> (+'+fmt(val(pb)-val(b))+')</div>':'')
  +(ns?'<div class="prefalt" style="color:var(--acc)">\u2708\ufe0f Nonstop: <a style="color:var(--acc)" href="'+esc(ns.pr?gow(ns.o,ns.d,ns.dep):goog(ns))+'" target="_blank" rel="noopener">'+fmt(val(ns))+' \u00b7 '+WD[ns.wd]+' '+fd(ns.dep)+' \u2192 '+fd(ns.ret)+'</a> (+'+fmt(val(ns)-val(b))+')'+(ns.pr?' \u00b7 \u2702\ufe0f 2 one-ways':'')+'</div>':'')
@@ -2767,15 +2804,17 @@ def demo_rows(origin, dest, rng):
         dep = today + dt.timedelta(days=rng.randint(3, 360))
         ret = dep + dt.timedelta(days=rng.randint(3, 15))
         tr = rng.choice([0, 0, 0, 1, 1, 2])
-        dur = 180 + (sum(map(ord, dest)) % 7) * 45
+        dur, al, back = 180 + (sum(map(ord, dest)) % 7) * 45, rng.choice(["EK", "FZ", "G9", "6E", "AI", "EY", "QR", "IX"]), min(tr, rng.choice([0, 1]))
         rows.append({
             "origin": origin, "destination": dest, "origin_airport": origin, "destination_airport": dest,
             "price": int(base * rng.uniform(0.7, 1.6) * (0.85 if tr else 1.0)),
-            "gate": "Trip.com", "airline": rng.choice(["EK", "FZ", "G9", "6E", "AI", "EY", "QR", "IX"]),
+            "gate": "Trip.com", "airline": al,
+            "link": demo_link(al, (dep, "09:30", dur + tr * rng.randint(60, 600), origin + "DOH" * tr + dest),
+                              (ret, "22:10", dur + back * rng.randint(60, 600), dest + "DOH" * back + origin)),
             "flight_number": str(rng.randint(100, 999)),
             "departure_at": dep.isoformat() + "T09:30:00+04:00", "return_at": ret.isoformat() + "T22:10:00+05:30",
-            "transfers": tr, "return_transfers": min(tr, rng.choice([0, 1])),
-            "duration_to": dur + tr * rng.randint(60, 600), "duration_back": dur + tr * rng.randint(60, 600),
+            "transfers": tr, "return_transfers": back,
+            "duration_to": dur, "duration_back": dur,
         })
     return rows
 
@@ -3020,10 +3059,10 @@ def run(args, ctx=None):
     settings = load_settings(P["settings"])
     apply_settings(settings)
     state = load_json(P["state"], {})
-    if state.get("sellers") != 2:  # older prices came from small sellers too: start the price history again, once
+    if state.get("sellers") != 3:  # older prices had small sellers and wrong waiting times: start again, once
         for k in ("best", "history", "daily", "alerted", "last_full"):
             state.pop(k, None)
-        state["sellers"] = 2
+        state["sellers"] = 3
 
     if args.notify_test:
         url = secrets.get("REPORT_URL") or "./"

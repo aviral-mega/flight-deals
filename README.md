@@ -23,7 +23,7 @@ Rules it applies (all editable in the dashboard):
    * Trip length **5–10 days** as standard.
    * **⚡ 4, 11 or 12 days** only when **20%+ cheaper** than the best 5–10 day trip around the same dates.
    * Never shorter than 4 or longer than 12 days, so legs from different seasons are never mixed.
-2. It keeps only fares that meet the rules, estimates each layover from the journey time, and works out the family price: adult fare × 2.9 × a **per-route factor learned from live Google Flights checks**.
+2. It keeps only fares that meet the rules, reads each fare's real take-off, landing and waiting times, and works out the family price: adult fare × 2.9 × a **per-route factor learned from live Google Flights checks**.
 3. With a SerpApi key, it re-checks the best deals **live** on Google Flights (watchlist first) for the exact family price.
 4. It keeps the **best price of the day** per route across the 3 daily scans (08:00 / 15:00 / 23:00 UAE time).
 5. **🔥 DEAL** = a fare at least **15% below its 30-day average**, or 15% cheaper than the previous scan (a sudden promo fare).
@@ -206,7 +206,7 @@ The frozen top bar shows when prices were last updated. **Pull down and release*
 * **Price toggle:** "Total price · 3 passengers" or "Price per person".
 * **Days:** pick any days; "All days" / "Preferred only" shortcuts. When the cheapest fare isn't on Thu/Fri, the card also shows the best Thu/Fri option.
 * **Trip length**, **month**, **max price**, **visa type**, **search**.
-* **Layover:** "Direct only", or a slider for the maximum layover (1–8 h, estimated from journey time; live checks show the exact layover).
+* **Layover:** "Direct only", or a slider for the maximum layover (1–8 h, the real wait between flights).
 * **Airlines & baggage:** "Hide low-cost" (fares that may exclude checked bags), or tap any airline to hide it.
 * **Booking:** every card has buttons for well-known sites that open the exact dates for 2 adults + 1 child. **✂️ Hacker-fare** cards have **Outbound ↗** and **Return ↗** buttons instead: book **two separate one-way tickets** (if the first flight is delayed, the second airline won't rebook you).
 * **Thu/Fri and 5–10 days are preferences, not limits:** pick any days and 4–12 days in the filters.
