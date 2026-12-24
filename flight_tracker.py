@@ -245,7 +245,7 @@ INTERNATIONAL_DESTINATIONS = [
     ("SGN", "Ho Chi Minh City", "Vietnam", "evisa", "e-visa ~USD 25 pp (up to 90 days)"),
     ("HAN", "Hanoi", "Vietnam", "evisa", "e-visa ~USD 25 pp (up to 90 days)"),
     ("TAS", "Tashkent", "Uzbekistan", "evisa", "e-visa ~USD 20 pp"),
-    ("FRU", "Bishkek", "Kyrgyzstan", "evisa", "Online e-visa"),
+    ("BSZ", "Bishkek", "Kyrgyzstan", "evisa", "Online e-visa"),
     ("MCT", "Muscat", "Oman", "evisa", "Simplified e-visa for GCC residents"),
     ("SLL", "Salalah", "Oman", "evisa", "Simplified e-visa for GCC residents"),
     ("RUH", "Riyadh", "Saudi Arabia", "evisa", "Tourist e-visa for GCC residents"),
@@ -260,7 +260,7 @@ INTERNATIONAL_DESTINATIONS = [
 # Approximate visa / e-visa / arrival fees per person in USD for Indian passport + UAE residence.
 # Rough guide for the "true cost" toggle only; edit per destination in the dashboard (Budget tab).
 VISA_FEE_USD = {"SEZ": 10, "DPS": 32, "GYD": 26, "AMM": 56, "TBS": 25, "KUT": 25, "BUS": 25, "SGN": 25, "HAN": 25,
-                "TAS": 20, "FRU": 50, "MCT": 13, "SLL": 13, "RUH": 120, "JED": 120, "NBO": 30, "ZNZ": 50,
+                "TAS": 20, "BSZ": 50, "MCT": 13, "SLL": 13, "RUH": 120, "JED": 120, "NBO": 30, "ZNZ": 50,
                 "MOW": 52, "CAI": 25, "HRG": 25, "BAH": 25}
 
 UAE_DESTINATIONS = [
