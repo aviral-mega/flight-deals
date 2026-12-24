@@ -1370,8 +1370,8 @@ def noscript_html(results):
 PWA_MANIFEST = {
     "name": "Family Flight Deals", "short_name": "Aviral Flights", "start_url": "./", "scope": "./",
     "display": "standalone", "background_color": "#0e1116", "theme_color": "#0a66f0",
-    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
+    "icons": [{"src": "icon-192.png?v=2", "sizes": "192x192", "type": "image/png"},
+              {"src": "icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
 }
 
 SERVICE_WORKER = r"""// Family Flight Deals: offline copy + Web Push. Travel system tracker
@@ -1487,7 +1487,7 @@ DASHBOARD_TEMPLATE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aviral Flights"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#171c24" media="(prefers-color-scheme:dark)">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" href="icon-192.png?v=2">
 <title>Family Flight Deals</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#141c26;--mute:#5d6a7a;--line:#e1e6ee;--acc:#0a66f0;--good:#0d8a4a;--bad:#c2410c;--warn:#a15c00;--hit:#e8f7ee;--pref:#7c3aed}
