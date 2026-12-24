@@ -1,0 +1,92 @@
+name: Flight deals
+# Travel system tracker
+# UAE time (GST) = UTC+4. GitHub may start scheduled runs a few minutes late.
+
+on:
+  schedule:
+    - cron: "57 3 * * *"    # 03:57 UTC = 07:57 GST -> scan ~08:00 GST (full 10-month scan)
+    - cron: "57 10 * * *"   # scan ~15:00 GST (light: next 2 months + watchlist & deals)
+    - cron: "57 18 * * *"   # scan ~23:00 GST
+    - cron: "15 19 * * *"   # 23:15 GST daily email
+  workflow_dispatch:         # dashboard "Scan now" / "Send test push", or Actions -> Run workflow
+    inputs:
+      mode:
+        description: "scan (fast), full (all 10 months), email, test (test push), custom (search bar)"
+        type: choice
+        default: scan
+        options: [scan, full, email, test, custom, probe]
+      from:
+        description: "custom search: from (UAE, airport code or city)"
+        required: false
+        default: ""
+      to:
+        description: "custom search: to (UAE, airport code or city)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write            # save state.json, settings.json and the dashboard
+
+run-name: ${{ github.event.inputs.mode == 'custom' && format('Search {0} to {1}', github.event.inputs.from, github.event.inputs.to) || 'Flight deals' }}
+
+concurrency:   # searches from the dashboard run alongside scans (they only write docs/custom/)
+  group: ${{ github.event.inputs.mode == 'custom' && format('custom-{0}', github.run_id) || 'flight-deals' }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Web Push library
+        run: pip install --quiet pywebpush
+
+      - name: Scan / email / test
+        env:
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REPORT_URL: ${{ vars.REPORT_URL }}
+          MODE: ${{ github.event.inputs.mode || 'scan' }}
+          SCHEDULE: ${{ github.event.schedule }}
+          FROM_CODE: ${{ github.event.inputs.from }}
+          TO_CODE: ${{ github.event.inputs.to }}
+        run: |
+          if [ "$SCHEDULE" = "15 19 * * *" ]; then MODE=email-auto; fi
+          case "$MODE" in
+            email-auto) python flight_tracker.py --email ;;
+            email)      python flight_tracker.py --email --force ;;
+            test)       python flight_tracker.py --notify-test ;;
+            full)       python flight_tracker.py --full --report docs/index.html --csv docs/deals.csv ;;
+            custom)     python flight_tracker.py --custom "$FROM_CODE" "$TO_CODE" --report docs/index.html ;;
+            probe)      python flight_tracker.py --probe-api ;;
+            *)          python flight_tracker.py --report docs/index.html --csv docs/deals.csv ;;
+          esac
+
+      - name: Save state and dashboard
+        if: always()
+        env:
+          MODE: ${{ github.event.inputs.mode || 'scan' }}
+        run: |
+          git config user.name "flight-deals-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$MODE" = "custom" ]; then git add docs/custom; else git add -A; fi
+          git diff --cached --quiet && exit 0
+          git commit -m "Flight deals $(TZ=Asia/Dubai date '+%F %H:%M') GST"
+          for i in 1 2 3; do git pull --rebase --autostash && git push && exit 0; sleep 5; done
+          exit 1

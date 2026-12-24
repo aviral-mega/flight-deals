@@ -1,0 +1,2937 @@
+#!/usr/bin/env python3
+"""
+Family Flight Deal Tracker
+==========================
+Travel system tracker.
+
+Finds the cheapest ROUND-TRIP family flights (2 adults + 1 child) and alerts you.
+
+  Route 1: Any UAE airport  -> India  OR  visa-free / VoA / easy e-visa countries
+  Route 2: Chandigarh (IXC) / Delhi (DEL) -> Any UAE airport
+
+Rules: any departure day (Thu/Fri preferred), 5-10 day trips, 10 months ahead, direct or 1 short stop.
+
+Runs unchanged on:
+  * iPhone  - Pythonista 3 or a-Shell (standard library only, nothing to install)
+  * Windows / Mac / Linux - Python 3.8+
+  * GitHub Actions (free cloud schedule -> push alerts even when your phone is off)
+
+Data sources (both free):
+  1. Travelpayouts / Aviasales Data API: free cached fares, scans the whole year fast.
+     Prices are for 1 adult, so the family price is ESTIMATED.
+  2. SerpApi Google Flights (optional, 250 free searches/month): re-checks the best
+     deals live for exactly 2 adults + 1 child and gives the REAL total.
+
+Cloud mode (GitHub Actions, free): 3 scans a day (08:00, 15:00, 23:00 UAE time), best price of
+the day per route, DEAL detection (>15% below the 30-day average or a sudden promo drop),
+instant iPhone Web Push for budget hits / deals, and one HTML email at 23:15 with the day's best.
+
+Usage:
+  python flight_tracker.py              # full scan: every route, month by month, 10 months ahead
+  python flight_tracker.py --quick      # fast scan (1 call per route, cached cheapest only)
+  python flight_tracker.py --demo       # fake data, no keys needed (try this first)
+  python flight_tracker.py --open       # search, then open the dashboard app (Save/Search buttons work)
+  python flight_tracker.py --serve      # open the dashboard app without searching
+  python flight_tracker.py --digest     # also send a "top deals" summary notification
+  python flight_tracker.py --notify-test   # test push (Web Push / ntfy / Telegram) and exit
+  python flight_tracker.py --email         # send today's best-of-the-day email now (--force to resend)
+  python flight_tracker.py --demo --email  # write email_preview.html from fake data
+  python flight_tracker.py --help
+"""
+
+import argparse
+import concurrent.futures
+import csv
+import datetime as dt
+import html
+import json
+import os
+import random
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+try:  # keep printing safely on Windows consoles / Task Scheduler logs
+    sys.stdout.reconfigure(errors="replace")
+    sys.stderr.reconfigure(errors="replace")
+except Exception:
+    pass
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+GST = dt.timezone(dt.timedelta(hours=4), "GST")  # UAE time, no daylight saving
+
+
+def now_gst():
+    return dt.datetime.now(GST)
+
+
+def today_gst():
+    return now_gst().date()
+
+# =============================================================================
+# 1) YOUR SETTINGS: edit freely
+# =============================================================================
+CONFIG = {
+    # Travellers
+    "adults": 2,
+    "child_ages": [8],              # one entry per child. Placeholder: ages 2-11 all pay the same child fare
+    "child_fare_factor": 0.9,       # cached fares are per adult; child usually ~75-100% of adult
+
+    # Money. AED is pegged to USD, so the conversion is exact.
+    "currency": "AED",
+    "usd_to_currency": 3.6725,
+    "inr_per_aed": 24.0,            # fallback only: each scan fetches today's rate for the AED/INR toggle      # change both if you switch currency (e.g. INR + current rate)
+
+    # Trip rules
+    "min_trip_days": 5,             # return date minus departure date
+    "max_trip_days": 10,
+    "departure_weekdays": [0, 1, 2, 3, 4, 5, 6],  # days that count for alerts (Mon=0 ... Sun=6)
+    "preferred_weekdays": [3, 4],   # Thu, Fri: highlighted, never required
+    "horizon_days": 305,            # ~10 months ahead
+    "scan_months": 10,              # month-by-month scan (use --quick for 1 call per route)
+    "light_scan_months": 2,         # later scans of the day: next 2 months (+ watchlist & DEAL routes: all months)
+    "max_stops": 1,
+    "max_layover_hours": 4,         # "short layover" used for alerts
+    "dashboard_max_layover_hours": 8,  # fares kept for the dashboard's layover slider
+
+    # Airports
+    "uae_airports": ["DXB", "AUH", "SHJ", "RKT"],   # DXB also covers DWC (Al Maktoum)
+    "india_origins": ["IXC", "DEL"],                # Route 2 start points
+    "search_route1_india": True,
+    "search_route1_international": True,
+    "search_route2": True,
+
+    # Budget: a deal is a "hit" when the family total is <= budget_family
+    # OR the adult fare is <= budget_adult (both editable in the dashboard).
+    "budget_family": 2500,
+    "budget_adult": 900,
+    # DEAL = fare >= this % below its 30-day average, or a sudden drop of this % since the last scan
+    "alert_drop_pct": 15,
+    "deal_avg_days": 30,
+    "deal_min_points": 5,           # days of history needed before the 30-day average is trusted
+    "realert_days": 7,              # same fare again? push at most once a week (or when it gets 3%+ cheaper)
+    "max_push_per_run": 5,
+    "digest_weekday": None,         # old weekly push digest (the daily email replaces it)
+
+    # Cloud schedule, UAE time (GST = UTC+4). Must match .github/workflows/flight-deals.yml
+    "scan_times_gst": ["08:00", "15:00", "23:00"],
+    "email_time_gst": "23:15",
+    "daily_keep_days": 40,
+
+    # Live verification with SerpApi (free plan = 250 searches/month).
+    # Budget: at most serpapi_daily_max a day (~210/month). Pushes are confirmed live first.
+    "serpapi_verify_top": 1,        # best watchlist/budget fare re-checked each scan (cached 20 h)
+    "serpapi_daily_max": 7,
+    "confirm_before_push": True,    # live-check a budget hit / DEAL on Google Flights before pushing it
+    "serpapi_keep_reserve": 20,     # stop verifying when fewer searches than this are left
+
+    # Report
+    "report_top_n": 25,
+    "alternatives_per_destination": 3,
+
+    # Dashboard sections & watchlist (editable in the dashboard)
+    "near_destinations": ["MCT", "SLL", "RUH", "JED", "BAH", "DOH", "AMM"],  # Section 2: GCC & near
+    "watchlist": [{"from": "UAE", "to": "TRV"}, {"from": "IXC", "to": "UAE"}, {"from": "DEL", "to": "UAE"}],
+
+    # Family school holidays (UAE Ministry of Education calendar 2026-27; editable in the dashboard).
+    # A trip "fits" when it leaves at most 3 days before the break and is back by its last day.
+    "school_holidays": [
+        {"name": "Mid-term break", "from": "2026-10-12", "to": "2026-10-18"},
+        {"name": "Winter break", "from": "2026-12-14", "to": "2027-01-03"},
+        {"name": "Spring break", "from": "2027-04-05", "to": "2027-04-11"},
+        {"name": "Summer holidays", "from": "2027-07-03", "to": "2027-08-29"},
+    ],
+
+    # True cost = fare + checked bags on low-cost airlines + visa fees (estimates, per person).
+    "bag_fee_aed": {"FZ": 110, "G9": 95, "3O": 95, "E5": 95, "IX": 85, "6E": 120, "SG": 110, "QP": 110,
+                    "OV": 100, "XY": 120, "F3": 120, "J9": 110, "W6": 150, "5W": 150, "PC": 130},
+    "bag_fee_default_lcc": 110,     # other low-cost airlines; full-service = bags included
+
+    # Dashboard & history
+    "dashboard_min_days": 4,        # trips are never shorter than 4 or longer than 12 days
+    "dashboard_max_days": 12,
+    "dashboard_fares_per_day": 8,   # fares kept per destination per weekday
+    "history_days": 365,
+    "direct_only": False,           # set from the dashboard (Settings -> alerts follow filters)
+
+    # Hacker fares: pair cheap one-way legs (out + back, any airline, any UAE airport) into trips.
+    # Standard window 5-10 days; 4 or 11-12 day trips only when >= saver_pct cheaper than the
+    # best 5-10 day trip departing within +-15 days.
+    "hacker_fares": True,
+    "standard_trip_days": [5, 10],
+    "saver_days": [4, 11, 12],
+    "saver_pct": 20,
+    "pairs_per_day": 3,             # cheapest pairings kept per departure day
+
+    # Public holidays (UAE for trips from the UAE, India for trips from India). Islamic dates
+    # depend on the moon and may move by a day; check official announcements.
+    "public_holidays": [
+        {"name": "New Year", "from": "2027-01-01", "to": "2027-01-01", "cc": "AE"},
+        {"name": "Eid al-Fitr (approx.)", "from": "2027-03-09", "to": "2027-03-11", "cc": "AE"},
+        {"name": "Arafat Day & Eid al-Adha (approx.)", "from": "2027-05-15", "to": "2027-05-18", "cc": "AE"},
+        {"name": "Hijri New Year (approx.)", "from": "2027-06-06", "to": "2027-06-06", "cc": "AE"},
+        {"name": "Prophet's Birthday (approx.)", "from": "2027-08-15", "to": "2027-08-15", "cc": "AE"},
+        {"name": "UAE National Day", "from": "2027-12-02", "to": "2027-12-03", "cc": "AE"},
+        {"name": "Christmas", "from": "2026-12-25", "to": "2026-12-25", "cc": "IN"},
+        {"name": "Republic Day", "from": "2027-01-26", "to": "2027-01-26", "cc": "IN"},
+        {"name": "Id-ul-Fitr (approx.)", "from": "2027-03-10", "to": "2027-03-10", "cc": "IN"},
+        {"name": "Holi", "from": "2027-03-23", "to": "2027-03-23", "cc": "IN"},
+        {"name": "Good Friday", "from": "2027-03-26", "to": "2027-03-26", "cc": "IN"},
+        {"name": "Id-ul-Zuha (approx.)", "from": "2027-05-17", "to": "2027-05-17", "cc": "IN"},
+        {"name": "Independence Day", "from": "2027-08-15", "to": "2027-08-15", "cc": "IN"},
+        {"name": "Gandhi Jayanti", "from": "2027-10-02", "to": "2027-10-02", "cc": "IN"},
+        {"name": "Dussehra", "from": "2027-10-09", "to": "2027-10-09", "cc": "IN"},
+        {"name": "Diwali", "from": "2027-10-29", "to": "2027-10-29", "cc": "IN"},
+        {"name": "Christmas", "from": "2027-12-25", "to": "2027-12-25", "cc": "IN"},
+    ],
+
+    # Networking
+    "workers": 5,
+    "timeout_sec": 40,
+}
+
+# Destinations: (IATA code, city, country, tier, visa note for Indian passport + UAE residence).
+# tier: home | free | voa | evisa | check
+# Visa rules change often. ALWAYS confirm on the official government site before booking.
+# Comment out a line (#) to skip that destination.
+INDIA_DESTINATIONS = [
+    ("DEL", "Delhi", "India", "home", "Home country"),
+    ("IXC", "Chandigarh", "India", "home", "Home country"),
+    ("ATQ", "Amritsar", "India", "home", "Home country"),
+    ("JAI", "Jaipur", "India", "home", "Home country"),
+    ("LKO", "Lucknow", "India", "home", "Home country"),
+    ("BOM", "Mumbai", "India", "home", "Home country"),
+    ("GOI", "Goa", "India", "home", "Home country"),
+    ("BLR", "Bengaluru", "India", "home", "Home country"),
+    ("COK", "Kochi", "India", "home", "Home country"),
+    ("TRV", "Thiruvananthapuram", "India", "home", "Home country"),
+    ("HYD", "Hyderabad", "India", "home", "Home country"),
+    ("MAA", "Chennai", "India", "home", "Home country"),
+    ("AMD", "Ahmedabad", "India", "home", "Home country"),
+]
+
+INTERNATIONAL_DESTINATIONS = [
+    # --- Visa-free / free on arrival ---
+    ("BKK", "Bangkok", "Thailand", "free", "Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card"),
+    ("HKT", "Phuket", "Thailand", "free", "Visa-free 30 days; fill TDAC arrival card"),
+    ("KBV", "Krabi", "Thailand", "free", "Visa-free 30 days; fill TDAC arrival card"),
+    ("MLE", "Male", "Maldives", "free", "Free 30-day visa on arrival (hotel booking + IMUGA form)"),
+    ("MRU", "Mauritius", "Mauritius", "free", "Visa-free on arrival"),
+    ("SEZ", "Mahe", "Seychelles", "free", "Free visitor permit on arrival + paid online Travel Authorisation"),
+    ("KTM", "Kathmandu", "Nepal", "free", "No visa needed for Indian citizens"),
+    ("ALA", "Almaty", "Kazakhstan", "free", "Visa-free up to 14 days per visit"),
+    ("NQZ", "Astana", "Kazakhstan", "free", "Visa-free up to 14 days per visit"),
+    ("EVN", "Yerevan", "Armenia", "free", "Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"),
+    ("DOH", "Doha", "Qatar", "free", "Visa waiver for Indians (hotel via Discover Qatar) or GCC-resident e-visa"),
+    ("MNL", "Manila", "Philippines", "check", "Visa-free 14 days for Indians since 2025; confirm before booking"),
+    ("HKG", "Hong Kong", "Hong Kong", "free", "Free online Pre-Arrival Registration (14 days)"),
+    # --- Visa on arrival ---
+    ("DPS", "Bali", "Indonesia", "voa", "e-VoA / VoA about IDR 500k per person"),
+    ("CMB", "Colombo", "Sri Lanka", "voa", "ETA required (often free for Indians); check eta.gov.lk"),
+    ("GYD", "Baku", "Azerbaijan", "voa", "VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route"),
+    ("BAH", "Bahrain", "Bahrain", "voa", "eVisa / VoA for eligible GCC residents"),
+    ("AMM", "Amman", "Jordan", "check", "VoA / Jordan Pass; confirm eligibility"),
+    # --- Easy e-visa ---
+    ("TBS", "Tbilisi", "Georgia", "evisa", "GCC-residence visa-free scheme reportedly ended Jul 2026; check, else e-visa"),
+    ("KUT", "Kutaisi", "Georgia", "evisa", "As Tbilisi; budget-airline airport"),
+    ("BUS", "Batumi", "Georgia", "evisa", "As Tbilisi; beach city"),
+    ("KUL", "Kuala Lumpur", "Malaysia", "check", "Visa-free was set to end 31 Dec 2026; check for extension, else eVisa"),
+    ("PEN", "Penang", "Malaysia", "check", "As Kuala Lumpur"),
+    ("SGN", "Ho Chi Minh City", "Vietnam", "evisa", "e-visa ~USD 25 pp (up to 90 days)"),
+    ("HAN", "Hanoi", "Vietnam", "evisa", "e-visa ~USD 25 pp (up to 90 days)"),
+    ("TAS", "Tashkent", "Uzbekistan", "evisa", "e-visa ~USD 20 pp"),
+    ("FRU", "Bishkek", "Kyrgyzstan", "evisa", "Online e-visa"),
+    ("MCT", "Muscat", "Oman", "evisa", "Simplified e-visa for GCC residents"),
+    ("SLL", "Salalah", "Oman", "evisa", "Simplified e-visa for GCC residents"),
+    ("RUH", "Riyadh", "Saudi Arabia", "evisa", "Tourist e-visa for GCC residents"),
+    ("JED", "Jeddah", "Saudi Arabia", "evisa", "Tourist e-visa for GCC residents"),
+    ("NBO", "Nairobi", "Kenya", "evisa", "eTA ~USD 30 pp"),
+    ("ZNZ", "Zanzibar", "Tanzania", "evisa", "e-visa ~USD 50 pp"),
+    ("MOW", "Moscow", "Russia", "evisa", "Unified e-visa ~USD 52 pp (allow 4+ days)"),
+    ("CAI", "Cairo", "Egypt", "check", "e-visa / VoA rules for Indians vary; confirm"),
+    ("HRG", "Hurghada", "Egypt", "check", "As Cairo; Red Sea resort"),
+]
+
+# Approximate visa / e-visa / arrival fees per person in USD for Indian passport + UAE residence.
+# Rough guide for the "true cost" toggle only; edit per destination in the dashboard (Budget tab).
+VISA_FEE_USD = {"SEZ": 10, "DPS": 32, "GYD": 26, "AMM": 56, "TBS": 25, "KUT": 25, "BUS": 25, "SGN": 25, "HAN": 25,
+                "TAS": 20, "FRU": 50, "MCT": 13, "SLL": 13, "RUH": 120, "JED": 120, "NBO": 30, "ZNZ": 50,
+                "MOW": 52, "CAI": 25, "HRG": 25, "BAH": 25}
+
+UAE_DESTINATIONS = [
+    ("DXB", "Dubai", "UAE", "home", "Emirates ID / residence"),
+    ("AUH", "Abu Dhabi", "UAE", "home", "Emirates ID / residence"),
+    ("SHJ", "Sharjah", "UAE", "home", "Emirates ID / residence"),
+    ("RKT", "Ras Al Khaimah", "UAE", "home", "Emirates ID / residence"),
+]
+
+GROUP_LABELS = {
+    "india": "UAE \u2192 India",
+    "intl": "UAE \u2192 Visa-easy abroad",
+    "to_uae": "India (IXC/DEL) \u2192 UAE",
+}
+TIER_LABELS = {"home": "Home", "free": "Visa-free", "voa": "On arrival",
+               "evisa": "e-Visa", "check": "Check rules"}
+WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+UAE_CODES = ["DXB", "DWC", "AUH", "SHJ", "RKT", "FJR"]
+AIRLINES = {
+    "EK": "Emirates", "FZ": "flydubai", "G9": "Air Arabia", "3O": "Air Arabia Abu Dhabi", "E5": "Air Arabia Egypt",
+    "EY": "Etihad", "QR": "Qatar Airways", "WY": "Oman Air", "OV": "SalamAir", "GF": "Gulf Air", "SV": "Saudia",
+    "XY": "flynas", "F3": "flyadeal", "J9": "Jazeera", "KU": "Kuwait Airways", "RJ": "Royal Jordanian",
+    "MS": "EgyptAir", "SM": "Air Cairo", "AI": "Air India", "IX": "Air India Express", "6E": "IndiGo",
+    "SG": "SpiceJet", "QP": "Akasa Air", "TK": "Turkish", "PC": "Pegasus", "W6": "Wizz Air", "5W": "Wizz Air AD",
+    "DP": "Pobeda", "SU": "Aeroflot", "KC": "Air Astana", "HY": "Uzbekistan Airways", "J2": "AZAL",
+    "A9": "Georgian Airways", "TG": "Thai Airways", "FD": "Thai AirAsia", "AK": "AirAsia", "D7": "AirAsia X",
+    "MH": "Malaysia Airlines", "OD": "Batik Air", "SQ": "Singapore Airlines", "TR": "Scoot", "5J": "Cebu Pacific",
+    "PR": "Philippine Airlines", "VJ": "VietJet", "VN": "Vietnam Airlines", "GA": "Garuda", "UL": "SriLankan",
+    "KQ": "Kenya Airways", "ET": "Ethiopian", "TC": "Air Tanzania", "CX": "Cathay Pacific", "BG": "Biman",
+}
+# Low-cost carriers whose cheapest fares often exclude checked baggage
+LOW_COST = ["FZ", "G9", "3O", "E5", "OV", "XY", "F3", "J9", "IX", "6E", "SG", "QP", "PC", "W6", "5W", "DP",
+            "FD", "AK", "D7", "TR", "5J", "VJ", "SM"]
+
+# =============================================================================
+# 2) KEYS: environment variables > secrets.json (next to this file) > this dict
+#    For Pythonista, the easiest way is to paste the keys here (don't share the file).
+# =============================================================================
+SECRETS = {
+    "TRAVELPAYOUTS_TOKEN": "",   # https://www.travelpayouts.com > Tools > API
+    "SERPAPI_KEY": "",           # https://serpapi.com/manage-api-key (optional)
+    "NTFY_TOPIC": "",            # e.g. "flights-a8k3x9q2": pick something hard to guess
+    "NTFY_SERVER": "https://ntfy.sh",
+    "TELEGRAM_BOT_TOKEN": "",    # optional
+    "TELEGRAM_CHAT_ID": "",      # optional
+    "REPORT_URL": "",            # your GitHub Pages URL: opened from pushes and the email button
+    # iPhone Web Push (created in the dashboard: Settings -> Notifications)
+    "VAPID_PRIVATE_KEY": "",
+    "VAPID_SUBJECT": "",         # optional: mailto:you@example.com (default: REPORT_URL)
+    # Daily email: Resend (easiest) OR Gmail SMTP with an app password
+    "RESEND_API_KEY": "",
+    "EMAIL_FROM": "",            # default "Flight Deals <onboarding@resend.dev>" (Resend) or SMTP_USER
+    "EMAIL_TO": "",              # comma-separated
+    "SMTP_HOST": "smtp.gmail.com",
+    "SMTP_PORT": "465",
+    "SMTP_USER": "",
+    "SMTP_PASSWORD": "",
+}
+
+
+def load_secrets():
+    s = dict(SECRETS)
+    path = os.path.join(SCRIPT_DIR, "secrets.json")
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                s.update({k: v for k, v in json.load(f).items() if v})
+        except Exception as e:
+            print("! Could not read secrets.json:", e)
+    for k in list(s.keys()):
+        if os.environ.get(k):
+            s[k] = os.environ[k]
+    return s
+
+
+# =============================================================================
+# 3) HTTP helpers (standard library only)
+# =============================================================================
+class ApiError(RuntimeError):
+    def __init__(self, msg, status=None):
+        super().__init__(msg)
+        self.status = status
+
+
+_RATE = {"lock": threading.Lock(), "next": 0.0}
+
+
+def _pace(url):
+    """Keep Travelpayouts calls under its 600/minute limit (9 a second), across all worker threads."""
+    if "travelpayouts.com" not in url:
+        return
+    with _RATE["lock"]:
+        now = time.monotonic()
+        wait = _RATE["next"] - now
+        _RATE["next"] = max(now, _RATE["next"]) + 1.0 / 9
+    if wait > 0:
+        time.sleep(wait)
+
+
+def http_json(url, params=None, headers=None, data=None, method="GET", retries=2):
+    _pace(url)
+    if params:
+        url = url + "?" + urllib.parse.urlencode(params)
+    h = {"User-Agent": "family-flight-tracker/1.0", "Accept": "application/json"}
+    h.update(headers or {})
+    body = None
+    if data is not None:
+        body = json.dumps(data).encode("utf-8")
+        h["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=body, headers=h, method=method)
+    last = None
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=CONFIG["timeout_sec"]) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            text = e.read().decode("utf-8", "replace")[:300]
+            last = ApiError("HTTP %s: %s" % (e.code, text), e.code)
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep((6 if e.code == 429 else 2) * (attempt + 1) + random.random())
+                continue
+            raise last
+        except Exception as e:  # URLError, timeout, SSL, JSON
+            last = ApiError("Network error: %s" % e)
+            if attempt < retries:
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise last
+    raise last
+
+
+# =============================================================================
+# 4) Travelpayouts / Aviasales Data API (cached fares, per 1 adult)
+# =============================================================================
+TP_URL = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
+
+
+def tp_fetch(origin, dest, token, month=None):
+    params = {
+        "origin": origin, "destination": dest,
+        "one_way": "false", "direct": "false",
+        "sorting": "price", "unique": "false",
+        "limit": 1000, "page": 1, "currency": "usd",
+    }
+    if month:
+        params["departure_at"] = month  # YYYY-MM
+    res = http_json(TP_URL, params, headers={"X-Access-Token": token}, retries=3)
+    if isinstance(res, dict) and res.get("success") is False:
+        raise ApiError(str(res.get("error") or res))
+    return (res or {}).get("data") or []
+
+
+TP_BASE = "https://api.travelpayouts.com"
+OW_METHODS = ("grouped", "matrix", "pfd")
+
+
+def _leg(origin, dest, date_s, price_usd, airline="", stops=0, dur=0):
+    return {"from": origin, "to": dest, "date": to_date(date_s), "pp": round(float(price_usd) * CONFIG["usd_to_currency"]),
+            "airline": airline or "", "stops": int(stops or 0), "dur": int(dur or 0)}
+
+
+def tp_legs(origin, dest, token, month, method):
+    """Cheapest ONE-WAY fare per departure day in a month (per adult, AED).
+    Travelpayouts has several cached-price methods; `method` is picked by detect_ow_method().
+    Items that carry a return date are round trips and are ignored."""
+    h = {"X-Access-Token": token}
+    if method == "grouped":
+        res = http_json(TP_BASE + "/aviasales/v3/grouped_prices", {
+            "origin": origin, "destination": dest, "departure_at": month, "group_by": "departure_at",
+            "one_way": "true", "direct": "false", "currency": "usd"}, headers=h, retries=3)
+        data = (res or {}).get("data") or {}
+        items = list(data.values()) if isinstance(data, dict) else data
+        return [_leg(it.get("origin_airport") or it.get("origin") or origin,
+                     it.get("destination_airport") or it.get("destination") or dest, it["departure_at"], it["price"],
+                     it.get("airline"), it.get("transfers"), it.get("duration_to") or it.get("duration"))
+                for it in items if isinstance(it, dict) and it.get("price") and it.get("departure_at")
+                and not it.get("return_at")]
+    if method == "matrix":
+        res = http_json(TP_BASE + "/v2/prices/month-matrix", {
+            "origin": origin, "destination": dest, "month": month + "-01", "one_way": "true",
+            "show_to_affiliates": "true", "currency": "usd"}, headers=h, retries=3)
+        return [_leg(it.get("origin") or origin, it.get("destination") or dest, it["depart_date"], it["value"],
+                     it.get("airline", ""), it.get("number_of_changes"), it.get("duration"))
+                for it in ((res or {}).get("data") or []) if isinstance(it, dict) and it.get("value")
+                and it.get("depart_date") and not it.get("return_date")]
+    res = http_json(TP_URL, {"origin": origin, "destination": dest, "departure_at": month, "one_way": "true",
+                             "direct": "false", "sorting": "price", "unique": "false", "limit": 1000, "currency": "usd"},
+                    headers=h, retries=3)
+    return [_leg(it.get("origin_airport") or origin, it.get("destination_airport") or dest, it["departure_at"], it["price"],
+                 it.get("airline"), it.get("transfers"), it.get("duration_to") or it.get("duration"))
+            for it in ((res or {}).get("data") or []) if isinstance(it, dict) and it.get("price")
+            and it.get("departure_at") and not it.get("return_at")]
+
+
+def detect_ow_method(token, state, log=print, force=False):
+    """Find which Travelpayouts method returns per-day one-way prices (re-checked weekly)."""
+    cur = state.get("ow_method") or {}
+    if not force and cur.get("date", "") >= str(today_gst() - dt.timedelta(days=7)):
+        return cur.get("m")
+    month = months_ahead(2)[1]
+    best, best_n = None, 0
+    for m in OW_METHODS:
+        n = 0
+        for o, d in (("DXB", "BOM"), ("BOM", "DXB")):
+            try:
+                n += len({x["date"] for x in tp_legs(o, d, token, month, m)})
+            except Exception as e:
+                log("  one-way method %s: %s" % (m, str(e)[:80]))
+        log("  one-way method %s: %d days with prices" % (m, n))
+        if n > best_n:
+            best, best_n = m, n
+        if n >= 20:  # good per-day coverage: stop here
+            break
+    state["ow_method"] = {"m": best if best_n >= 2 else None, "date": str(today_gst()), "days": best_n}
+    return state["ow_method"]["m"]
+
+
+def demo_legs(origin, dest, month, rng):
+    base = 90 + (sum(map(ord, origin + dest)) % 23) * 11
+    y, m = map(int, (month or dt.date.today().strftime("%Y-%m")).split("-"))
+    out = []
+    for day in range(1, 29):
+        d = dt.date(y, m, day)
+        if d <= dt.date.today() or rng.random() < 0.25:
+            continue
+        out.append({"from": origin, "to": dest, "date": d, "pp": round(base * rng.uniform(0.6, 1.5) * CONFIG["usd_to_currency"]),
+                    "airline": rng.choice(["FZ", "G9", "6E", "IX", "EK", "AI"]), "stops": rng.choice([0, 0, 1]),
+                    "dur": 200 + rng.randint(0, 300)})
+    return out
+
+
+def build_pairs(legs):
+    """Pair cheapest one-way legs into 4-12 day trips. legs: [(leg, job, 'out'|'in')].
+    UAE trips may leave from one UAE airport and come back to another (all UAE airports)."""
+    fams = {}
+    for leg, job, side in legs:
+        if leg["stops"] > CONFIG["max_stops"]:
+            continue
+        g, origin, d = job
+        fk = (g, origin) if g == "to_uae" else (g, d[0])
+        S = fams.setdefault(fk, {"out": {}, "in": {}})[side]
+        cur = S.get(leg["date"])
+        if cur is None or leg["pp"] < cur[0]["pp"]:
+            S[leg["date"]] = (leg, job)
+    lo, hi = min(CONFIG["saver_days"] + [CONFIG["standard_trip_days"][0]]), max(CONFIG["saver_days"] + [CONFIG["standard_trip_days"][1]])
+    mult, offers = family_multiplier(), []
+    for F in fams.values():
+        for day, (out, job) in F["out"].items():
+            cands = []
+            for L in range(lo, hi + 1):
+                x = F["in"].get(day + dt.timedelta(days=L))
+                if x:
+                    cands.append((out["pp"] + x[0]["pp"], L, x[0]))
+            cands.sort(key=lambda c: c[0])
+            std = [c for c in cands if CONFIG["standard_trip_days"][0] <= c[1] <= CONFIG["standard_trip_days"][1]]
+            ext = [c for c in cands if c[1] in CONFIG["saver_days"]]
+            for pp, L, inn in std[:CONFIG["pairs_per_day"]] + ext[:2]:
+                g, origin, d = job
+                ret = day + dt.timedelta(days=L)
+                o = {"group": g, "origin": out["from"], "origin_query": origin, "dest": out["to"], "dest_query": d[0],
+                     "city": d[1], "country": d[2], "tier": d[3], "visa": d[4], "dep": day, "ret": ret, "days": L,
+                     "weekday": day.weekday(), "price_pp": pp, "family_est": round(pp * mult),
+                     "airline": out["airline"], "flight_number": "", "stops_out": out["stops"], "stops_back": inn["stops"],
+                     "dur_out": out["dur"], "dur_back": inn["dur"], "verified": None,
+                     "pair": {"in_from": inn["from"], "in_to": inn["to"], "pp_out": out["pp"], "pp_in": inn["pp"],
+                              "al_in": inn["airline"]}}
+                offers.append(o)
+    return offers
+
+
+def flag_savers(offers):
+    """Keep 4 / 11-12 day trips only when >= saver_pct cheaper than the best standard (5-10 day)
+    trip on the same route departing within +-15 days. Marks them o['saver']."""
+    a, b = CONFIG["standard_trip_days"]
+    best = {}
+    for o in offers:
+        if a <= o["days"] <= b:
+            k = (dest_key(o), o["dep"].toordinal())
+            if o["family_est"] < best.get(k, 9e12):
+                best[k] = o["family_est"]
+    out = []
+    for o in offers:
+        if a <= o["days"] <= b:
+            out.append(o)
+            continue
+        if o["days"] not in CONFIG["saver_days"]:
+            continue
+        k, d0 = dest_key(o), o["dep"].toordinal()
+        ref = min((best.get((k, d0 + i), 9e12) for i in range(-15, 16)), default=9e12)
+        if ref < 9e12 and o["family_est"] <= ref * (1 - CONFIG["saver_pct"] / 100.0):
+            o["saver"] = True
+            out.append(o)
+    return out
+
+
+def months_ahead(n):
+    d = dt.date.today().replace(day=1)
+    out = []
+    for _ in range(n):
+        out.append(d.strftime("%Y-%m"))
+        d = (d + dt.timedelta(days=32)).replace(day=1)
+    return out
+
+
+# =============================================================================
+# 5) Offers: normalise, filter, rank
+# =============================================================================
+def n_children():
+    return len(CONFIG["child_ages"])
+
+
+def family_multiplier():
+    return CONFIG["adults"] + n_children() * CONFIG["child_fare_factor"]
+
+
+def to_date(s):
+    return dt.date.fromisoformat(str(s)[:10])
+
+
+def make_offer(row, group, origin, dest_info):
+    try:
+        dep = to_date(row["departure_at"])
+        ret = to_date(row["return_at"])
+        price_usd = float(row["price"])
+    except Exception:
+        return None
+    pp = price_usd * CONFIG["usd_to_currency"]
+    o = {
+        "group": group,
+        "origin": row.get("origin_airport") or row.get("origin") or origin,
+        "origin_query": origin,
+        "dest": row.get("destination_airport") or row.get("destination") or dest_info[0],
+        "dest_query": dest_info[0],
+        "city": dest_info[1], "country": dest_info[2],
+        "tier": dest_info[3], "visa": dest_info[4],
+        "dep": dep, "ret": ret, "days": (ret - dep).days,
+        "weekday": dep.weekday(),
+        "price_pp": round(pp),
+        "family_est": round(pp * family_multiplier()),
+        "airline": row.get("airline") or "",
+        "flight_number": str(row.get("flight_number") or ""),
+        "stops_out": int(row.get("transfers") or 0),
+        "stops_back": int(row.get("return_transfers") or 0),
+        "dur_out": int(row.get("duration_to") or 0),
+        "dur_back": int(row.get("duration_back") or 0),
+        "verified": None,
+    }
+    if group == "to_uae":  # fly home from UAE; show UAE as the "destination"
+        o["city"], o["country"] = dest_info[1], dest_info[2]
+    return o
+
+
+def filter_offers(offers, min_days, max_days):
+    """Keep valid fares (horizon, trip length, stops, layover), any weekday.
+    Adds an estimated layover per leg = journey time - fastest direct time on that city pair.
+    Returns one cheapest fare per (origin, dest, dates), sorted cheapest first."""
+    today = dt.date.today()
+    last = today + dt.timedelta(days=CONFIG["horizon_days"])
+    keep_lay = CONFIG["dashboard_max_layover_hours"] * 60
+
+    fastest = {}  # city pair -> [direct out, direct back, any out, any back]
+    for o in offers:
+        f = fastest.setdefault((o["origin_query"], o["dest_query"]), [0, 0, 0, 0])
+        for i, dur, st in ((0, o["dur_out"], o["stops_out"]), (1, o["dur_back"], o["stops_back"])):
+            if not dur:
+                continue
+            if st == 0 and (not f[i] or dur < f[i]):
+                f[i] = dur
+            if not f[i + 2] or dur < f[i + 2]:
+                f[i + 2] = dur
+
+    def lay(dur, stops_n, direct, anyf):
+        if not stops_n or not dur:
+            return 0
+        base = direct or (anyf - 90 if anyf else 0)  # no direct seen: assume ~90 min layover in the fastest
+        return max(30, dur - base) if base > 0 else 0
+
+    best = {}
+    for o in offers:
+        if not (today < o["dep"] <= last):
+            continue
+        if not (min_days <= o["days"] <= max_days):
+            continue
+        if o["stops_out"] > CONFIG["max_stops"] or o["stops_back"] > CONFIG["max_stops"]:
+            continue
+        f = fastest.get((o["origin_query"], o["dest_query"]), [0, 0, 0, 0])
+        o["lay_out"] = lay(o["dur_out"], o["stops_out"], f[0], f[2])
+        o["lay_back"] = lay(o["dur_back"], o["stops_back"], f[1], f[3])
+        if max(o["lay_out"], o["lay_back"]) > keep_lay:
+            continue
+        k = (o["origin"], o["dest"], o["dep"], o["ret"], o["airline"], o["stops_out"] + o["stops_back"], bool(o.get("pair")))
+        if k not in best or o["family_est"] < best[k]["family_est"]:
+            best[k] = o
+    return sorted(best.values(), key=lambda x: x["family_est"])
+
+
+def school_fit(dep, ret):
+    """Name of the school break this trip fits in (leave <= 3 days before it starts, back by its last day)."""
+    for h in CONFIG.get("school_holidays") or []:
+        try:
+            f, t = dt.date.fromisoformat(h["from"]), dt.date.fromisoformat(h["to"])
+        except Exception:
+            continue
+        if f - dt.timedelta(days=3) <= dep and ret <= t:
+            return h.get("name") or "School holidays"
+    return None
+
+
+def home_cc(o):
+    return "IN" if o["group"] == "to_uae" else "AE"
+
+
+def _hol_days(cc):
+    for h in CONFIG.get("public_holidays") or []:
+        if h.get("cc") == cc:
+            try:
+                yield h["name"], dt.date.fromisoformat(h["from"]), dt.date.fromisoformat(h["to"])
+            except Exception:
+                continue
+
+
+def holidays_in(dep, ret, cc):
+    return [n for n, f, t in _hol_days(cc) if f <= ret and t >= dep]
+
+
+def leave_days(dep, ret, cc):
+    """Working days (Mon-Fri, minus public holidays) between departure and return, inclusive."""
+    hol = set()
+    for _, f, t in _hol_days(cc):
+        while f <= t:
+            hol.add(f)
+            f += dt.timedelta(days=1)
+    n, d = 0, dep
+    while d <= ret:
+        n += d.weekday() < 5 and d not in hol
+        d += dt.timedelta(days=1)
+    return n
+
+
+def bag_fee(airline):
+    al = (airline or "").upper()
+    if al in CONFIG["bag_fee_aed"]:
+        return CONFIG["bag_fee_aed"][al]
+    return CONFIG["bag_fee_default_lcc"] if al in LOW_COST else 0
+
+
+def visa_fee_aed(dest, settings=None):
+    v = ((settings or {}).get("visa") or {}).get(dest)
+    if v is not None:
+        return float(v)
+    return VISA_FEE_USD.get(dest, 0) * CONFIG["usd_to_currency"]
+
+
+def extra_cost(o, settings=None):
+    """Family extras: checked bag each way on low-cost airlines + visa fees (0 for India / UAE)."""
+    pax = CONFIG["adults"] + n_children()
+    visa = 0 if o["group"] in ("india", "to_uae") else visa_fee_aed(o["dest_query"], settings)
+    bags = bag_fee(o.get("airline")) + bag_fee((o.get("pair") or {}).get("al_in", o.get("airline")))
+    return round(pax * (bags + visa))
+
+
+def cost_for_budget(o, settings):
+    return effective_price(o) + (extra_cost(o, settings) if (settings or {}).get("true_cost") else 0)
+
+
+def calib_ratio(state, k):
+    """Learned live/estimate factor for the family price (from Google Flights checks)."""
+    C = state.get("calib") or {}
+    if (C.get(k) or {}).get("n", 0) >= 2:
+        return C[k]["r"]
+    rs = sorted(v["r"] for v in C.values() if v.get("n"))
+    if len(rs) >= 3:
+        return rs[len(rs) // 2]
+    return 1.0
+
+
+def learn_calib(state, o):
+    v = o.get("verified") or {}
+    raw = o["price_pp"] * family_multiplier()
+    if not v.get("price") or not raw:
+        return
+    r = max(0.7, min(1.6, v["price"] / raw))
+    c = state.setdefault("calib", {}).setdefault(dest_key(o), {"r": 1.0, "n": 0})
+    c["r"] = round(r if not c["n"] else 0.7 * c["r"] + 0.3 * r, 3)
+    c["n"] += 1
+
+
+def apply_calib(offers, state):
+    mult = family_multiplier()
+    for o in offers:
+        o["family_est"] = round(o["price_pp"] * mult * calib_ratio(state, dest_key(o)))
+
+
+def matches_rules(o, ignore_weekday=False):
+    """Alert rules: weekdays, trip length, direct-only / max layover, airlines, school holidays."""
+    if not ignore_weekday and o["weekday"] not in CONFIG["departure_weekdays"]:
+        return False
+    lo, hi, d = CONFIG["min_trip_days"], CONFIG["max_trip_days"], o["days"]
+    if not (lo <= d <= hi or (o.get("saver") and (d == lo - 1 or hi < d <= hi + 2))):
+        return False
+    if not ignore_weekday and CONFIG.get("holiday_only") and not holidays_in(o["dep"], o["ret"], home_cc(o)):
+        return False
+    if CONFIG.get("direct_only") and (o["stops_out"] or o["stops_back"]):
+        return False
+    if max(o.get("lay_out", 0), o.get("lay_back", 0)) > CONFIG["max_layover_hours"] * 60:
+        return False
+    al = (o.get("airline") or "").upper()
+    if al and (al in CONFIG.get("hidden_airlines", []) or (CONFIG.get("hide_low_cost") and al in LOW_COST)):
+        return False
+    if not ignore_weekday and CONFIG.get("school_only") and not school_fit(o["dep"], o["ret"]):
+        return False
+    return True
+
+
+def dest_key(o):
+    """One 'destination' per group + city (all UAE airports compete with each other)."""
+    if o["group"] == "to_uae":
+        return "%s:%s>%s" % (o["group"], o["origin_query"], o["dest_query"])
+    return "%s:%s" % (o["group"], o["dest_query"])
+
+
+def best_per_destination(offers):
+    by = {}
+    for o in offers:  # offers are already sorted cheapest first
+        by.setdefault(dest_key(o), []).append(o)
+    return by
+
+
+def effective_price(o):
+    v = o.get("verified")
+    return v["price"] if v and v.get("price") else o["family_est"]
+
+
+# =============================================================================
+# 6) SerpApi Google Flights: live family price for the top deals
+# =============================================================================
+SERP_URL = "https://serpapi.com/search.json"
+
+
+def serp_searches_left(key):
+    try:
+        acc = http_json("https://serpapi.com/account.json", {"api_key": key}, retries=0)
+        return int(acc.get("total_searches_left", acc.get("plan_searches_left", 999)))
+    except Exception:
+        return None
+
+
+def serp_verify(o, key):
+    """Live family price. Hacker fares = 2 one-way searches (counted as 2)."""
+    p = o.get("pair")
+    if p:
+        a = serp_verify(dict(o, pair=None, ret=None), key)
+        b = serp_verify(dict(o, pair=None, origin=p["in_from"], dest=p["in_to"], dep=o["ret"], ret=None), key)
+        if not (a.get("price") and b.get("price")):
+            return {"price": None, "note": a.get("note") or b.get("note") or "No live one-way fares"}
+        return {"price": a["price"] + b["price"], "airlines": " / ".join(x for x in (a.get("airlines"), b.get("airlines")) if x),
+                "stops": max(a.get("stops", 0), b.get("stops", 0)), "layover": ", ".join(x for x in (a.get("layover"), b.get("layover")) if x),
+                "level": a.get("level"), "url": a.get("url"), "url2": b.get("url")}
+    max_lay = int(CONFIG["max_layover_hours"] * 60)
+    params = {
+        "engine": "google_flights", "type": "1" if o.get("ret") else "2",  # 1 round trip, 2 one way
+        "departure_id": o["origin"], "arrival_id": o["dest"],
+        "outbound_date": o["dep"].isoformat(),
+        "adults": CONFIG["adults"], "children": n_children(),
+        "currency": CONFIG["currency"], "hl": "en", "gl": "ae",
+        "stops": "2" if CONFIG["max_stops"] >= 1 and not CONFIG.get("direct_only") else "1",  # 1 = nonstop, 2 = max 1 stop
+        "api_key": key,
+    }
+    if o.get("ret"):
+        params["return_date"] = o["ret"].isoformat()
+    if params["stops"] == "2":
+        params["layover_duration"] = "30,%d" % max_lay
+    res = http_json(SERP_URL, params, retries=1)
+    if res.get("error"):
+        if "hasn't returned any results" in res["error"]:
+            return {"price": None, "note": "No live results for these dates"}
+        raise ApiError(res["error"])
+    best = None
+    for f in (res.get("best_flights") or []) + (res.get("other_flights") or []):
+        price = f.get("price")
+        if not isinstance(price, (int, float)):
+            continue
+        lays = f.get("layovers") or []
+        if len(lays) > CONFIG["max_stops"] or any((l.get("duration") or 0) > max_lay for l in lays):
+            continue
+        if best is None or price < best["price"]:
+            legs = f.get("flights") or []
+            best = {
+                "price": int(price),
+                "airlines": ", ".join(sorted({l.get("airline", "") for l in legs if l.get("airline")})),
+                "stops": len(lays),
+                "layover": ", ".join("%s %dh%02d" % (l.get("id", ""), (l.get("duration") or 0) // 60,
+                                                    (l.get("duration") or 0) % 60) for l in lays),
+                "duration": f.get("total_duration"),
+            }
+    if not best:
+        return {"price": None, "note": "No live fares matching the stop/layover rules"}
+    best["level"] = (res.get("price_insights") or {}).get("price_level")
+    best["url"] = (res.get("search_metadata") or {}).get("google_flights_url")
+    return best
+
+
+def verify_top(candidates, key, state, log):
+    cache = state.setdefault("serp_cache", {})
+    now = time.time()
+    for k in [k for k, v in cache.items() if now - v.get("ts", 0) > 20 * 3600]:
+        del cache[k]
+    left = serp_searches_left(key)
+    if left is not None:
+        log("  SerpApi searches left this month: %s" % left)
+    used = 0
+    day = str(today_gst())
+    su = state.setdefault("serp_used", {})
+    for d in [d for d in su if d != day]:
+        del su[d]
+    for o in candidates:
+        ck = "%s-%s-%s-%s%s" % (o["origin"], o["dest"], o["dep"], o["ret"],
+                                "-" + "".join((o.get("pair") or {}).get(x, "") for x in ("in_from", "in_to")) if o.get("pair") else "")
+        if ck in cache:
+            o["verified"] = cache[ck]["result"]
+            continue
+        if left is not None and left - used <= CONFIG["serpapi_keep_reserve"]:
+            log("  Skipping live checks: keeping a reserve of SerpApi searches.")
+            break
+        if su.get(day, 0) + (2 if o.get("pair") else 1) > CONFIG["serpapi_daily_max"]:
+            log("  Daily live-check limit reached (%d)." % CONFIG["serpapi_daily_max"])
+            break
+        try:
+            su[day] = su.get(day, 0) + (2 if o.get("pair") else 1)
+            o["verified"] = serp_verify(o, key)
+            cache[ck] = {"ts": now, "result": o["verified"]}
+            learn_calib(state, o)
+            used += 1
+            v = o["verified"]
+            log("  live %s\u2192%s %s: %s" % (o["origin"], o["dest"], o["dep"],
+                                             "%s %s" % (CONFIG["currency"], v["price"]) if v.get("price") else v.get("note")))
+        except ApiError as e:
+            log("  ! SerpApi error (%s): %s" % (ck, e))
+            if e.status in (401, 403) or "Invalid API key" in str(e) or "run out" in str(e):
+                break
+
+
+# =============================================================================
+# 7) Links
+# =============================================================================
+def link_skyscanner(o):
+    kids = urllib.parse.quote("|".join(str(a) for a in CONFIG["child_ages"]))
+    url = "https://www.skyscanner.ae/transport/flights/%s/%s/%s/%s/?adultsv2=%d&cabinclass=economy&rtn=1" % (
+        o["origin"].lower(), o["dest"].lower(), o["dep"].strftime("%y%m%d"), o["ret"].strftime("%y%m%d"),
+        CONFIG["adults"])
+    if kids:
+        url += "&childrenv2=" + kids
+    return url
+
+
+def link_google_ow(origin, dest, day):
+    q = "Flights from %s to %s on %s one way for %d adults and %d child" % (origin, dest, day.isoformat(), CONFIG["adults"], n_children())
+    return "https://www.google.com/travel/flights?hl=en&curr=%s&q=%s" % (CONFIG["currency"], urllib.parse.quote(q))
+
+
+def link_google(o):
+    v = o.get("verified") or {}
+    if v.get("url"):
+        return v["url"]
+    if o.get("pair"):
+        return link_google_ow(o["origin"], o["dest"], o["dep"])
+    q = "Flights from %s to %s on %s through %s for %d adults and %d child" % (
+        o["origin"], o["dest"], o["dep"].isoformat(), o["ret"].isoformat(), CONFIG["adults"], n_children())
+    return "https://www.google.com/travel/flights?hl=en&curr=%s&q=%s" % (CONFIG["currency"], urllib.parse.quote(q))
+
+
+def link_aviasales(o):
+    pax = "%d%s" % (CONFIG["adults"], n_children() or "")
+    return "https://www.aviasales.com/search/%s%s%s%s%s" % (
+        o["origin"], o["dep"].strftime("%d%m"), o["dest"], o["ret"].strftime("%d%m"), pax)
+
+
+# =============================================================================
+# 8) Notifications: ntfy (free iPhone push), Telegram, Pythonista local
+# =============================================================================
+def money(x):
+    return "%s %s" % (CONFIG["currency"], "{:,}".format(int(round(x))))
+
+
+def offer_line(o):
+    v = o.get("verified") or {}
+    price = money(v["price"]) + " live" if v.get("price") else "~" + money(o["family_est"]) + " est"
+    stops = "direct" if (o["stops_out"] + o["stops_back"]) == 0 else "%d/%d stop" % (o["stops_out"], o["stops_back"])
+    return "%s %s\u2192%s %s: %s %s-%s (%dd, %s)" % (
+        price, o["origin"], o["dest"], o["city"], WEEKDAYS[o["weekday"]],
+        o["dep"].strftime("%d %b"), o["ret"].strftime("%d %b %y"), o["days"], stops)
+
+
+def notify(title, lines, secrets, click=None, log=print):
+    body = "\n".join(lines)
+    sent = False
+    topic = secrets.get("NTFY_TOPIC")
+    if topic:
+        try:
+            url = secrets.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/") + "/" + urllib.parse.quote(topic)
+            headers = {"Title": title.encode("ascii", "ignore").decode(), "Tags": "airplane", "Priority": "high"}
+            if click:
+                headers["Click"] = click
+            req = urllib.request.Request(url, data=body.encode("utf-8")[:3900], headers=headers, method="POST")
+            urllib.request.urlopen(req, timeout=20).read()
+            sent = True
+            log("  Push sent via ntfy.")
+        except Exception as e:
+            log("  ! ntfy failed: %s" % e)
+    tg_token, tg_chat = secrets.get("TELEGRAM_BOT_TOKEN"), secrets.get("TELEGRAM_CHAT_ID")
+    if tg_token and tg_chat:
+        try:
+            text = title + "\n\n" + body + ("\n\n" + click if click else "")
+            http_json("https://api.telegram.org/bot%s/sendMessage" % tg_token, method="POST",
+                      data={"chat_id": tg_chat, "text": text[:4000], "disable_web_page_preview": True}, retries=1)
+            sent = True
+            log("  Telegram message sent.")
+        except Exception as e:
+            log("  ! Telegram failed: %s" % e)
+    try:  # Pythonista on iPhone: local notification
+        import notification  # noqa
+        notification.schedule(message=body[:900], delay=0, title=title, action_url=click)
+        sent = True
+    except Exception:
+        pass
+    if not sent:
+        log("  (No notifier configured; alert printed only.)")
+    return sent
+
+
+def in_watch(o, watch):
+    """Does a fare (or a daily-best entry) belong to one of the watchlist routes?"""
+    def m(code, a, b):
+        return (a in UAE_CODES or b in UAE_CODES) if code == "UAE" else code in (a, b)
+    return any(m(w["from"], o["origin"], o["origin_query"]) and m(w["to"], o["dest"], o["dest_query"])
+               for w in (watch or []))
+
+
+def watch_label(w):
+    return "%s \u2192 %s" % (w["from"], w["to"])
+
+
+# ---- iPhone Web Push (free, no app: dashboard added to the Home Screen, iOS 16.4+) ----
+def send_webpush(settings, secrets, items, log=print, state_path=None, settings_path=None):
+    """items: [{"title", "body", "url", "tag"}]. Returns number of notifications delivered."""
+    priv = (secrets.get("VAPID_PRIVATE_KEY") or "").strip()
+    subs = ((settings or {}).get("push") or {}).get("subs") or []
+    if not priv or not subs:
+        if subs and not priv:
+            log("  ! Web Push: add the VAPID_PRIVATE_KEY secret (dashboard: Settings -> Notifications).")
+        return 0
+    try:
+        from pywebpush import webpush, WebPushException  # pip install pywebpush (done by the workflow)
+    except ImportError:
+        log("  ! Web Push needs:  pip install pywebpush")
+        return 0
+    subject = secrets.get("VAPID_SUBJECT") or ""
+    if not subject.startswith(("mailto:", "https://")):
+        u = urllib.parse.urlsplit(secrets.get("REPORT_URL") or "")
+        to = (secrets.get("EMAIL_TO") or "").split(",")[0].strip()
+        subject = ("https://" + u.netloc) if u.scheme == "https" and u.netloc else (
+            "mailto:" + to if "@" in to else "mailto:flight-tracker@users.noreply.github.com")
+    elif subject.startswith("https://"):
+        subject = "https://" + urllib.parse.urlsplit(subject).netloc  # VAPID wants the bare origin
+    sent, dead = 0, set()
+    for it in items:
+        payload = json.dumps(it)[:3500]
+        for sub in subs:
+            if sub["endpoint"] in dead:
+                continue
+            try:
+                webpush(subscription_info=sub, data=payload, vapid_private_key=priv,
+                        vapid_claims={"sub": subject}, ttl=12 * 3600, timeout=20)
+                sent += 1
+            except WebPushException as e:
+                code = getattr(getattr(e, "response", None), "status_code", None)
+                if code in (404, 410):
+                    dead.add(sub["endpoint"])
+                    log("  Web Push: removed an expired device.")
+                else:
+                    log("  ! Web Push failed (%s): %s" % (code, str(e)[:160]))
+            except Exception as e:
+                log("  ! Web Push failed: %s" % str(e)[:160])
+    if dead and settings_path:
+        settings["push"]["subs"] = [x for x in subs if x["endpoint"] not in dead]
+        save_json(settings, settings_path)
+    if sent:
+        log("  Web Push sent: %d notification%s." % (sent, "" if sent == 1 else "s"))
+    return sent
+
+
+def push_item(o, reason, url):
+    v = o.get("verified") or {}
+    price = money(effective_price(o)) + ("" if v.get("price") else " est.")
+    route = "%s\u2192%s %s" % (o["origin"], o["dest"], o["city"])
+    deal = reason.startswith("DEAL")
+    extra = (" \u00b7 \u2702\ufe0f 2 one-ways, back %s\u2192%s" % (o["pair"]["in_from"], o["pair"]["in_to"])) if o.get("pair") else ""
+    hol = holidays_in(o["dep"], o["ret"], home_cc(o))
+    extra += (" \u00b7 \U0001F389 " + ", ".join(hol)) if hol else ""
+    return {"title": ("\U0001F525 DEAL " if deal else "\u2705 Under budget ") + route + " " + price,
+            "body": "%s %s \u2192 %s %s (%dd) \u00b7 total %d pax%s \u00b7 %s" % (
+                WEEKDAYS[o["weekday"]], o["dep"].strftime("%d %b"), WEEKDAYS[o["ret"].weekday()],
+                o["ret"].strftime("%d %b %y"), o["days"], CONFIG["adults"] + n_children(), extra, reason),
+            "url": url or link_google(o), "tag": dest_key(o)}
+
+
+# ---- Daily HTML email (Resend or Gmail SMTP) ----
+def send_email(subject, html_body, text_body, secrets, log=print):
+    to = [x.strip() for x in (secrets.get("EMAIL_TO") or secrets.get("SMTP_USER") or "").split(",") if x.strip()]
+    if not to:
+        log("  ! Email: set EMAIL_TO.")
+        return False
+    if secrets.get("RESEND_API_KEY"):
+        try:
+            http_json("https://api.resend.com/emails", method="POST", retries=1,
+                      headers={"Authorization": "Bearer " + secrets["RESEND_API_KEY"]},
+                      data={"from": secrets.get("EMAIL_FROM") or "Flight Deals <onboarding@resend.dev>",
+                            "to": to, "subject": subject, "html": html_body, "text": text_body})
+            log("  Email sent via Resend to %d recipient%s." % (len(to), "" if len(to) == 1 else "s"))
+            return True
+        except Exception as e:
+            log("  ! Resend failed: %s" % e)
+    if secrets.get("SMTP_USER") and secrets.get("SMTP_PASSWORD"):
+        import smtplib
+        import ssl
+        from email.mime.multipart import MIMEMultipart
+        from email.mime.text import MIMEText
+        msg = MIMEMultipart("alternative")
+        msg["Subject"], msg["From"], msg["To"] = subject, secrets.get("EMAIL_FROM") or secrets["SMTP_USER"], ", ".join(to)
+        msg.attach(MIMEText(text_body, "plain", "utf-8"))
+        msg.attach(MIMEText(html_body, "html", "utf-8"))
+        host, port = secrets.get("SMTP_HOST") or "smtp.gmail.com", int(secrets.get("SMTP_PORT") or 465)
+        try:
+            if port == 465:
+                srv = smtplib.SMTP_SSL(host, port, context=ssl.create_default_context(), timeout=30)
+            else:
+                srv = smtplib.SMTP(host, port, timeout=30)
+                srv.starttls(context=ssl.create_default_context())
+            with srv:
+                srv.login(secrets["SMTP_USER"], secrets["SMTP_PASSWORD"])
+                srv.sendmail(msg["From"], to, msg.as_string())
+            log("  Email sent via SMTP (%s)." % host)
+            return True
+        except Exception as e:
+            log("  ! SMTP failed: %s" % e)
+            return False
+    log("  ! Email: add RESEND_API_KEY, or SMTP_USER + SMTP_PASSWORD.")
+    return False
+
+
+def email_sections(day_best, settings):
+    """Split a day's best fares into Watchlist / Section 1 / Section 2 (cheapest first, no duplicates)."""
+    hidden = set(settings.get("hidden") or [])
+    watch = settings.get("watch") or []
+    near = set(settings.get("near") or [])
+    rows = sorted(((k, e) for k, e in day_best.items() if k not in hidden), key=lambda x: x[1]["price"])
+    W = []
+    for w in watch:
+        best = next(((k, e) for k, e in rows if in_watch(e, [w])), None)
+        W.append((watch_label(w), best))
+    W.sort(key=lambda x: x[1][1]["price"] if x[1] else 9e9)
+    rest = [(k, e) for k, e in rows if not in_watch(e, watch)]
+    s1 = [(k, e) for k, e in rest if e["dest_query"] not in near]
+    s2 = [(k, e) for k, e in rest if e["dest_query"] in near]
+    return W, s1, s2
+
+
+def build_email(day, state, settings, secrets):
+    """Returns (subject, html, text) for the day's best-of-3 summary."""
+    e = html.escape
+    D = (state.get("daily") or {})
+    today = D.get(str(day)) or {}
+    yday = (D.get(str(day - dt.timedelta(days=1))) or {}).get("best", {})
+    best = today.get("best", {})
+    url = secrets.get("REPORT_URL") or ""
+    W, s1, s2 = email_sections(best, settings)
+    mult = family_multiplier()
+    n_deal = sum(1 for x in best.values() if x.get("deal"))
+    n_hit = sum(1 for k, x in best.items() if x["price"] <= target_for(k, x["group"], settings))
+    times = [dt.datetime.fromisoformat(t).astimezone(GST).strftime("%H:%M") for t in today.get("runs", [])]
+
+    def row(k, x, label=None):
+        lim = target_for(k, x["group"], settings)
+        prev = (yday.get(k) or {}).get("price")
+        drop = round(100 - 100.0 * x["price"] / prev) if prev else 0
+        tags = ""
+        if x.get("deal"):
+            tags += "<span style='background:#e11d48;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700'>DEAL</span> "
+        if x["price"] <= lim:
+            tags += "<span style='color:#0d8a4a;font-weight:700;font-size:12px'>\u2713 under budget</span> "
+        if x.get("pair"):
+            tags += "<span style='color:#0e7490;font-size:12px;font-weight:600'>\u2702\ufe0f 2 one-way tickets</span> "
+        if x.get("saver"):
+            tags += "<span style='color:#b45309;font-size:12px;font-weight:600'>\u26a1 %d-day saver</span> " % x["days"]
+        if x.get("hol"):
+            tags += "<span style='color:#be185d;font-size:12px'>\U0001F389 %s</span> " % e(", ".join(x["hol"]))
+        sf = school_fit(dt.date.fromisoformat(x["dep"]), dt.date.fromisoformat(x["ret"]))
+        if sf:
+            tags += "<span style='color:#7c3aed;font-size:12px'>\U0001F392 %s</span> " % e(sf)
+        if drop >= 1:
+            tags += "<span style='color:#0d8a4a;font-size:12px'>\u2193%d%% vs yesterday</span>" % drop
+        elif drop <= -1:
+            tags += "<span style='color:#c2410c;font-size:12px'>\u2191%d%%</span>" % -drop
+        hl = "background:#fff7e6;" if x.get("deal") else ("background:#ecfdf3;" if drop >= 5 else "")
+        dep, ret = dt.date.fromisoformat(x["dep"]), dt.date.fromisoformat(x["ret"])
+        name = label or "%s %s" % (x["city"], "" if x["group"] == "to_uae" else "")
+        return ("<tr style='%s'><td style='padding:8px 6px;border-bottom:1px solid #eee'><b>%s</b><br>"
+                "<span style='color:#5d6a7a;font-size:12px'>%s\u2192%s \u00b7 %s %s \u2192 %s (%dd) \u00b7 %s%s</span>"
+                "<br>%s%s</td><td style='padding:8px 6px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap'>"
+                "<b style='font-size:16px'>%s</b><br><span style='color:#5d6a7a;font-size:11px'>%s \u00b7 \u2248%s pp</span><br>"
+                "<a href='%s' style='font-size:12px;color:#0a66f0'>Book \u2197</a>%s</td></tr>") % (
+            hl, e(name.strip()), e(x["origin"]), e(x["dest"]), WEEKDAYS[dep.weekday()], dep.strftime("%d %b"),
+            ret.strftime("%d %b %y"), x["days"], "direct" if not x.get("stops") else "1 stop",
+            (" \u00b7 " + e(AIRLINES.get(x.get("airline"), x.get("airline") or ""))) if x.get("airline") else "",
+            tags, ("<br><span style='color:#e11d48;font-size:12px'>" + e(x["deal"]) + "</span>") if x.get("deal") else "",
+            money(x["price"]), "LIVE" if x.get("live") else "est. total", money(x["price"] / mult), e(x.get("url") or "#"),
+            (" <a href='%s' style='font-size:12px;color:#0a66f0'>Return \u2197</a>" % e(x["url2"])) if x.get("url2") else "")
+
+    def table(title, rows_html, empty="No fares in today's scans."):
+        return ("<h3 style='margin:22px 0 6px;font-size:16px'>%s</h3><table width='100%%' cellspacing='0' "
+                "style='border-collapse:collapse;font-size:14px'>%s</table>") % (title, rows_html or
+                "<tr><td style='color:#5d6a7a;padding:8px 6px'>%s</td></tr>" % empty)
+
+    wrows = "".join(row(b[0], b[1], label=lab) if b else
+                    "<tr><td colspan='2' style='padding:8px 6px;color:#5d6a7a;border-bottom:1px solid #eee'><b>%s</b> \u00b7 no fares today</td></tr>" % e(lab)
+                    for lab, b in W)
+    btn = ("<p style='text-align:center;margin:20px 0'><a href='%s' style='background:#0a66f0;color:#fff;text-decoration:none;"
+           "font-weight:700;font-size:17px;padding:14px 26px;border-radius:12px;display:inline-block'>Open Live Dashboard \u2197</a></p>" % e(url)) if url else ""
+    body = ("<div style='max-width:640px;margin:auto;font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#141c26'>"
+            "<h2 style='margin:10px 0 2px'>\u2708\ufe0f Family flight deals \u00b7 %s</h2>"
+            "<div style='color:#5d6a7a;font-size:13px'>Best price per route across today's %d scan%s (%s GST) \u00b7 %d adults + %d child \u00b7 "
+            "budget %s total or %s per person</div>"
+            "<div style='margin-top:10px;font-size:14px'><b style='color:#e11d48'>%d DEAL%s</b> \u00b7 <b style='color:#0d8a4a'>%d under budget</b></div>"
+            "%s%s%s%s%s"
+            "<p style='color:#5d6a7a;font-size:12px;margin-top:18px'>est. = cached 1-adult fare \u00d7 %.1f; LIVE = Google Flights for your family. "
+            "DEAL = %d%%+ below the 30-day average or a sudden promo drop. Confirm prices and visa rules before booking.</p>"
+            "<p style='color:#5d6a7a;font-size:12px;text-align:center'>%s</p></div>") % (
+        day.strftime("%a %d %b %Y"), len(times), "" if len(times) == 1 else "s", ", ".join(times) or "\u2013",
+        CONFIG["adults"], n_children(), money(settings["budget"]["family"]), money(settings["budget"]["adult"]),
+        n_deal, "" if n_deal == 1 else "S", n_hit, btn,
+        table("\u2b50 Watchlist", wrows, "Watchlist is empty."),
+        table("\u2708\ufe0f Section 1 \u00b7 Main deals", "".join(row(k, x) for k, x in s1[:15])),
+        table("\U0001F3DC\ufe0f Section 2 \u00b7 Near / GCC", "".join(row(k, x) for k, x in s2[:10])),
+        btn, mult, CONFIG["alert_drop_pct"], e(CREDIT))
+    cheapest = min(best.values(), key=lambda x: x["price"]) if best else None
+    subject = "\u2708\ufe0f Flight deals %s: %s%s" % (
+        day.strftime("%d %b"), ("%d DEAL%s \u00b7 " % (n_deal, "" if n_deal == 1 else "S")) if n_deal else "",
+        ("from %s (%s)" % (money(cheapest["price"]), cheapest["city"])) if cheapest else "no fares")
+    lines = ["Family flight deals %s (best of %s GST scans)" % (day, ", ".join(times))]
+    for title, items in (("WATCHLIST", [(b[0], b[1]) for _, b in W if b]), ("SECTION 1", s1[:15]), ("SECTION 2", s2[:10])):
+        lines.append("\n" + title)
+        lines += ["%s%s %s\u2192%s %s\u2013%s: %s" % ("[DEAL] " if x.get("deal") else "", x["city"], x["origin"], x["dest"],
+                                                     x["dep"], x["ret"], money(x["price"])) for _, x in items]
+    if url:
+        lines.append("\nOpen Live Dashboard: " + url)
+    lines.append("\n" + CREDIT)
+    return subject, "<!DOCTYPE html><html><body style='margin:0;padding:12px;background:#f3f5f9'>" + body + "</body></html>", "\n".join(lines)
+
+
+def email_due(state, now=None):
+    """Daily email after the 23:00 scan: due once the email time has passed (GST)."""
+    now = now or now_gst()
+    hh, mm = map(int, CONFIG["email_time_gst"].split(":"))
+    return now.hour * 60 + now.minute >= hh * 60 + mm and state.get("last_email") != str(now.date())
+
+
+def last_scan_hour_ok(state, day):
+    """True when a scan finished after ~22:30 GST (the 23:00 run) today."""
+    runs = ((state.get("daily") or {}).get(str(day)) or {}).get("runs", [])
+    return any(dt.datetime.fromisoformat(t).astimezone(GST).hour * 60 +
+               dt.datetime.fromisoformat(t).astimezone(GST).minute >= 22 * 60 + 30 for t in runs)
+
+
+def do_email(state, settings, secrets, log=print, day=None, preview=None):
+    day = day or today_gst()
+    if not ((state.get("daily") or {}).get(str(day)) or {}).get("best"):
+        log("  No scan results for %s yet: no email." % day)
+        return False
+    subject, body, text = build_email(day, state, settings, secrets)
+    if preview:
+        with open(preview, "w", encoding="utf-8") as f:
+            f.write(body)
+        log("Email preview: %s" % preview)
+        return True
+    ok = send_email(subject, body, text, secrets, log=log)
+    if ok:
+        state["last_email"] = str(day)
+    return ok
+
+
+# =============================================================================
+# 9) Dashboard (single HTML file: works offline, on GitHub Pages, or via --serve)
+# =============================================================================
+def compact_results(wide, demo=False, generated=None):
+    """Small JSON form of all fares, used to (re)build the dashboard."""
+    dests, offers, per = {}, [], {}
+    for o in wide:  # cheapest first
+        k = dest_key(o)
+        slot = (k, o["weekday"])
+        if per.get(slot, 0) >= CONFIG["dashboard_fares_per_day"]:
+            continue
+        per[slot] = per.get(slot, 0) + 1
+        if k not in dests:
+            dests[k] = {"city": o["city"], "country": o["country"], "tier": o["tier"], "visa": o["visa"],
+                        "group": o["group"], "oq": o["origin_query"], "dq": o["dest_query"]}
+        v = o.get("verified") or {}
+        offers.append([k, o["origin"], o["dest"], o["dep"].isoformat(), o["ret"].isoformat(), o["days"],
+                       o["weekday"], o["price_pp"], o["family_est"], o["airline"], o["stops_out"], o["stops_back"],
+                       o["dur_out"], o["dur_back"], v.get("price"), v.get("level"), v.get("airlines"),
+                       v.get("layover"), v.get("url"), v.get("note"), o.get("lay_out", 0), o.get("lay_back", 0),
+                       1 if o.get("saver") else 0,
+                       [p["in_from"], p["in_to"], p["pp_out"], p["pp_in"], p["al_in"], v.get("url2")] if (p := o.get("pair")) else 0])
+    return {"generated": generated or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "demo": demo, "dests": dests, "offers": offers}
+
+
+def build_calendar(offers, prev=None, keep_months=None):
+    """Cheapest family fare per departure day per destination (for the dashboard price calendar).
+    keep_months: {key: set(months)} months not re-scanned this run -> taken from the previous calendar."""
+    start = dt.date.today() + dt.timedelta(days=1)
+    n = CONFIG["horizon_days"]
+    cal = {}
+    for o in offers:  # cheapest first
+        k = dest_key(o)
+        c = cal.get(k)
+        if c is None:
+            c = cal[k] = {"s": str(start), "p": [0] * n, "d": [0] * n, "o": [0] * n, "t": [0] * n, "os": []}
+        i = (o["dep"] - start).days
+        if not (0 <= i < n) or c["p"][i]:
+            continue
+        if o["origin"] not in c["os"]:
+            c["os"].append(o["origin"])
+        c["p"][i], c["d"][i], c["o"][i] = o["family_est"], o["days"], c["os"].index(o["origin"])
+        c["t"][i] = 1 if o.get("pair") else 0
+    for k, months in (keep_months or {}).items():
+        old = (prev or {}).get(k)
+        if not old or not months:
+            continue
+        c = cal.setdefault(k, {"s": str(start), "p": [0] * n, "d": [0] * n, "o": [0] * n, "t": [0] * n, "os": []})
+        o_start = dt.date.fromisoformat(old["s"])
+        for j, p in enumerate(old["p"]):
+            day = o_start + dt.timedelta(days=j)
+            i = (day - start).days
+            if p and 0 <= i < n and day.strftime("%Y-%m") in months and (not c["p"][i] or p < c["p"][i]):
+                org = old["os"][old["o"][j]] if old["o"][j] < len(old["os"]) else ""
+                if org not in c["os"]:
+                    c["os"].append(org)
+                c["p"][i], c["d"][i], c["o"][i] = p, old["d"][j], c["os"].index(org)
+                c["t"][i] = (old.get("t") or [0] * len(old["p"]))[j] if j < len(old.get("t") or []) else 0
+    for c in cal.values():  # trim trailing empty days
+        while c["p"] and not c["p"][-1]:
+            for f in ("p", "d", "o", "t"):
+                c[f].pop()
+    return cal
+
+
+def offers_from_results(res, skip):
+    """Rebuild offers saved in results.json (for months a light scan didn't re-fetch).
+    skip = {(origin_query, dest_query, "YYYY-MM")} re-fetched this run."""
+    out, today, mult = [], dt.date.today(), family_multiplier()
+    for a in res.get("offers", []):
+        m = (res.get("dests") or {}).get(a[0])
+        if not m or (m["oq"], m["dq"], a[3][:7]) in skip:
+            continue
+        dep = dt.date.fromisoformat(a[3])
+        if dep <= today:
+            continue
+        v = {"price": a[14], "level": a[15], "airlines": a[16], "layover": a[17], "url": a[18], "note": a[19]} \
+            if (a[14] or a[19]) else None
+        out.append({"group": m["group"], "origin": a[1], "origin_query": m["oq"], "dest": a[2], "dest_query": m["dq"],
+                    "city": m["city"], "country": m["country"], "tier": m["tier"], "visa": m["visa"],
+                    "dep": dep, "ret": dt.date.fromisoformat(a[4]), "days": a[5], "weekday": a[6], "price_pp": a[7],
+                    "family_est": round(a[7] * mult), "airline": a[9] or "", "flight_number": "",
+                    "stops_out": a[10], "stops_back": a[11], "dur_out": a[12], "dur_back": a[13], "verified": v,
+                    "saver": bool(a[22]) if len(a) > 22 else False,
+                    "pair": {"in_from": a[23][0], "in_to": a[23][1], "pp_out": a[23][2], "pp_in": a[23][3], "al_in": a[23][4]}
+                    if len(a) > 23 and a[23] else None})
+    return out
+
+
+def noscript_html(results):
+    """Plain list for viewers that don't run JavaScript (e.g. iOS Files Quick Look)."""
+    e = html.escape
+    best = {}
+    for a in results.get("offers", []):
+        k, days, stops = a[0], a[5], a[10] + a[11]
+        if not (CONFIG["min_trip_days"] <= days <= CONFIG["max_trip_days"]):
+            continue
+        if CONFIG.get("direct_only") and stops:
+            continue
+        p = a[14] or a[8]
+        if k not in best or p < best[k][0]:
+            best[k] = (p, a)
+    rows = []
+    for k, (p, a) in sorted(best.items(), key=lambda x: x[1][0])[:60]:
+        m = results["dests"].get(k, {})
+        o = {"origin": a[1], "dest": a[2], "dep": dt.date.fromisoformat(a[3]), "ret": dt.date.fromisoformat(a[4])}
+        rows.append("<li><b>%s %s</b> %s\u2192%s %s \u00b7 %s %s\u2013%s (%dd) \u00b7 <a href='%s'>Skyscanner</a></li>" % (
+            "LIVE" if a[14] else "~", money(p), e(a[1]), e(a[2]), e(m.get("city", "")), WEEKDAYS[a[6]],
+            o["dep"].strftime("%d %b"), o["ret"].strftime("%d %b %y"), a[5], e(link_skyscanner(o))))
+    return ("<div style='font:15px -apple-system,sans-serif;padding:16px'><h2>Family Flight Deals</h2>"
+            "<p>This viewer can't run the interactive dashboard. Open it in Safari/Chrome (GitHub Pages or "
+            "<code>--serve</code>) for targets, filters and history. Cheapest per destination (family price):</p>"
+            "<ol>%s</ol><p><small>%s</small></p></div>" % ("".join(rows), CREDIT))
+
+
+PWA_MANIFEST = {
+    "name": "Family Flight Deals", "short_name": "Flight Deals", "start_url": "./", "scope": "./",
+    "display": "standalone", "background_color": "#0e1116", "theme_color": "#0a66f0",
+    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
+}
+
+SERVICE_WORKER = r"""// Family Flight Deals: offline copy + Web Push. Travel system tracker
+const C='fft-v1';
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+ e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{if(res.ok){const c=res.clone();caches.open(C).then(x=>x.put(r,c))}return res}).catch(()=>caches.match(r,{ignoreSearch:true})))});
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){d={title:'Flight deal',body:e.data?e.data.text():''}}
+ e.waitUntil(self.registration.showNotification(d.title||'Flight deal',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,data:{url:d.url||'./'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=new URL((e.notification.data||{}).url||'./',self.registration.scope).href;
+ e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{for(const w of ws){if(w.url.indexOf(self.registration.scope)===0&&'focus'in w){if(u.indexOf(self.registration.scope)===0&&w.navigate)w.navigate(u);return w.focus()}}return clients.openWindow(u)}))});
+"""
+
+
+def write_pwa_files(folder):
+    """manifest + service worker next to the dashboard (icons ship in docs/)."""
+    try:
+        with open(os.path.join(folder, "manifest.webmanifest"), "w", encoding="utf-8") as f:
+            json.dump(PWA_MANIFEST, f, indent=1)
+        with open(os.path.join(folder, "sw.js"), "w", encoding="utf-8") as f:
+            f.write(SERVICE_WORKER)
+    except Exception as e:
+        print("! Could not write PWA files:", e)
+
+
+def day_deals(state):
+    """Deals in the latest scan day: {key: reason}."""
+    D = state.get("daily") or {}
+    if not D:
+        return {}
+    last = max(D)
+    return {k: v["deal"] for k, v in (D[last].get("best") or {}).items() if v.get("deal")}
+
+
+def fx_inr(state, log=print, demo=False):
+    """INR per AED for the dashboard's currency toggle. Free, no key, once a day (cached in state).
+    AED is pegged to the USD (3.6725), so ECB's USD->INR via frankfurter.app gives AED->INR;
+    open.er-api.com is the fallback, then the last known rate, then CONFIG."""
+    fx = state.get("fx") or {}
+    if demo or fx.get("date") == str(today_gst()):
+        return fx
+    for url, pick in (("https://api.frankfurter.app/latest?from=USD&to=INR", lambda j: j["rates"]["INR"] / 3.6725),
+                      ("https://open.er-api.com/v6/latest/AED", lambda j: j["rates"]["INR"])):
+        try:
+            v = float(pick(http_json(url, retries=1)))
+            if 10 < v < 60:
+                state["fx"] = {"inr": round(v, 4), "date": str(today_gst()), "src": url.split("/")[2]}
+                log("  INR rate: 1 AED = %.2f INR (%s)" % (v, state["fx"]["src"]))
+                return state["fx"]
+        except Exception:
+            continue
+    log("  (INR rate unavailable today: using the last known rate)")
+    return fx
+
+
+def build_dashboard(results, state, settings, path):
+    secrets = load_secrets()
+    daily = state.get("daily") or {}
+    data = {
+        "generated": results.get("generated"), "demo": results.get("demo", False),
+        "currency": CONFIG["currency"], "mult": round(family_multiplier(), 4),
+        "fx": state.get("fx") or {"inr": CONFIG["inr_per_aed"], "date": None},
+        "adults": CONFIG["adults"], "child_ages": CONFIG["child_ages"],
+        "defaults": {"rules": DEFAULT_RULES, "dash_min": CONFIG["dashboard_min_days"],
+                     "dash_max": CONFIG["dashboard_max_days"], "dash_lay": CONFIG["dashboard_max_layover_hours"],
+                     "budget": {"family": CONFIG["budget_family"], "adult": CONFIG["budget_adult"]},
+                     "near": CONFIG["near_destinations"], "watch": CONFIG["watchlist"],
+                     "drop_pct": CONFIG["alert_drop_pct"], "school": DEFAULT_SCHOOL},
+        "preferred": CONFIG["preferred_weekdays"], "uae": UAE_CODES, "airlines": AIRLINES, "low_cost": LOW_COST,
+        "credit": CREDIT, "scan_months": CONFIG["scan_months"],
+        "places": dict([(d[0], d[1]) for d in INDIA_DESTINATIONS + INTERNATIONAL_DESTINATIONS + UAE_DESTINATIONS]
+                       + [("DWC", "Dubai World Central"), ("FJR", "Fujairah")]),
+        "groups": GROUP_LABELS, "tiers": TIER_LABELS, "workflow": "flight-deals.yml",
+        "dests": results.get("dests", {}), "offers": results.get("offers", []),
+        "history": state.get("history", {}), "runs": state.get("runs", [])[-180:],
+        "alerts": state.get("alerts_log", [])[-60:], "settings": settings or {},
+        "deals": day_deals(state), "schedule": CONFIG["scan_times_gst"], "email_time": CONFIG["email_time_gst"],
+        "today_runs": (daily.get(max(daily)) or {}).get("runs", []) if daily else [],
+        "last_email": state.get("last_email"), "push_server": bool(secrets.get("VAPID_PRIVATE_KEY")),
+        "email_on": bool(secrets.get("RESEND_API_KEY") or secrets.get("SMTP_PASSWORD")),
+        "cal": results.get("cal", {}), "calib": {k: v["r"] for k, v in (state.get("calib") or {}).items() if v.get("n")},
+        "bag_fees": CONFIG["bag_fee_aed"], "bag_default": CONFIG["bag_fee_default_lcc"],
+        "visa_fees": {k: round(v * CONFIG["usd_to_currency"]) for k, v in VISA_FEE_USD.items()},
+        "school": CONFIG["school_holidays"], "last_full": state.get("last_full"),
+        "holidays": CONFIG["public_holidays"], "saver_pct": CONFIG["saver_pct"],
+    }
+    blob = json.dumps(data, separators=(",", ":"), default=str).replace("</", "<\\/")
+    page = DASHBOARD_TEMPLATE.replace("__NOSCRIPT__", noscript_html(results)).replace("__DATA_JSON__", blob)
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(page)
+    write_pwa_files(os.path.dirname(os.path.abspath(path)))
+    return path
+
+
+def write_csv(results, path):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    cols = ["group", "origin", "dest", "city", "country", "dep", "weekday", "ret", "days", "family_est",
+            "live_price", "price_per_adult", "stops_out", "stops_back", "airline", "visa_type", "visa_note"]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(cols)
+        for a in results.get("offers", []):
+            m = results["dests"].get(a[0], {})
+            w.writerow([m.get("group"), a[1], a[2], m.get("city"), m.get("country"), a[3], WEEKDAYS[a[6]], a[4],
+                        a[5], a[8], a[14] or "", a[7], a[10], a[11], a[9], m.get("tier"), m.get("visa")])
+
+
+CREDIT = "Travel system tracker"
+
+DASHBOARD_TEMPLATE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flight Deals"><meta name="theme-color" content="#0e1116">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<title>Family Flight Deals</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#141c26;--mute:#5d6a7a;--line:#e1e6ee;--acc:#0a66f0;--good:#0d8a4a;--bad:#c2410c;--warn:#a15c00;--hit:#e8f7ee;--pref:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171c24;--ink:#e7ecf2;--mute:#95a2b3;--line:#273041;--acc:#5aa2ff;--good:#3fcf8a;--bad:#ff8a5c;--warn:#f0a43a;--hit:#13291f;--pref:#b794f6}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+a{color:var(--acc)}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:auto;padding:0 12px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 10px;padding:calc(14px + env(safe-area-inset-top)) 0 6px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:20px 0 8px}.sub,.muted{color:var(--mute);font-size:12.5px}.small{font-size:12px}
+h2.sec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:22px 2px 6px;font-size:17px}h2.sec .muted{font-weight:400}
+.demo{font-size:11px;background:var(--warn);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:middle}
+.hbtn{display:flex;gap:6px;flex-shrink:0;margin-left:auto}header h1{white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 11px;font-size:14px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.ghost{background:transparent}.btn.sm{padding:4px 9px;font-size:13px}.btn.danger{color:var(--bad)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips.wrap{flex-wrap:wrap;overflow:visible;padding:0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap;cursor:pointer}
+.chip.sm{padding:4px 10px;font-size:13px}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip.off{text-decoration:line-through;opacity:.6}
+.seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;width:100%}.seg button{flex:1;border:0;background:var(--card);padding:8px 10px;font-size:14px;cursor:pointer}.seg button.on{background:var(--acc);color:#fff;font-weight:600}
+.budget{font-size:13px;color:var(--mute);margin:8px 2px 0}.budget b{color:var(--ink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.panel>summary{cursor:pointer;font-weight:600;list-style:none}.panel>summary::-webkit-details-marker{display:none}
+.count{background:var(--acc);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:10px}.ctl{display:flex;flex-direction:column;gap:4px;min-width:0}.ctl.full{grid-column:1/-1}
+.ctl label,.lbl{font-size:12px;color:var(--mute)}.ctl h4{margin:6px 0 0;font-size:13px}
+input[type=number],input[type=search],input[type=text],input[type=password],input:not([type]),select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 9px;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+textarea{min-height:90px;font:12px ui-monospace,Menlo,monospace}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin:8px 0}
+.card.hit{border-color:var(--good);box-shadow:0 0 0 1px var(--good) inset}.card.nodata{opacity:.75}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.city{font-weight:650}.meta{color:var(--mute);font-size:12.5px;margin-top:2px}
+.pr{text-align:right;flex-shrink:0}.price{font-size:20px;font-weight:700;white-space:nowrap}.pr .sub{font-size:11.5px}
+.live{color:var(--good);font-weight:700}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.b{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--mute)}
+.b.hit{color:var(--good);border-color:var(--good);background:var(--hit);font-weight:600}.b.down{color:var(--good);border-color:var(--good)}.b.up{color:var(--bad);border-color:var(--bad)}
+.b.pref{color:var(--pref);border-color:var(--pref);font-weight:600}.b.t-free{color:var(--good);border-color:var(--good)}.b.t-check{color:var(--warn);border-color:var(--warn)}
+.prefalt{font-size:12.5px;margin-top:6px;color:var(--pref)}.prefalt a{color:var(--pref)}
+.spark{width:100%;height:30px;display:block;margin-top:6px}
+.chart{width:100%;height:auto;display:block}.chart .grid{stroke:var(--line)}.chart .ax{fill:var(--mute);font-size:10px}
+.tgt{stroke:var(--good);stroke-dasharray:5 4;stroke-width:1.5}
+.links{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.bk{font-size:13.5px;text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-weight:600}.bk.pri{background:var(--acc);border-color:var(--acc);color:#fff}.bk.min{font-weight:400;font-size:12.5px;padding:7px 9px}
+details.more{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}details.more>summary{cursor:pointer;font-size:13px;color:var(--acc)}
+.alt{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}.alt:last-child{border-bottom:0}
+.inl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.inl input{max-width:150px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:500;font-size:12px}td.n,th.n{text-align:right}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:4px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.empty{text-align:center;color:var(--mute);padding:18px 10px;font-size:13.5px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);gap:1px;min-width:64px;cursor:pointer}nav button b{font-size:20px;font-weight:400}nav button.on{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222c3a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}#toast.show{opacity:.96}
+.note{font-size:12.5px;color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:14px 0}
+.credit{text-align:center;font-size:12px;color:var(--mute);margin:18px 0 8px}
+code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.cty{margin-top:8px}.cty b{font-size:13px;margin-right:6px}
+.b.deal{background:#e11d48;border-color:#e11d48;color:#fff;font-weight:700}.dealbox{border-color:#e11d48;box-shadow:0 0 0 1px #e11d48 inset}
+.scanbar{font-size:12.5px;color:var(--mute);margin:0 2px 4px}.scanbar b{color:var(--ink)}.scanbar.on{color:var(--acc);font-weight:600}
+.keybox{font:12px ui-monospace,Menlo,monospace;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px;user-select:all;-webkit-user-select:all}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+.b.school{color:#7c3aed;border-color:#7c3aed}.curt{display:inline-flex;padding:3px;gap:2px}.curt b{font-weight:600;padding:4px 7px;border-radius:7px;color:var(--mute);font-size:13px}.curt b.on{background:var(--acc);color:#fff}.b.pair{color:#0e7490;border-color:#0e7490;font-weight:600}.b.saver{color:#b45309;border-color:#b45309;font-weight:600}.b.hol{color:#be185d;border-color:#be185d}
+.sbar{padding:10px}.srow{display:flex;gap:6px;align-items:center}.sside{flex:1;min-width:0}.sside input{width:100%}.sin{display:flex;gap:4px;align-items:center}
+.sfull{width:100%;padding:9px 6px;font-size:13.5px;overflow:hidden;text-overflow:ellipsis}.swap{flex-shrink:0;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:19px;cursor:pointer;color:var(--acc)}
+.srow2 .btn{white-space:nowrap;flex-shrink:0}.srow2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}.sres{border-color:var(--acc)}.sres .card{margin:8px 0 0}
+.cc.pr:before{content:"\2702";position:absolute;right:3px;top:1px;font-size:8px;opacity:.7}.calg a.hd span{color:#be185d;font-weight:700}
+.cal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 6px;-webkit-overflow-scrolling:touch}.calm{flex:0 0 100%;scroll-snap-align:start;max-width:420px}
+.calt{font-weight:600;font-size:13.5px;margin:2px 0 4px}.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.calg b{font-size:10.5px;color:var(--mute);text-align:center;font-weight:500}.calg b.pf{color:var(--pref);font-weight:700}
+.calg i,.calg a{border-radius:7px;min-height:40px;font-style:normal;font-size:11px;text-align:center;padding:3px 1px;line-height:1.25}
+.calg i.na{color:var(--line);font-size:10px}.calg a{text-decoration:none;color:var(--ink);font-weight:600;display:block;position:relative}
+.calg a span{display:block;font-size:9.5px;font-weight:400;color:var(--mute)}
+.cc.l0{background:rgba(16,160,80,.30)}.cc.l1{background:rgba(120,190,60,.24)}.cc.l2{background:rgba(240,190,40,.24)}.cc.l3{background:rgba(240,130,40,.26)}.cc.l4{background:rgba(220,50,50,.22)}
+.cc.hb{box-shadow:0 0 0 2px var(--good) inset}.cc.sc:after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px;background:#7c3aed}
+</style></head><body>
+<noscript>__NOSCRIPT__</noscript>
+<div class="wrap" id="app"></div>
+<nav id="nav"></nav><div id="toast"></div>
+<script>window.FFT_SERVER=null;</script>
+<script>const DATA=__DATA_JSON__;</script>
+<script>
+(function(){'use strict';
+const D=DATA,SRV=window.FFT_SERVER,$=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BASE=D.currency,FXR={[D.currency]:1,INR:+((D.fx||{}).inr)||24};let CUR=BASE;const M=D.mult,WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],NK=D.child_ages.length,PAX=D.adults+NK,UAE=D.uae,PREF=D.preferred;
+const COL={india:'#e8743b',intl:'#1f9e89',to_uae:'#6c7bea'};
+const mapO=a=>({k:a[0],o:a[1],d:a[2],dep:a[3],ret:a[4],days:a[5],wd:a[6],pp:a[7],fam:a[8],al:a[9]||'',so:a[10],sb:a[11],lp:a[14],ll:a[15],la:a[16],ly:a[17],lu:a[18],lo:a[20]||0,lb:a[21]||0,sv:a[22]||0,pr:a[23]||null});
+const OFF=D.offers.map(mapO);let CUST=[];
+const HOL=D.holidays||[],hcc=k=>((D.dests[k]||{}).group==='to_uae'?'IN':'AE');
+function holIn(dep,ret,cc){return HOL.filter(h=>h.cc===cc&&h.from<=ret&&h.to>=dep).map(h=>h.name.replace(' (approx.)',''))}
+function leaveN(dep,ret,cc){let n=0;for(let d=dep;d<=ret;d=addD(d,1)){const wd=(dd(d).getDay()+6)%7;if(wd<5&&!HOL.some(h=>h.cc===cc&&h.from<=d&&h.to>=d))n++}return n}
+const bagOf=al=>al&&D.bag_fees[al]!=null?D.bag_fees[al]:(al&&D.low_cost.indexOf(al)>=0?D.bag_default:0);
+const visaOf=k=>{const m=D.dests[k];if(!m||m.group!=='intl')return 0;const v=(S.visa||{})[m.dq];return v!=null?+v:(D.visa_fees[m.dq]||0)};
+const xpp=x=>S.true_cost?bagOf(x.al)+bagOf(x.pr?x.pr[4]:x.al)+visaOf(x.k):0;
+const fam=x=>(x.lp||x.fam)+PAX*xpp(x),adult=x=>(x.lp?x.lp/M:x.pp)+xpp(x);
+function schoolFit(dep,ret){for(const h of(S.school||[])){const f=dd(h.from);f.setDate(f.getDate()-3);if(dd(dep)>=f&&dd(ret)<=dd(h.to))return h.name||'School holidays'}return null}
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+CUR=LS.get('fft-cur',BASE);if(!FXR[CUR])CUR=BASE;
+const cx=v=>v*FXR[CUR],ux=v=>v/FXR[CUR],SYM=()=>CUR==='INR'?'\u20B9':CUR;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function autoRepo(){const h=location.hostname;if(!/\.github\.io$/.test(h))return'';const o=h.split('.')[0],r=location.pathname.split('/').filter(Boolean)[0];return o+'/'+(r&&r.indexOf('.html')<0?r:h)}
+const DR=D.defaults.rules;
+const DEF=()=>({push:{vapid_public:'',subs:[]},true_cost:false,visa:{},school:clone(D.school||D.defaults.school),mode:'family',budget:clone(D.defaults.budget),targets:{dest:{}},hidden:[],near:D.defaults.near.slice(),watch:clone(D.defaults.watch),drop_pct:D.defaults.drop_pct,rules:clone(DR),saved_at:''});
+let S=Object.assign(DEF(),LS.get('fft3-settings',{}));
+const EMB=D.settings||{};
+if(EMB.saved_at&&EMB.saved_at>(S.saved_at||''))S=Object.assign(S,clone(EMB));
+S.budget=Object.assign(clone(D.defaults.budget),S.budget);S.targets=Object.assign({dest:{}},S.targets);S.targets.dest=S.targets.dest||{};
+S.rules=Object.assign(clone(DR),S.rules);S.rules.hidden_airlines=S.rules.hidden_airlines||[];
+['hidden','near','watch'].forEach(f=>{if(!Array.isArray(S[f]))S[f]=DEF()[f]});
+if(!Array.isArray(S.school))S.school=DEF().school;if(!S.visa||typeof S.visa!=='object')S.visa={};
+if(!S.push||typeof S.push!=='object')S.push={vapid_public:'',subs:[]};if(!Array.isArray(S.push.subs))S.push.subs=[];
+{const EP=EMB.push||{};if(!S.push.vapid_public&&EP.vapid_public)S.push=clone(EP);else if(EP.vapid_public&&EP.vapid_public===S.push.vapid_public)(EP.subs||[]).forEach(x=>{if(!S.push.subs.some(y=>y.endpoint===x.endpoint))S.push.subs.push(x)})}
+const R=()=>S.rules;
+const defF=()=>({tiers:Object.keys(D.tiers),month:'',q:'',maxPrice:0,below:false,showHidden:false});
+let F=Object.assign(defF(),LS.get('fft3-filters',{}));
+let GH=Object.assign({repo:autoRepo(),branch:'main',token:''},LS.get('fft-gh',{}));
+let TAB=LS.get('fft3-tab','deals'),dirty=LS.get('fft3-dirty',false),OPEN=new Set(),qT=0,sT=0;
+
+const fmt=v=>(CUR==='INR'?'\u20B9':CUR+' ')+Math.round(cx(v)).toLocaleString(CUR==='INR'?'en-IN':'en-US');
+const val=x=>S.mode==='adult'?adult(x):fam(x),dv=f=>S.mode==='adult'?f/M:f,toFam=v=>S.mode==='adult'?v*M:v;
+const unit=()=>S.mode==='adult'?'per person':'total \u00b7 '+PAX+' pax';
+const short=v=>{v=cx(v);return CUR==='INR'&&v>=1e5?(v/1e5).toFixed(v>=1e6?0:1)+'L':v>=1000?(v/1000).toFixed(v>=10000?0:1)+'k':Math.round(v)+''};
+const dd=s=>new Date(s+'T12:00:00'),wdOf=s=>(dd(s).getDay()+6)%7;
+const fd=s=>dd(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}),fdy=s=>dd(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+const monthName=m=>new Date(m+'-15T12:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+const tog=(arr,v)=>{const i=arr.indexOf(v);if(i<0)arr.push(v);else arr.splice(i,1)};
+const hm=m=>Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
+const an=c=>D.airlines[c]||c;
+const place=c=>c==='UAE'?'UAE (any airport)':(D.places[c]?D.places[c]+' ('+c+')':c);
+const limitFam=k=>{const t=S.targets.dest[k];return t?+t:Math.max(+S.budget.family||0,(+S.budget.adult||0)*M)};
+const hit=(k,x)=>{const t=S.targets.dest[k];if(t)return fam(x)<=t;return fam(x)<=(+S.budget.family||0)||adult(x)<=(+S.budget.adult||0)};
+const isU=c=>UAE.indexOf(c)>=0,mEnd=(c,a,b)=>c==='UAE'?(isU(a)||isU(b)):(c===a||c===b);
+const inW=(x,w)=>{const m=D.dests[x.k];return!!m&&mEnd(w.from,x.o,m.oq)&&mEnd(w.to,x.d,m.dq)};
+const anyW=x=>S.watch.some(w=>inW(x,w));
+const isNear=k=>{const m=D.dests[k];return!!m&&S.near.indexOf(m.dq)>=0};
+function stopsTxt(x){if(!(x.so+x.sb))return'Direct both ways';const l=Math.max(x.lo,x.lb);return'Stops '+x.so+' out / '+x.sb+' back'+(l?' \u00b7 ~'+hm(l)+' layover':'')}
+function ago(iso){if(!iso)return'never';const s=(Date.now()-Date.parse(iso))/1e3;if(s<90)return'just now';if(s<5400)return Math.round(s/60)+' min ago';if(s<129600)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' days ago'}
+const ymd6=s=>s.slice(2,4)+s.slice(5,7)+s.slice(8,10),dm=s=>s.slice(8,10)+s.slice(5,7);
+function sky(x){let u='https://www.skyscanner.ae/transport/flights/'+x.o.toLowerCase()+'/'+x.d.toLowerCase()+'/'+ymd6(x.dep)+'/'+ymd6(x.ret)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=1';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u}
+function gow(o,d,day){return'https://www.google.com/travel/flights?hl=en&curr='+CUR+'&q='+encodeURIComponent('Flights from '+o+' to '+d+' on '+day+' one way for '+D.adults+' adults and '+NK+' child')}
+function skyow(o,d,day){let u='https://www.skyscanner.ae/transport/flights/'+o.toLowerCase()+'/'+d.toLowerCase()+'/'+ymd6(day)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=0';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u}
+function goog(x){if(x.lu)return x.lu;if(x.pr)return gow(x.o,x.d,x.dep);return'https://www.google.com/travel/flights?hl=en&curr='+CUR+'&q='+encodeURIComponent('Flights from '+x.o+' to '+x.d+' on '+x.dep+' through '+x.ret+' for '+D.adults+' adults and '+NK+' child')}
+const avia=x=>'https://www.aviasales.com/search/'+x.o+dm(x.dep)+x.d+dm(x.ret)+D.adults+(NK||'');
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||3200)}
+const hist=k=>D.history[k]||[];
+function trend(k){const h=hist(k);if(h.length<2)return null;const a=h[h.length-2][1],b=h[h.length-1][1],lo=Math.min.apply(null,h.map(e=>e[1]));return{pct:(b-a)/a*100,low:b<=lo&&h.length>2}}
+const dname=k=>{const m=D.dests[k];return m?(m.group==='to_uae'?m.oq+'\u2192'+m.city:m.city):k};
+
+function chart(series,o){o=o||{};const w=o.w||340,h=o.h||150,mini=!!o.mini,tg=o.target||0;
+ const pts=[].concat.apply([],series.map(s=>s.pts));if(!pts.length)return mini?'':'<div class="muted small">No history yet: it builds up with each daily run.</div>';
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),ymx=Math.max.apply(null,ys),ymn=Math.min.apply(null,ys);const tg2=tg&&!mini&&tg<=ymx*1.6&&tg>=ymn*.5?tg:0;if(tg2)ys.push(tg2);
+ let x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);if(x0===x1){x0-=864e5;x1+=864e5}
+ let y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);const pad=(y1-y0)*.12||y1*.05||1;y0-=pad;y1+=pad;
+ const L=mini?2:40,Rr=mini?4:8,T=mini?3:8,B=mini?3:20,X=t=>L+(t-x0)/(x1-x0)*(w-L-Rr),Y=v=>T+(1-(v-y0)/(y1-y0))*(h-T-B);
+ let s='<svg viewBox="0 0 '+w+' '+h+'" class="'+(mini?'spark" preserveAspectRatio="none':'chart')+'" role="img">';
+ if(!mini){[y0+pad,(y0+y1)/2,y1-pad].forEach(v=>{s+='<line x1="'+L+'" x2="'+(w-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="grid"/><text x="'+(L-4)+'" y="'+(Y(v)+3)+'" class="ax" text-anchor="end">'+short(dv(v))+'</text>'});
+  const fx=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  s+='<text x="'+L+'" y="'+(h-5)+'" class="ax">'+fx(x0)+'</text><text x="'+(w-Rr)+'" y="'+(h-5)+'" class="ax" text-anchor="end">'+fx(x1)+'</text>';
+  if(tg2)s+='<line x1="'+L+'" x2="'+(w-Rr)+'" y1="'+Y(tg2)+'" y2="'+Y(tg2)+'" class="tgt"/>';else if(tg)s+='<text x="'+(w-Rr)+'" y="'+(T+9)+'" class="ax" text-anchor="end">budget '+short(dv(tg))+(tg>ymx?' \u2191':' \u2193')+'</text>'}
+ series.forEach(se=>{if(!se.pts.length)return;const p=se.pts.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
+  s+='<polyline points="'+p+'" fill="none" stroke="'+se.color+'" stroke-width="'+(mini?1.6:2)+'"'+(se.dash?' stroke-dasharray="4 3"':'')+' vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+  if(!mini){const l=se.pts[se.pts.length-1];s+='<circle cx="'+X(l[0])+'" cy="'+Y(l[1])+'" r="3" fill="'+se.color+'"/>'}});
+ return s+'</svg>'}
+const hpts=(k,i)=>hist(k).filter(e=>e[i]).map(e=>[Date.parse(e[0]+'T12:00:00'),e[i]]);
+
+function pass(x,noExtra){const m=D.dests[x.k],r=R();if(!m)return false;
+ if(r.weekdays.indexOf(x.wd)<0)return false;if(!((x.days>=r.min_days&&x.days<=r.max_days)||(x.sv&&(x.days===r.min_days-1||(x.days>r.max_days&&x.days<=r.max_days+2)))))return false;
+ if(r.holiday_only&&!holIn(x.dep,x.ret,hcc(x.k)).length)return false;
+ if(r.direct_only&&(x.so||x.sb))return false;if(Math.max(x.lo,x.lb)>r.max_layover_hours*60)return false;
+ if(x.al&&(r.hidden_airlines.indexOf(x.al)>=0||(r.hide_low_cost&&D.low_cost.indexOf(x.al)>=0)))return false;
+ if(r.school_only&&!schoolFit(x.dep,x.ret))return false;
+ if(noExtra)return true;
+ if(F.month&&x.dep.slice(0,7)!==F.month)return false;if(F.maxPrice&&fam(x)>F.maxPrice)return false;
+ if(F.q){const q=F.q.toLowerCase();if((m.city+' '+m.country+' '+x.o+' '+x.d+' '+an(x.al)).toLowerCase().indexOf(q)<0)return false}
+ return true}
+function rowsFor(list){const by={};list.forEach(x=>{(by[x.k]=by[x.k]||[]).push(x)});
+ return Object.keys(by).map(k=>{const l=by[k].sort((a,b)=>fam(a)-fam(b));return{k:k,l:l,b:l[0],tr:trend(k)}}).sort((a,b)=>fam(a.b)-fam(b.b))}
+function nActive(){const d=defF(),r=R();let n=0;if(r.weekdays.length!==7)n++;if(r.min_days!==DR.min_days||r.max_days!==DR.max_days)n++;if(r.direct_only||r.max_layover_hours!==DR.max_layover_hours)n++;
+ if(r.hide_low_cost||r.hidden_airlines.length)n++;if(F.tiers.length!==d.tiers.length)n++;if(F.month)n++;if(F.q)n++;if(F.maxPrice)n++;if(F.below)n++;if(F.showHidden)n++;return n}
+function saveF(){LS.set('fft3-filters',F)}
+function touch(){S.saved_at=new Date().toISOString();LS.set('fft3-settings',S);dirty=true;LS.set('fft3-dirty',true);
+ const hb=$('#savebtn');if(hb){hb.className='btn pri';hb.textContent='\u25CF Save'}if(SRV){clearTimeout(sT);sT=setTimeout(sync,900)}}
+const seg=(act,opts,cur)=>'<div class="seg">'+opts.map(o=>'<button data-act="'+act+'" data-v="'+o[0]+'" class="'+(cur===o[0]?'on':'')+'">'+esc(o[1])+'</button>').join('')+'</div>';
+const chipT=(act,label,on,v)=>'<button class="chip sm '+(on?'on':'')+'" data-act="'+act+'"'+(v!=null?' data-v="'+esc(v)+'"':'')+'>'+label+'</button>';
+const opt=(v,l,on)=>'<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(l)+'</option>';
+const credit=()=>'<div class="credit">'+esc(D.credit)+'</div>';
+
+const gst=(iso,o)=>new Date(iso).toLocaleString('en-GB',Object.assign({timeZone:'Asia/Dubai'},o||{hour:'2-digit',minute:'2-digit'}));
+function nextScan(){const g=new Date(Date.now()+4*36e5),now=g.getUTCHours()*60+g.getUTCMinutes(),t=(D.schedule||[]).map(x=>{const p=x.split(':');return +p[0]*60+ +p[1]});
+ if(!t.length)return'';const i=t.findIndex(x=>x>now);return i<0?D.schedule[0]+' tomorrow':D.schedule[i]}
+function scanLine(){const sc=LS.get('fft-scan',0);if(sc&&Date.now()-sc<30*6e4)return'<div class="scanbar on" id="scanbar">\u27F3 Scanning in the cloud\u2026 started '+Math.max(1,Math.round((Date.now()-sc)/6e4))+' min ago. This page refreshes when the new prices are live.</div>';
+ const rn=D.runs||[],tr=D.today_runs||[],last=[rn.length?rn[rn.length-1].t:D.generated,tr[tr.length-1]].filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
+ return'<div class="scanbar" id="scanbar">Last scan <b>'+(last?gst(last,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' GST</b> ('+ago(last)+')':'never</b>')
+ +(tr.length>1?' \u00b7 today '+tr.map(t=>gst(t)).join(', '):'')+(nextScan()?' \u00b7 next '+nextScan()+' GST':'')+'</div>'}
+function header(){
+ return'<header><div><h1>\u2708\ufe0f Flight Deals '+(D.demo?'<span class="demo">DEMO</span>':'')+'</h1><div class="sub">'+D.adults+' adults + '+NK+' child \u00b7 '+D.scan_months+' months \u00b7 3 scans/day</div></div>'
+ +'<div class="hbtn"><button class="btn curt" data-act="cur" title="Show prices in AED or Indian rupees" aria-label="Currency: '+CUR+'"><b'+(CUR!=='INR'?' class="on"':'')+'>AED</b><b'+(CUR==='INR'?' class="on"':'')+'>\u20B9</b></button><button class="btn" data-act="run">\u27F3 Scan now</button><button id="savebtn" class="btn '+(dirty?'pri':'ghost')+'" data-act="sync">'+(dirty?'\u25CF Save':'Saved')+'</button></div></header>'+scanLine()}
+
+function controls(){const r=R(),months=Array.from(new Set(OFF.map(x=>x.dep.slice(0,7)))).sort(),n=nActive(),dr=range(D.defaults.dash_min,D.defaults.dash_max);
+ const cnt={};OFF.forEach(x=>{if(x.al)cnt[x.al]=(cnt[x.al]||0)+1});const als=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+ return seg('mode',[['family','Total price \u00b7 '+PAX+' passengers'],['adult','Price per person']],S.mode)
+ +'<div class="budget">\uD83C\uDFAF Budget: total \u2264 <b>'+fmt(S.budget.family)+'</b> or per person \u2264 <b>'+fmt(S.budget.adult)+'</b> \u00b7 <span id="hitcount"></span></div>'
+ +'<div class="chips">'+chipT('school','\uD83C\uDF92 School holidays only',r.school_only)+chipT('holiday','\uD83C\uDF89 Around public holidays',r.holiday_only)+chipT('truecost','\uD83D\uDCBC True cost: + bags & visa',S.true_cost)+'</div>'
+ +'<details class="panel" id="fpanel"'+(LS.get('fft-fopen',false)?' open':'')+'><summary>\u2699\ufe0f Filters & budget'+(n?'<span class="count">'+n+'</span>':'')+'</summary><div class="grid">'
+ +'<div class="ctl"><label>Budget: total for '+PAX+' ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="bfam" value="'+Math.round(cx(S.budget.family))+'"></div>'
+ +'<div class="ctl"><label>Budget: per person ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="badult" value="'+Math.round(cx(S.budget.adult))+'"></div>'
+ +'<div class="ctl full"><label>Departure days \u00b7 '+PREF.map(i=>WD[i]).join('/')+' preferred</label><div class="chips wrap">'+WD.map((w,i)=>'<button class="chip sm '+(r.weekdays.indexOf(i)>=0?'on':'')+'" data-act="wd" data-v="'+i+'">'+w+(PREF.indexOf(i)>=0?' \u2b50':'')+'</button>').join('')
+ +chipT('allDays','All days',false)+chipT('prefDays','Preferred only',false)+'</div></div>'
+ +'<div class="ctl"><label>Trip: min days</label><select data-act="minDays">'+dr.map(d=>opt(d,d,d===r.min_days)).join('')+'</select></div>'
+ +'<div class="ctl"><label>Trip: max days</label><select data-act="maxDays">'+dr.map(d=>opt(d,d,d===r.max_days)).join('')+'</select></div>'
+ +'<div class="ctl full"><label>Stops & layover</label><div class="chips wrap">'+chipT('direct','Direct only',r.direct_only)+'</div>'
+ +(r.direct_only?'':'<label id="laylbl">Max layover: '+r.max_layover_hours+' h</label><input type="range" min="1" max="'+D.defaults.dash_lay+'" step="1" value="'+r.max_layover_hours+'" data-act="lay">')+'<div class="muted small">Layover = estimated from journey time vs. the fastest direct flight. Live checks show the exact layover.</div></div>'
+ +'<div class="ctl full"><label>Airlines & baggage (tap an airline to hide it)</label><div class="chips wrap">'+chipT('lcc','\uD83E\uDDF3 Hide low-cost (fares may exclude checked bags)',r.hide_low_cost)+'</div>'
+ +'<div class="chips wrap" style="margin-top:6px">'+als.map(c=>'<button class="chip sm '+(r.hidden_airlines.indexOf(c)>=0||(r.hide_low_cost&&D.low_cost.indexOf(c)>=0)?'off':'')+'" data-act="air" data-v="'+esc(c)+'">'+esc(an(c))+(D.low_cost.indexOf(c)>=0?' \u00b7LCC':'')+'</button>').join('')+'</div></div>'
+ +'<div class="ctl"><label>Max price ('+(S.mode==='adult'?'per person':'total')+', '+SYM()+')</label><input type="number" inputmode="numeric" data-act="maxPrice" value="'+(F.maxPrice?Math.round(cx(dv(F.maxPrice))):'')+'" placeholder="Any"></div>'
+ +'<div class="ctl"><label>Month</label><select data-act="month">'+opt('','Any month',!F.month)+months.map(m=>opt(m,monthName(m),F.month===m)).join('')+'</select></div>'
+ +'<div class="ctl full"><label>Visa type</label><div class="chips wrap">'+Object.keys(D.tiers).map(t=>chipT('tier',esc(D.tiers[t]),F.tiers.indexOf(t)>=0,t)).join('')+'</div></div>'
+ +'<div class="ctl full"><label>Search</label><input type="search" data-act="q" value="'+esc(F.q)+'" placeholder="City, country, airport or airline"></div>'
+ +'<div class="ctl full"><div class="chips wrap">'+chipT('below','\u2713 Under budget only',F.below)+chipT('showHidden','Show hidden',F.showHidden)+'</div></div>'
+ +'<div class="ctl full"><button class="btn ghost" data-act="resetF">Reset filters</button><div class="muted small" style="margin-top:6px">'+(r.use_for_alerts?'Alerts use these days, trip length, layover and airline filters.':'Alerts use the script defaults (Settings).')+'</div></div>'
+ +'</div></details>'}
+
+function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),pref=PREF.indexOf(b.wd)>=0,own=S.targets.dest[k],hid=S.hidden.indexOf(k)>=0;
+ const title=w?esc(place(w.from))+' \u2192 '+esc(place(w.to)):esc(m.city)+(m.country&&m.country!==m.city?' <span class="muted">'+esc(m.country)+'</span>':'');
+ let bd='';if(D.deals&&D.deals[k])bd+='<span class="b deal" title="'+esc(D.deals[k])+'">\uD83D\uDD25 DEAL</span>';if(pref)bd+='<span class="b pref">\u2b50 '+WD[b.wd]+' \u00b7 preferred day</span>';
+ bd+='<span class="b t-'+m.tier+'">'+esc(D.tiers[m.tier]||m.tier)+'</span>';
+ bd+=h?'<span class="b hit">\u2713 Under '+(own?'your target':'budget')+'</span>':'<span class="b">'+fmt(dv(fam(b)-lim))+' over '+(own?'target':'budget')+'</span>';
+ if(r.tr){if(r.tr.low)bd+='<span class="b down">Lowest seen</span>';if(Math.abs(r.tr.pct)>=1)bd+='<span class="b '+(r.tr.pct<0?'down':'up')+'">'+(r.tr.pct<0?'\u2193':'\u2191')+Math.abs(r.tr.pct).toFixed(0)+'% vs yesterday</span>'}
+ if(b.pr)bd+='<span class="b pair" title="Two separate one-way tickets: book each leg">\u2702\ufe0f 2 one-way tickets'+(b.pr[4]&&b.pr[4]!==b.al?' \u00b7 '+esc(an(b.al))+' + '+esc(an(b.pr[4])):'')+'</span>';
+ if(b.sv)bd+='<span class="b saver">\u26a1 '+b.days+'-day saver: '+D.saver_pct+'%+ cheaper than 5\u201310 days</span>';
+ {const sf=schoolFit(b.dep,b.ret);if(sf)bd+='<span class="b school">\uD83C\uDF92 '+esc(sf)+'</span>'}
+ {const hs=holIn(b.dep,b.ret,hcc(k));if(hs.length)bd+='<span class="b hol">\uD83C\uDF89 '+esc(hs.join(', '))+'</span>';
+  const dc=m.group==='india'?'IN':'',ds=dc?holIn(b.dep,b.ret,dc):[];if(ds.length)bd+='<span class="b">\uD83C\uDDEE\uD83C\uDDF3 '+esc(ds.join(', '))+' in India</span>';
+  const lv=leaveN(b.dep,b.ret,hcc(k));bd+='<span class="b">\uD83D\uDDD3\ufe0f '+lv+' leave day'+(lv===1?'':'s')+'</span>'}
+ if(S.true_cost&&xpp(b))bd+='<span class="b">\uD83D\uDCBC incl. '+fmt(S.mode==='adult'?xpp(b):PAX*xpp(b))+' bags/visa</span>';
+ if(b.ll)bd+='<span class="b">Google: '+esc(b.ll)+'</span>';if(hid)bd+='<span class="b">hidden</span>';
+ const pb=pref?null:r.l.find(x=>PREF.indexOf(x.wd)>=0);
+ const alts=r.l.slice(1,9).map(a=>'<div class="alt"><span>'+(PREF.indexOf(a.wd)>=0?'\u2b50':'')+WD[a.wd]+' '+fd(a.dep)+' \u2192 '+fd(a.ret)+' \u00b7 '+a.days+'d \u00b7 '+(a.so+a.sb?'1 stop':'direct')+(a.pr?' \u00b7 \u2702\ufe0f':'')+(a.sv?' \u00b7 \u26a1':'')+(w?' \u00b7 '+esc(a.o)+'\u2192'+esc(a.d):'')+'</span><a href="'+esc(goog(a))+'" target="_blank" rel="noopener">'+fmt(val(a))+'</a></div>').join('');
+ const hp=hpts(k,1),lp=hpts(k,2);
+ return'<div class="card'+(h?' hit':'')+'"><div class="row"><div><div class="city">'+title+'</div>'
+ +'<div class="meta"><b>'+esc(b.o)+' \u2192 '+esc(b.d)+'</b>'+(b.pr&&(b.pr[0]!==b.d||b.pr[1]!==b.o)?' \u00b7 back <b>'+esc(b.pr[0])+' \u2192 '+esc(b.pr[1])+'</b>':'')+' \u00b7 '+WD[b.wd]+' '+fdy(b.dep)+' \u2192 '+WD[wdOf(b.ret)]+' '+fdy(b.ret)+' \u00b7 '+b.days+' days</div>'
+ +'<div class="meta">'+stopsTxt(b)+(b.la?' \u00b7 '+esc(b.la):(b.al?' \u00b7 '+esc(an(b.al)):''))+(b.ly?' \u00b7 via '+esc(b.ly):'')+'</div></div>'
+ +'<div class="pr"><div class="price">'+fmt(val(b))+'</div><div class="sub">'+(b.lp?'<span class="live">LIVE</span> ':'est. ')+unit()+'</div></div></div>'
+ +'<div class="badges">'+bd+'</div>'+(D.deals&&D.deals[k]?'<div class="prefalt" style="color:#e11d48">'+esc(D.deals[k])+'</div>':'')
+ +(pb?'<div class="prefalt">\u2b50 Best on '+PREF.map(i=>WD[i]).join('/')+': <a href="'+esc(goog(pb))+'" target="_blank" rel="noopener">'+fmt(val(pb))+' \u00b7 '+WD[pb.wd]+' '+fd(pb.dep)+' \u2192 '+fd(pb.ret)+'</a> (+'+fmt(val(pb)-val(b))+')</div>':'')
+ +(hp.length>1?chart([{pts:hp,color:COL[m.group]||'#888'}],{mini:true,w:300,h:30}):'')
+ +(b.pr?'<div class="links"><a class="bk pri" href="'+esc(b.lu||gow(b.o,b.d,b.dep))+'" target="_blank" rel="noopener">\u2708\ufe0f Outbound '+fd(b.dep)+' \u2248'+fmt(S.mode==='adult'?b.pr[2]:b.pr[2]*M)+' \u2197</a><a class="bk pri" href="'+esc(b.pr[5]||gow(b.pr[0],b.pr[1],b.ret))+'" target="_blank" rel="noopener">\u21A9\ufe0f Return '+fd(b.ret)+' \u2248'+fmt(S.mode==='adult'?b.pr[3]:b.pr[3]*M)+' \u2197</a><a class="bk min" href="'+esc(skyow(b.o,b.d,b.dep))+'" target="_blank" rel="noopener">Skyscanner out</a><a class="bk min" href="'+esc(skyow(b.pr[0],b.pr[1],b.ret))+'" target="_blank" rel="noopener">Skyscanner back</a></div>'
+  :'<div class="links"><a class="bk pri" href="'+esc(goog(b))+'" target="_blank" rel="noopener">Google Flights \u2197</a><a class="bk" href="'+esc(sky(b))+'" target="_blank" rel="noopener">Skyscanner \u2197</a><a class="bk min" href="'+esc(avia(b))+'" target="_blank" rel="noopener">Aviasales</a></div>')
+ +'<details class="more" data-k="'+esc(w?'w:'+w.from+w.to:k)+'"'+(OPEN.has(w?'w:'+w.from+w.to:k)?' open':'')+'><summary>More dates \u00b7 price history \u00b7 my target</summary>'
+ +'<div class="lbl" style="margin-top:8px">\uD83D\uDCC5 Price calendar: cheapest trip departing each day</div><div class="calw" data-ck="'+esc(w?'w:'+w.from+'>'+w.to:k)+'"></div>'
+ +(alts?'<div class="lbl" style="margin-top:8px">Other dates (cheapest first)</div>'+alts:'')
+ +'<div class="lbl" style="margin-top:10px">Price history: cheapest fare each run'+(lp.length?'; dashed = live check':'')+'; green line = budget</div>'
+ +chart([{pts:hp,color:COL[m.group]||'#888'},{pts:lp,color:'#0d8a4a',dash:true}],{target:lim})
+ +(D.calib&&D.calib[k]?'<div class="muted small">Family estimate \u00d7'+D.calib[k].toFixed(2)+', learned from live Google Flights checks on this route.</div>':'')
+ +'<div class="inl"><label class="lbl">My target for '+esc(m.city)+' ('+(S.mode==='adult'?'per person':'total')+')</label><input type="number" inputmode="numeric" data-act="dtarget" data-k="'+esc(k)+'" value="'+(own?Math.round(cx(dv(own))):'')+'" placeholder="budget"></div>'
+ +'<div class="inl">'+(w&&wi<0?(S.watch.some(x=>x.from===w.from&&x.to===w.to)?'<span class="muted small">\u2b50 In your watchlist</span>':'<button class="btn sm" data-act="addwq" data-f="'+esc(w.from)+'" data-t="'+esc(w.to)+'">\u2b50 Add to watchlist</button>'):w?'<button class="btn sm danger" data-act="rmw" data-i="'+wi+'">Remove from watchlist</button>':'<button class="btn sm ghost" data-act="hide" data-k="'+esc(k)+'">'+(hid?'Unhide':'Hide')+'</button><button class="btn sm ghost" data-act="addwk" data-k="'+esc(k)+'">\u2b50 Add to watchlist</button>')+'</div>'
+ +'<div class="muted small" style="margin-top:8px">Visa: '+esc(m.visa)+'</div></details></div>'}
+
+function addRouteForm(){const froms=['UAE'].concat(UAE.filter(c=>c!=='DWC'&&c!=='FJR'),Object.keys(D.places).filter(c=>!isU(c)));
+ const tos=['UAE'].concat(Object.keys(D.places));
+ return'<details class="panel" id="addw"><summary>+ Add route</summary><div class="grid">'
+ +'<div class="ctl"><label>From (airport code or UAE)</label><input id="wfrom" list="dlf" autocapitalize="characters" autocorrect="off" placeholder="UAE, IXC, DEL\u2026"></div>'
+ +'<div class="ctl"><label>To (airport code or UAE)</label><input id="wto" list="dlt" autocapitalize="characters" autocorrect="off" placeholder="TRV, BKK, UAE\u2026"></div>'
+ +'<div class="ctl full"><button class="btn pri" data-act="addw">Add to watchlist</button><div class="muted small" style="margin-top:6px">Routes outside the built-in list get fares from the next search after you Save.</div></div></div>'
+ +'<datalist id="dlf">'+froms.map(c=>'<option value="'+c+'">'+esc(place(c))+'</option>').join('')+'</datalist><datalist id="dlt">'+tos.map(c=>'<option value="'+c+'">'+esc(place(c))+'</option>').join('')+'</datalist></details>'}
+
+function nearManager(){const by={};Object.keys(D.dests).forEach(k=>{const m=D.dests[k];if(m.group==='to_uae'||k.indexOf('q:')===0)return;(by[m.country||'Other']=by[m.country||'Other']||{})[m.dq]=m.city});
+ S.near.forEach(c=>{if(!Object.keys(by).some(n=>by[n][c]))(by['Custom']=by['Custom']||{})[c]=place(c)});
+ return'<details class="panel" id="nearmgr"'+(LS.get('fft-nopen',false)?' open':'')+'><summary>\u2699\ufe0f Manage Section 2</summary><div class="muted small" style="margin-top:6px">Tap a city or country to move it between Section 1 and Section 2.</div>'
+ +Object.keys(by).sort().map(c=>{const cs=Object.keys(by[c]),all=cs.every(x=>S.near.indexOf(x)>=0);return'<div class="cty"><b>'+esc(c)+'</b><span class="chips wrap" style="display:inline-flex">'+(cs.length>1?chipT('nearc','All',all,c):'')+cs.map(x=>chipT('near',esc(by[c][x])+' '+x,S.near.indexOf(x)>=0,x)).join('')+'</span></div>'}).join('')
+ +'<div class="inl"><input id="nearadd" placeholder="Airport code, e.g. KWI" autocapitalize="characters"><button class="btn sm" data-act="nearadd">Add</button></div></details>'}
+
+const addD=(s,n)=>{const d=dd(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function calDays(spec){const out={};let w=null,ks=[spec];
+ if(spec.indexOf('w:')===0){const p=spec.slice(2).split('>');w={from:p[0],to:p[1]};ks=Object.keys(D.cal||{}).filter(k=>D.dests[k])}
+ ks.forEach(k=>{const c=(D.cal||{})[k],m=D.dests[k];if(!c||!m)return;
+  c.p.forEach((p,i)=>{if(!p)return;const o=c.os[c.o[i]]||m.oq;if(w&&!(mEnd(w.from,o,o)&&mEnd(w.to,m.dq,m.dq)))return;
+   const day=addD(c.s,i),v=p+(S.true_cost?PAX*visaOf(k):0);if(!out[day]||v<out[day].p)out[day]={p:v,d:c.d[i],o:o,dq:m.dq,k:k,t:c.t?c.t[i]:0}})});
+ return out}
+function calHtml(spec){const days=calDays(spec),ks=Object.keys(days).sort();if(!ks.length)return'<div class="muted small">The calendar fills in after the next scan.</div>';
+ const ps=ks.map(d=>days[d].p).sort((a,b)=>a-b),q=f=>ps[Math.min(ps.length-1,Math.floor(ps.length*f))],th=[q(.2),q(.4),q(.6),q(.8)];
+ const months=Array.from(new Set(ks.map(d=>d.slice(0,7))));let h='<div class="cal">';
+ months.forEach(ym=>{const first=dd(ym+'-01'),lead=(first.getDay()+6)%7,nd=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  h+='<div class="calm"><div class="calt">'+monthName(ym)+'</div><div class="calg">'+WD.map((w,i)=>'<b'+(PREF.indexOf(i)>=0?' class="pf"':'')+'>'+w.slice(0,2)+'</b>').join('')+'<i></i>'.repeat(lead);
+  for(let n=1;n<=nd;n++){const day=ym+'-'+String(n).padStart(2,'0'),e=days[day];
+   if(!e){h+='<i class="na">'+n+'</i>';continue}
+   const ret=addD(day,e.d),lv=th.filter(t=>e.p>t).length,pf=PREF.indexOf((dd(day).getDay()+6)%7)>=0,sc=schoolFit(day,ret),hb=e.p<=limitFam(e.k);
+   const hd=holIn(day,day,hcc(e.k)).length;
+   h+='<a class="cc l'+lv+(pf?' pf':'')+(sc?' sc':'')+(hb?' hb':'')+(e.t?' pr':'')+(hd?' hd':'')+'" target="_blank" rel="noopener" href="'+esc(e.t?gow(e.o,e.dq,day):goog({o:e.o,d:e.dq,dep:day,ret:ret}))+'" title="'+esc(fd(day)+' \u2192 '+fd(ret)+' \u00b7 '+e.d+' days \u00b7 '+e.o+'\u2192'+e.dq+(sc?' \u00b7 '+sc:'')+' \u00b7 '+fmt(dv(e.p)))+'"><span>'+n+'</span>'+short(dv(e.p))+'</a>'}
+  h+='</div></div>'});
+ return h+'</div><div class="legend"><span><span class="dot" style="background:rgba(16,160,80,.55)"></span>cheapest</span><span><span class="dot" style="background:rgba(220,50,50,.5)"></span>priciest</span><span>\u25A2 green ring = under budget</span><span>\uD83C\uDF92 purple bar = school break</span><span><b style="color:#be185d">pink day</b> = public holiday</span><span>\u2702 = 2 one-way tickets</span><span>Swipe for more months \u00b7 tap a day to book</span></div>'}
+function fillCals(){document.querySelectorAll('details.more[open] .calw:not(.done)').forEach(el=>{el.classList.add('done');el.innerHTML=calHtml(el.dataset.ck)})}
+function renderList(){
+ const W=S.watch.map((w,i)=>{const l=OFF.filter(x=>inW(x,w)&&pass(x)).sort((a,b)=>fam(a)-fam(b));return{w:w,i:i,l:l,b:l[0],tr:l[0]?trend(l[0].k):null}})
+  .sort((a,b)=>(a.b?fam(a.b):9e9)-(b.b?fam(b.b):9e9));
+ const rest=OFF.filter(x=>!anyW(x)&&pass(x)&&(F.showHidden||S.hidden.indexOf(x.k)<0)&&F.tiers.indexOf((D.dests[x.k]||{}).tier)>=0);
+ let rows=rowsFor(rest);if(F.below)rows=rows.filter(r=>hit(r.k,r.b));
+ const s1=rows.filter(r=>!isNear(r.k)),s2=rows.filter(r=>isNear(r.k));
+ const hits=rows.filter(r=>hit(r.k,r.b)).length+W.filter(r=>r.b&&hit(r.b.k,r.b)).length;
+ const hc=$('#hitcount');if(hc)hc.innerHTML='<b style="color:var(--good)">'+hits+' under budget</b>';
+ const wc=W.map(r=>r.b?card(r,r.w,r.i):'<div class="card nodata"><div class="row"><div><div class="city">'+esc(place(r.w.from))+' \u2192 '+esc(place(r.w.to))+'</div><div class="meta">No fares match your filters yet'+(D.demo?'':': widen the filters, or Save and run a new search')+'.</div></div><button class="btn sm danger" data-act="rmw" data-i="'+r.i+'">Remove</button></div></div>').join('');
+ $('#list').innerHTML=dealsStrip()+'<h2 class="sec"><span>\u2b50 Watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">No routes yet: add one below.</div>')+addRouteForm()
+ +'<h2 class="sec"><span>\u2708\ufe0f Section 1 \u00b7 Main deals</span><span class="muted small">'+s1.length+' destinations</span></h2>'+(s1.length?s1.map(r=>card(r)).join(''):'<div class="empty">No fares match. Loosen the filters.</div>')
+ +'<h2 class="sec"><span>\uD83C\uDFDC\ufe0f Section 2 \u00b7 Near / GCC</span><span class="muted small">'+s2.length+' destinations</span></h2>'+nearManager()+(s2.length?s2.map(r=>card(r)).join(''):'<div class="empty">Nothing here with the current filters.</div>')
+ +'<div class="note"><b>est.</b> = cached fare for 1 adult \u00d7 '+M.toFixed(1)+' (child \u2248 '+Math.round((M-D.adults)/Math.max(NK,1)*100)+'% of adult), corrected per route by what live checks found.'+(S.true_cost?' <b>True cost</b> adds a checked bag each way on low-cost airlines and visa fees (estimates).':'')+' <b>LIVE</b> = checked on Google Flights for exactly '+D.adults+' adults + '+NK+' child. Per person = adult fare. Always confirm on Google Flights / Skyscanner before booking. Visa notes are a guide only.</div>'+credit();
+ const nm=$('#nearmgr');if(nm)nm.addEventListener('toggle',()=>LS.set('fft-nopen',nm.open));fillCals()}
+function dealsStrip(){const dl=D.deals||{},ks=Object.keys(dl).filter(k=>D.dests[k]&&S.hidden.indexOf(k)<0);if(!ks.length)return'';
+ const best={};rowsFor(OFF.filter(x=>dl[x.k]&&pass(x,true))).forEach(r=>best[r.k]=r.b);const it=ks.filter(k=>best[k]).sort((a,b)=>fam(best[a])-fam(best[b]));if(!it.length)return'';
+ return'<div class="panel dealbox"><b>\uD83D\uDD25 Deals today</b> <span class="muted small">'+S.drop_pct+'%+ below the 30-day average, or a sudden promo drop</span>'
+ +it.map(k=>{const b=best[k];return'<div class="alt"><span>'+esc(dname(k))+' \u00b7 '+WD[b.wd]+' '+fd(b.dep)+' \u2192 '+fd(b.ret)+'</span><a href="'+esc(goog(b))+'" target="_blank" rel="noopener"><b>'+fmt(val(b))+'</b></a></div>'}).join('')+'</div>'}
+let SB=Object.assign({uae:true,rev:false,uaeCode:'',dest:''},LS.get('fft-sb',{})),SQ=null;
+function resolveCode(v){v=String(v||'').trim();if(!v)return'';const m=v.match(/^([A-Za-z]{3})(?![A-Za-z])/);
+ if(m&&(D.places[m[1].toUpperCase()]||/^[A-Za-z]{3}$/.test(v)||/\u2014/.test(v)))return m[1].toUpperCase();const lv=v.toLowerCase();
+ const c=Object.keys(D.places).find(c=>D.places[c].toLowerCase().indexOf(lv)===0);if(c)return c;
+ const k=Object.keys(D.dests).find(k=>(D.dests[k].country||'').toLowerCase()===lv);return k?D.dests[k].dq:''}
+function sbSides(){const u=SB.uae?'UAE':(resolveCode(SB.uaeCode)||'UAE'),d=resolveCode(SB.dest);return SB.rev?{from:d,to:u}:{from:u,to:d}}
+function searchBar(){const us='<div class="sside">'+(SB.uae?'<button class="chip on sfull" data-act="sbuae" title="Tap to pick one UAE airport">\uD83C\uDDE6\uD83C\uDDEA All UAE airports</button>'
+  :'<div class="sin"><input id="sbuae" value="'+esc(SB.uaeCode)+'" placeholder="DXB, SHJ, AUH\u2026" autocapitalize="characters" autocorrect="off"><button class="chip sm" data-act="sbuae">All</button></div>')+'</div>';
+ const ds='<div class="sside"><input id="sbdest" type="search" list="sbl" value="'+esc(SB.dest)+'" placeholder="'+(SB.rev?'From: IXC, Delhi\u2026':'To: Kochi, TRV\u2026')+'" autocorrect="off" enterkeyhint="search"></div>';
+ return'<div class="panel sbar"><div class="srow">'+(SB.rev?ds:us)+'<button class="swap" data-act="sbswap" title="Swap direction" aria-label="Swap direction">\u21C4</button>'+(SB.rev?us:ds)+'</div>'
+ +'<div class="srow2"><span class="muted small">'+(SB.rev?'To the UAE':'From the UAE')+' \u00b7 10 months \u00b7 round trips + \u2702\ufe0f one-way combos</span><button class="btn pri" data-act="sbgo">\uD83D\uDD0E Search</button></div>'
+ +'<datalist id="sbl">'+Object.keys(D.places).filter(c=>!isU(c)).map(c=>'<option value="'+c+' \u2014 '+esc(D.places[c])+'"></option>').join('')+'</datalist></div><div id="sres">'+(SQ?sresHtml():'')+'</div>'}
+function searchRows(q){const seen={},w={from:q.from,to:q.to};
+ return OFF.concat(CUST).filter(x=>{const m=D.dests[x.k];if(!m||!(mEnd(w.from,x.o,m.oq)&&mEnd(w.to,x.d,m.dq))||!pass(x,true))return false;
+  const id=x.o+x.d+x.dep+x.ret+x.al+(x.pr?1:0);if(seen[id])return false;return seen[id]=1}).sort((a,b)=>fam(a)-fam(b))}
+const canLive=()=>!!(SRV||(GH.repo&&GH.token));
+function gflex(q){const c=v=>v==='UAE'?'Dubai':v;return'https://www.google.com/travel/flights?hl=en&curr='+CUR+'&q='+encodeURIComponent('Flights from '+c(q.from)+' to '+c(q.to)+' for '+D.adults+' adults and '+NK+' child')}
+function sresHtml(){const q=SQ,l=searchRows(q),w={from:q.from,to:q.to};
+ let h='<div class="panel sres"><div class="row"><b>\uD83D\uDD0E '+esc(place(q.from))+' \u2192 '+esc(place(q.to))+'</b><button class="btn sm ghost" data-act="sbclose" aria-label="Close">\u2715</button></div>'
+ +'<div class="muted small" style="margin-top:4px">'+esc(q.status||(l.length?l.length+' trips (filters: stops, layover, airlines) from '+(q.live?'a live search':'today\'s scans')+'. Cheapest first.':'Not in today\'s scans.'))+'</div>'
+ +'<div class="inl">'+(canLive()?'<button class="btn sm'+(l.length?'':' pri')+'" data-act="sblive"'+(q.busy?' disabled':'')+'>'+(q.busy?'\u23F3 Searching\u2026':'\u27F3 Live search (1\u20133 min)')+'</button>':'<span class="muted small">Connect GitHub in \u2699\ufe0f Settings for live searches of any route.</span>')
+ +'<a class="bk min" target="_blank" rel="noopener" href="'+esc(gflex(q))+'">Google Flights date grid \u2197</a></div>';
+ if(l.length)h+=card({b:l[0],l:l,tr:null},w,-1);
+ return h+'</div>'}
+function renderSres(){const el=$('#sres');if(el){el.innerHTML=SQ?sresHtml():'';fillCals()}}
+function doSearch(){const di=$('#sbdest'),ui=$('#sbuae');if(di)SB.dest=di.value;if(ui)SB.uaeCode=ui.value;LS.set('fft-sb',SB);const q=sbSides();
+ if(!q.from||!q.to){toast('Type a city or 3-letter airport code, e.g. Kochi or TRV');return}if(q.from===q.to){toast('Pick two different places');return}
+ SQ={from:q.from,to:q.to};OPEN.add('w:'+q.from+q.to);renderSres();if(!searchRows(SQ).length&&canLive())liveSearch();
+ const el=$('#sres');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function mergeCustom(res){Object.assign(D.dests,res.dests);D.cal=Object.assign(D.cal||{},res.cal);CUST=CUST.filter(x=>!res.dests[x.k]).concat(res.offers.map(mapO))}
+async function liveSearch(){const q=SQ;if(!q||q.busy)return;q.busy=true;q.status='Searching all 10 months: round trips + one-way combos\u2026';renderSres();
+ try{let res=null;
+  if(SRV){const r=await fetch('/api/custom',{method:'POST',headers:{'Content-Type':'application/json','X-Token':SRV.token},body:JSON.stringify({from:q.from,to:q.to})});const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));res=j}
+  else{const t0=Date.now();if(dirty)await sync();
+   const r=await gh('/actions/workflows/'+D.workflow+'/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch,inputs:{mode:'custom',from:q.from,to:q.to}})});if(r.status!==204)throw new Error('GitHub '+r.status);
+   const f='/contents/docs/custom/'+q.from+'-'+q.to+'.json?ref='+encodeURIComponent(GH.branch);
+   for(let i=0;i<30&&!res;i++){await new Promise(z=>setTimeout(z,i?10000:30000));if(SQ!==q)return;q.status='Searching in the cloud\u2026 '+Math.round((Date.now()-t0)/1000)+' s';renderSres();
+    try{const g=await gh(f+'&t='+Date.now());if(g.ok){const j=await g.json(),data=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));if(Date.parse(data.generated)>=t0-60000)res=data}}catch(e){}}
+   if(!res)throw new Error('timed out. See GitHub \u2192 Actions')}
+  mergeCustom(res);q.live=true;q.busy=false;q.status='';renderSres();toast('Live results \u2713 '+(res.fares||0)+' trips')}
+ catch(e){q.busy=false;q.status='Live search failed: '+e.message;renderSres()}}
+function renderDeals(){$('#body').innerHTML=searchBar()+'<div id="controls">'+controls()+'</div><div id="list"></div>';renderList();
+ const fp=$('#fpanel');if(fp)fp.addEventListener('toggle',()=>LS.set('fft-fopen',fp.open))}
+
+function renderTargets(){const best={};rowsFor(OFF.filter(x=>pass(x,true))).forEach(r=>best[r.k]=r.b);
+ let h='<h2>Show prices as</h2>'+seg('mode',[['family','Total \u00b7 '+PAX+' passengers'],['adult','Per person']],S.mode)
+ +'<h2>Budget (all routes)</h2><div class="panel"><div class="grid" style="margin-top:0"><div class="ctl"><label>Total for '+PAX+' ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="bfam" value="'+Math.round(cx(S.budget.family))+'"></div>'
+ +'<div class="ctl"><label>Per person ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="badult" value="'+Math.round(cx(S.budget.adult))+'"></div></div>'
+ +'<div class="muted small" style="margin-top:8px">A deal counts when the total OR the per-person fare is within budget. A destination target below replaces the budget for that destination.</div></div>'
+ +'<h2>True cost</h2><div class="panel"><div class="inl" style="justify-content:space-between;margin:0"><span>\uD83D\uDCBC Add checked bags (low-cost airlines) + visa fees</span>'+chipT('truecost',S.true_cost?'On':'Off',S.true_cost)+'</div><div class="muted small" style="margin-top:6px">Bag estimate per person each way: flydubai '+fmt(D.bag_fees.FZ||0)+', Air Arabia '+fmt(D.bag_fees.G9||0)+', IndiGo '+fmt(D.bag_fees['6E']||0)+', Air India Express '+fmt(D.bag_fees.IX||0)+'. Visa fees per person: edit in the table (rough guide, always check).</div></div>'
+ +'<h2>Per destination</h2><div class="muted small">"Now" = cheapest fare with your filters. Section: tap to move between Main and Near/GCC.</div>';
+ Object.keys(D.groups).forEach(g=>{const ks=Object.keys(D.dests).filter(k=>D.dests[k].group===g&&k.indexOf('q:')!==0).sort((a,b)=>(best[a]?fam(best[a]):9e9)-(best[b]?fam(best[b]):9e9));if(!ks.length)return;
+  h+='<div class="panel"><b>'+esc(D.groups[g])+'</b><table><tr><th>Destination</th><th class="n">Now</th><th class="n">Target</th>'+(g==='intl'?'<th class="n">Visa/pp ('+SYM()+')</th>':'')+'<th>Section</th><th></th></tr>'
+  +ks.map(k=>{const m=D.dests[k],own=S.targets.dest[k],bx=best[k],ok=bx&&hit(k,bx),nr=isNear(k);
+   return'<tr><td>'+esc(dname(k))+' <span class="muted small">'+esc(m.dq)+'</span></td><td class="n" style="'+(ok?'color:var(--good);font-weight:600':'')+'">'+(bx?short(val(bx)):'\u2013')+'</td>'
+   +'<td class="n"><input style="width:80px" type="number" inputmode="numeric" data-act="dtarget" data-k="'+esc(k)+'" value="'+(own?Math.round(cx(dv(own))):'')+'" placeholder="\u2014"></td>'
+   +(g==='intl'?'<td class="n"><input style="width:64px" type="number" inputmode="numeric" data-act="visa" data-v="'+esc(m.dq)+'" value="'+Math.round(cx(visaOf(k)))+'"></td>':'')
+   +'<td>'+(g==='to_uae'?'<span class="muted small">\u2013</span>':chipT('near',nr?'Near':'Main',nr,m.dq))+'</td>'
+   +'<td>'+chipT('hide',S.hidden.indexOf(k)>=0?'Hidden':'Hide',S.hidden.indexOf(k)>=0).replace('data-act="hide"','data-act="hide" data-k="'+esc(k)+'"')+'</td></tr>'}).join('')+'</table></div>'});
+ h+='<div class="note">Budget and targets drive push alerts from the <b>next run</b> after you tap <b>Save</b>. Hidden destinations never alert.</div>'+credit();
+ $('#body').innerHTML=h}
+
+function renderHistory(){const Rn=D.runs||[],gs=Object.keys(D.groups);
+ let h='<h2>Cheapest fare per run</h2><div class="panel">'+chart(gs.map(g=>({color:COL[g],pts:Rn.filter(r=>r.best&&r.best[g]).map(r=>[Date.parse(r.t),r.best[g]])})),{h:170,target:Math.max(S.budget.family,S.budget.adult*M)})
+ +'<div class="legend">'+gs.map(g=>'<span><span class="dot" style="background:'+COL[g]+'"></span>'+esc(D.groups[g])+'</span>').join('')+'</div></div>';
+ const ch=Object.keys(D.history).filter(k=>D.dests[k]).map(k=>{const H=hist(k).slice(-30);if(H.length<2)return null;const a=H[0][1],b=H[H.length-1][1];return{k:k,pct:(b-a)/a*100,b:b}}).filter(Boolean).sort((a,b)=>a.pct-b.pct);
+ if(ch.length){h+='<h2>Biggest moves (last 30 days)</h2><div class="panel"><table><tr><th>Destination</th><th class="n">Now</th><th class="n">Change</th><th style="width:34%"></th></tr>'
+  +ch.slice(0,6).concat(ch.length>9?ch.slice(-3):[]).map(c=>{const m=D.dests[c.k];return'<tr><td><span class="dot" style="background:'+COL[m.group]+'"></span>'+esc(dname(c.k))+'</td><td class="n">'+short(dv(c.b))+'</td><td class="n" style="color:var(--'+(c.pct<0?'good':'bad')+')">'+(c.pct<0?'\u2193':'\u2191')+Math.abs(c.pct).toFixed(0)+'%</td><td>'+chart([{pts:hpts(c.k,1).slice(-30),color:COL[m.group]}],{mini:true,w:120,h:26})+'</td></tr>'}).join('')+'</table></div>'}
+ h+='<h2>Alerts sent</h2><div class="panel">'+((D.alerts||[]).length?'<table>'+D.alerts.slice().reverse().slice(0,30).map(a=>'<tr><td class="small">'+esc((a.t||'').slice(0,10))+'</td><td>'+esc(dname(a.key))+' <span class="muted small">'+esc(a.dep||'')+'</span></td><td class="n">'+short(dv(a.price))+'</td><td class="small muted">'+esc(a.reason)+'</td></tr>').join('')+'</table>':'<div class="muted small">No alerts yet.</div>')+'</div>';
+ h+='<h2>Search runs</h2><div class="panel">'+(Rn.length?'<table><tr><th>When</th><th class="n">Fares</th>'+gs.map(g=>'<th class="n"><span class="dot" style="background:'+COL[g]+'"></span></th>').join('')+'</tr>'
+  +Rn.slice().reverse().slice(0,20).map(r=>'<tr><td class="small">'+esc(new Date(r.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))+'</td><td class="n">'+(r.matched||0)+'</td>'+gs.map(g=>'<td class="n">'+(r.best&&r.best[g]?short(dv(r.best[g])):'\u2013')+'</td>').join('')+'</tr>').join('')+'</table>':'<div class="muted small">No runs saved yet.</div>')+'</div>'+credit();
+ $('#body').innerHTML=h}
+
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+let SWREG=null;if('serviceWorker'in navigator&&!SRV&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))SWREG=navigator.serviceWorker.register('sw.js').catch(e=>{console.warn('SW',e);return null});
+const b64u=a=>btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+const devName=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)||IOS?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows PC':/Mac/.test(u)?'Mac':'Browser'};
+function schoolPanel(){return'<h2>\uD83C\uDF92 School holidays</h2><div class="panel"><div class="muted small">Trips inside a break (leaving up to 3 days before it) get a \uD83C\uDF92 badge and a purple bar in the calendar. Turn on <b>School holidays only</b> on the Deals tab to see and get alerts for only those. Default: UAE Ministry of Education 2026\u201327 calendar. Check your own school\'s dates.</div>'
+ +S.school.map((h,i)=>'<div class="inl"><input type="text" data-act="schn" data-i="'+i+'" value="'+esc(h.name)+'" style="max-width:140px"><input type="date" data-act="schf" data-i="'+i+'" value="'+esc(h.from)+'" style="max-width:150px"><input type="date" data-act="scht" data-i="'+i+'" value="'+esc(h.to)+'" style="max-width:150px"><button class="btn sm danger" data-act="schrm" data-i="'+i+'">\u2715</button></div>').join('')
+ +'<div class="inl"><button class="btn sm" data-act="schadd">+ Add a break</button><button class="btn sm ghost" data-act="schreset">Reset to UAE 2026\u201327</button></div></div>'}
+function pushPanel(){const P=S.push,sup=!!SWREG&&'PushManager'in window&&'Notification'in window,mine=LS.get('fft-mysub',''),on=!!mine&&P.subs.some(x=>x.endpoint===mine),priv=LS.get('fft-vapid-priv',''),gh=GH.repo&&GH.token;
+ let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> for budget hits and \uD83D\uDD25 DEALs (route, total price, dates + dashboard link). Free Web Push: no extra app.</div>';
+ if(!sup){h+='<div class="note" style="margin:10px 0 0">'+(IOS&&!STANDALONE?'<b>iPhone:</b> open this page in <b>Safari</b> \u2192 Share \u2192 <b>Add to Home Screen</b>. Then open <b>Flight Deals</b> from the Home Screen and come back here (iOS 16.4+).':(location.protocol!=='https:'?'Push needs the GitHub Pages (https) link of this dashboard.':'This browser does not support Web Push.'))+'</div></div>';return h}
+ h+='<table style="margin-top:8px"><tr><td>This device</td><td class="n">'+(on?'<span class="ok">\u2713 on</span>':'<span class="muted">off</span>')+'</td></tr>'
+ +'<tr><td>Devices signed up</td><td class="n">'+P.subs.length+'</td></tr>'
+ +'<tr><td>Server key (GitHub secret)</td><td class="n">'+(D.push_server?'<span class="ok">\u2713 set</span>':'<span class="no">\u2717 not set</span>')+'</td></tr>'
+ +'<tr><td>Daily email '+esc(D.email_time||'')+' GST</td><td class="n">'+(D.email_on?'<span class="ok">\u2713 on</span>'+(D.last_email?' <span class="muted small">last '+esc(D.last_email)+'</span>':''):'<span class="no">\u2717 not set</span>')+'</td></tr></table>';
+ if(!gh)h+='<div class="note" style="margin:10px 0 0">First connect GitHub below'+(STANDALONE?' (the Home Screen app has its own storage: enter the repo and token again here)':'')+', so the cloud scan knows about this device.</div>';
+ if(!P.vapid_public)h+='<div class="inl"><button class="btn pri" data-act="vkeys">1. Create push keys (one time)</button></div>';
+ else h+='<div class="inl">'+(on?'<button class="btn" data-act="pushoff">Turn off on this device</button>':'<button class="btn pri" data-act="pushon">\uD83D\uDD14 Enable on this '+esc(devName())+'</button>')+'<button class="btn" data-act="pushtest">Send test push</button></div>';
+ if(priv)h+='<div class="lbl" style="margin-top:12px">2. Private key: copy it into GitHub \u2192 repo <b>Settings \u2192 Secrets and variables \u2192 Actions \u2192 New repository secret</b>, name <code>VAPID_PRIVATE_KEY</code></div><div class="keybox">'+esc(priv)+'</div>'
+  +'<div class="inl"><button class="btn sm" data-act="copykey">Copy key</button><button class="btn sm ghost" data-act="forgetkey">I saved it: remove from this browser</button></div>';
+ if(P.vapid_public)h+='<div class="inl"><button class="btn sm ghost danger" data-act="vkeys">New keys (signs out all devices)</button></div>';
+ return h+'</div>'}
+async function makeKeys(){if(S.push.subs.length&&!confirm('New keys sign out all '+S.push.subs.length+' device(s). Continue?'))return;
+ const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+ S.push={vapid_public:b64u(new Uint8Array(await crypto.subtle.exportKey('raw',k.publicKey))),subs:[]};LS.set('fft-vapid-priv',(await crypto.subtle.exportKey('jwk',k.privateKey)).d);LS.set('fft-mysub','');touch();render();
+ toast('Keys created \u2713 Copy the private key into GitHub, then tap Enable.',8000)}
+async function pushOn(){try{if(!(GH.repo&&GH.token)){toast('Connect GitHub first (below).',6000);return}
+ const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications are blocked. iPhone: Settings \u2192 Notifications \u2192 Flight Deals \u2192 Allow.',8000);return}
+ const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ if(sub&&sub.options&&sub.options.applicationServerKey&&b64u(new Uint8Array(sub.options.applicationServerKey))!==S.push.vapid_public){await sub.unsubscribe();sub=null}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(S.push.vapid_public)});
+ const j=sub.toJSON();S.push.subs=S.push.subs.filter(x=>x.endpoint!==j.endpoint).concat([{endpoint:j.endpoint,keys:j.keys,name:devName()}]);LS.set('fft-mysub',j.endpoint);touch();await sync();render();
+ toast('\uD83D\uDD14 Push is on for this '+devName()+' \u2713',5000)}catch(e){toast('Could not enable push: '+e.message,8000)}}
+async function pushOff(){try{const mine=LS.get('fft-mysub','');const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
+ S.push.subs=S.push.subs.filter(x=>x.endpoint!==mine&&(!sub||x.endpoint!==sub.endpoint));LS.set('fft-mysub','');touch();await sync();render();toast('Push turned off on this device')}catch(e){toast(e.message,6000)}}
+function exportS(){return{version:3,saved_at:S.saved_at||new Date().toISOString(),push:S.push,true_cost:!!S.true_cost,visa:S.visa,school:S.school,mode:S.mode,budget:S.budget,targets:S.targets,hidden:S.hidden,near:S.near,watch:S.watch,drop_pct:S.drop_pct,rules:S.rules}}
+function renderSettings(){const r=R(),where=SRV?'Connected to the tracker on this device: Save and Search work directly.':(GH.repo&&GH.token?'GitHub connected: Save commits settings.json; Search starts the GitHub workflow.':'Offline file: Save copies your settings so you can paste them into settings.json.');
+ $('#body').innerHTML='<h2>Alerts</h2><div class="panel"><div class="inl" style="justify-content:space-between;margin:0"><span>Alerts follow my Deals filters</span>'+chipT('rules',r.use_for_alerts?'On':'Off',r.use_for_alerts)+'</div>'
+ +'<div class="muted small" style="margin-top:6px">'+(r.use_for_alerts?'Alerting on '+(r.weekdays.length===7?'any day':r.weekdays.map(i=>WD[i]).join('/'))+', '+r.min_days+'\u2013'+r.max_days+' day trips, '+(r.direct_only?'direct only':'layover \u2264 '+r.max_layover_hours+' h')+(r.hide_low_cost?', no low-cost':'')+(r.hidden_airlines.length?', '+r.hidden_airlines.length+' airlines hidden':'')+'.':'Off: alerts use the script defaults.')+'</div>'
+ +'<div class="inl"><label class="lbl">\uD83D\uDD25 DEAL = at least</label><input type="number" inputmode="numeric" data-act="drop" value="'+S.drop_pct+'" style="max-width:80px"> <span class="muted small">% below the 30-day average, or that much cheaper than the previous scan</span></div>'
+ +'<div class="muted small" style="margin-top:6px">Push only when a fare is within budget (total \u2264 '+fmt(S.budget.family)+' or per person \u2264 '+fmt(S.budget.adult)+') or is a DEAL. The same fare is not pushed again for 7 days unless it gets 3%+ cheaper.</div></div>'
+ +pushPanel()+schoolPanel()
+ +'<h2>Sync</h2><div class="panel"><div class="small">'+where+'</div>'
+ +'<div class="grid"><div class="ctl full"><label>GitHub repository (owner/name)</label><input type="text" id="ghrepo" value="'+esc(GH.repo)+'" placeholder="yourname/flight-deals" autocapitalize="off" autocorrect="off"></div>'
+ +'<div class="ctl"><label>Branch</label><input type="text" id="ghbranch" value="'+esc(GH.branch)+'" autocapitalize="off"></div>'
+ +'<div class="ctl"><label>Access token</label><input type="password" id="ghtoken" value="'+esc(GH.token)+'" placeholder="github_pat_\u2026" autocomplete="off"></div>'
+ +'<div class="ctl full"><button class="btn pri" data-act="ghsave">Save & test connection</button></div></div>'
+ +'<div class="muted small" style="margin-top:8px">Token: GitHub \u2192 Settings \u2192 Developer settings \u2192 Fine-grained tokens \u2192 only this repository \u2192 <b>Contents: Read and write</b> + <b>Actions: Read and write</b>. Stored only in this browser.</div></div>'
+ +'<h2>Backup</h2><div class="panel"><label class="lbl">Your settings</label><textarea readonly>'+esc(JSON.stringify(exportS(),null,1))+'</textarea>'
+ +'<div class="inl"><button class="btn" data-act="copy">Copy</button></div><label class="lbl" style="margin-top:10px;display:block">Import settings</label><textarea id="imp" placeholder="Paste settings JSON"></textarea><div class="inl"><button class="btn" data-act="import">Import</button><button class="btn ghost" data-act="resetAll">Reset this browser</button></div></div>'
+ +'<h2>About</h2><div class="panel small"><b>'+esc(D.credit)+'</b><div class="muted" style="margin-top:6px">Data: '+OFF.length+' fares \u00b7 '+Object.keys(D.dests).length+' destinations \u00b7 '+D.scan_months+' months scanned \u00b7 generated '+esc(D.generated||'')+'. Sources: Travelpayouts cached fares (estimates) + SerpApi Google Flights live checks.</div></div>'}
+
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+const b64=s=>btoa(unescape(encodeURIComponent(s)));
+async function gh(p,o){o=o||{};o.headers={Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};const r=await fetch('https://api.github.com/repos/'+GH.repo+p,o);
+ if(!r.ok&&r.status!==404)throw new Error('GitHub '+r.status+' '+(await r.text()).slice(0,90));return r}
+async function ghPut(file,text){const p='/contents/'+file;let sha;const g=await gh(p+'?ref='+encodeURIComponent(GH.branch));if(g.ok)sha=(await g.json()).sha;
+ const body={message:'Update tracker settings from dashboard',content:b64(text),branch:GH.branch};if(sha)body.sha=sha;const r=await gh(p,{method:'PUT',body:JSON.stringify(body)});if(!r.ok)throw new Error('GitHub '+r.status)}
+function saved(msg){dirty=false;LS.set('fft3-dirty',false);const hb=$('#savebtn');if(hb){hb.className='btn ghost';hb.textContent='Saved'}toast(msg)}
+async function sync(){const js=JSON.stringify(exportS(),null,1);
+ try{if(SRV){const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json','X-Token':SRV.token},body:js});if(!r.ok)throw new Error('HTTP '+r.status);saved('Saved \u2713 Used by the next search.')}
+  else if(GH.repo&&GH.token){toast('Saving to GitHub\u2026');await ghPut('settings.json',js);saved('Saved to GitHub \u2713 Used from the next run.')}
+  else{const ok=await copyText(js);dirty=false;LS.set('fft3-dirty',false);render();
+   toast(ok?'Copied! a-Shell: run  pbpaste > settings.json  in the tracker folder. Or connect GitHub in Settings.':'Copy it from Settings \u2192 Backup and save as settings.json next to the script.',9000)}}
+ catch(e){toast('Save failed: '+e.message,6000)}}
+async function runNow(mode){mode=mode||'scan';try{
+ if(SRV){if(mode!=='scan'){toast('Test push works from GitHub (cloud) mode.');return}const r=await fetch('/api/run',{method:'POST',headers:{'X-Token':SRV.token}});if(r.status===409)toast('A search is already running\u2026');else if(!r.ok)throw new Error('HTTP '+r.status);else toast('Searching\u2026 the page reloads when done (a full scan takes a few minutes).',9000);
+  for(;;){await new Promise(z=>setTimeout(z,4000));try{const j=await(await fetch('/api/ping')).json();if(!j.running){if(j.error)toast('Search failed: '+j.error,8000);else location.reload();return}}catch(e){}}}
+ if(!(GH.repo&&GH.token)){TAB='settings';LS.set('fft3-tab',TAB);render();toast('One-time setup: connect GitHub below, then Scan now runs a live search in the cloud.',8000);return}
+ if(dirty)await sync();
+ const r=await gh('/actions/workflows/'+D.workflow+'/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch,inputs:{mode:mode}})});if(r.status!==204)throw new Error('GitHub '+r.status);
+ if(mode==='test'){toast('Test push requested: it arrives in about 1 minute.'+(D.push_server?'':' (Add the VAPID_PRIVATE_KEY secret first!)'),8000);return}
+ LS.set('fft-scan',Date.now());render();toast('Scan started in the cloud \u2713 New prices in ~5\u201310 min. You can close the app.',8000);watchScan()
+}catch(e){toast('Could not start: '+e.message,6000)}}
+let WATCHING=false;
+async function watchScan(){const t0=LS.get('fft-scan',0);if(WATCHING||!t0||!(GH.repo&&GH.token))return;WATCHING=true;
+ while(Date.now()-t0<30*6e4){await new Promise(z=>setTimeout(z,20000));const sb=$('#scanbar');if(sb)sb.outerHTML=scanLine();
+  try{const r=await gh('/actions/workflows/'+D.workflow+'/runs?per_page=3&event=workflow_dispatch');if(!r.ok)continue;const run=((await r.json()).workflow_runs||[]).find(x=>Date.parse(x.created_at)>=t0-90000);
+   if(run&&run.status==='completed'){LS.set('fft-scan',0);WATCHING=false;if(run.conclusion!=='success'){render();toast('Scan finished with '+run.conclusion+'. See GitHub \u2192 Actions.',8000);return}
+    toast('Scan done \u2713 Loading new prices\u2026',6000);await new Promise(z=>setTimeout(z,60000));location.reload();return}}catch(e){}}
+ LS.set('fft-scan',0);WATCHING=false;render()}
+const code3=v=>{const m=String(v||'').toUpperCase().match(/[A-Z0-9]{3}/);return m?m[0]:''};
+
+function act(a,ds,el){const r=R();switch(a){
+ case'cur':{CUR=CUR==='INR'?BASE:'INR';LS.set('fft-cur',CUR);const y=window.scrollY;render();window.scrollTo(0,y);
+  toast('Prices in '+(CUR==='INR'?'Indian rupees':CUR)+' \u00b7 1 AED = \u20B9'+FXR.INR.toFixed(2)+(D.fx&&D.fx.date?' ('+fd(D.fx.date)+')':' (approx.)'),3500);break}
+ case'tab':TAB=ds.v;LS.set('fft3-tab',TAB);render();window.scrollTo(0,0);break;
+ case'mode':S.mode=ds.v;touch();render();break;
+ case'bfam':if(+el.value>0){S.budget.family=Math.round(ux(+el.value));touch();render()}break;
+ case'badult':if(+el.value>0){S.budget.adult=Math.round(ux(+el.value));touch();render()}break;
+ case'wd':tog(r.weekdays,+ds.v);if(!r.weekdays.length)r.weekdays=PREF.slice();r.weekdays.sort();touch();renderDeals();break;
+ case'allDays':r.weekdays=[0,1,2,3,4,5,6];touch();renderDeals();break;
+ case'prefDays':r.weekdays=PREF.slice();touch();renderDeals();break;
+ case'minDays':r.min_days=+el.value;if(r.max_days<r.min_days)r.max_days=r.min_days;touch();renderDeals();break;
+ case'maxDays':r.max_days=+el.value;if(r.min_days>r.max_days)r.min_days=r.max_days;touch();renderDeals();break;
+ case'direct':r.direct_only=!r.direct_only;touch();renderDeals();break;
+ case'lay':r.max_layover_hours=+el.value;touch();renderDeals();break;
+ case'lcc':r.hide_low_cost=!r.hide_low_cost;touch();renderDeals();break;
+ case'air':tog(r.hidden_airlines,ds.v);touch();renderDeals();break;
+ case'maxPrice':F.maxPrice=el.value?toFam(ux(+el.value)):0;saveF();renderDeals();break;
+ case'month':F.month=el.value;saveF();renderDeals();break;
+ case'tier':tog(F.tiers,ds.v);saveF();renderDeals();break;
+ case'below':F.below=!F.below;saveF();renderDeals();break;
+ case'showHidden':F.showHidden=!F.showHidden;saveF();renderDeals();break;
+ case'resetF':F=defF();saveF();S.rules=Object.assign(clone(DR),{use_for_alerts:r.use_for_alerts});touch();renderDeals();break;
+ case'hide':tog(S.hidden,ds.k);touch();rerender();break;
+ case'dtarget':if(el.value&&+el.value>0)S.targets.dest[ds.k]=Math.round(toFam(ux(+el.value)));else delete S.targets.dest[ds.k];touch();rerender();break;
+ case'near':tog(S.near,ds.v);touch();rerender();break;
+ case'nearc':{const cs=Object.keys(D.dests).filter(k=>D.dests[k].country===ds.v&&D.dests[k].group!=='to_uae').map(k=>D.dests[k].dq);const all=cs.every(c=>S.near.indexOf(c)>=0);
+  cs.forEach(c=>{const i=S.near.indexOf(c);if(all&&i>=0)S.near.splice(i,1);if(!all&&i<0)S.near.push(c)});touch();rerender();break}
+ case'nearadd':{const c=code3($('#nearadd').value);if(!c){toast('Enter a 3-letter airport code');break}if(S.near.indexOf(c)<0)S.near.push(c);touch();rerender();break}
+ case'addw':{const f=code3($('#wfrom').value),t=code3($('#wto').value);if(!f||!t){toast('Enter airport codes (3 letters) or UAE');break}if(f===t){toast('From and To must differ');break}
+  if(S.watch.some(w=>w.from===f&&w.to===t)){toast('Already in your watchlist');break}S.watch.push({from:f,to:t});touch();renderList();toast('Added \u2b50 '+f+' \u2192 '+t+(OFF.some(x=>inW(x,{from:f,to:t}))?'':': fares appear after the next search'),5000);break}
+ case'addwk':{const m=D.dests[ds.k];const w=m.group==='to_uae'?{from:m.oq,to:'UAE'}:{from:'UAE',to:m.dq};if(!S.watch.some(x=>x.from===w.from&&x.to===w.to))S.watch.push(w);touch();renderList();toast('Added to watchlist \u2b50');break}
+ case'rmw':S.watch.splice(+ds.i,1);touch();renderList();break;
+ case'school':r.school_only=!r.school_only;touch();renderDeals();break;
+ case'holiday':r.holiday_only=!r.holiday_only;touch();renderDeals();break;
+ case'sbuae':{const ui=$('#sbuae'),di=$('#sbdest');if(ui)SB.uaeCode=ui.value;if(di)SB.dest=di.value;SB.uae=!SB.uae;LS.set('fft-sb',SB);renderDeals();if(!SB.uae){const x=$('#sbuae');if(x)x.focus()}break}
+ case'sbswap':{const ui=$('#sbuae'),di=$('#sbdest');if(ui)SB.uaeCode=ui.value;if(di)SB.dest=di.value;SB.rev=!SB.rev;LS.set('fft-sb',SB);renderDeals();break}
+ case'sbgo':doSearch();break;case'sblive':liveSearch();break;case'sbclose':SQ=null;renderSres();break;
+ case'addwq':if(!S.watch.some(x=>x.from===ds.f&&x.to===ds.t)){S.watch.push({from:ds.f,to:ds.t});touch();renderList();renderSres();toast('Added to watchlist \u2b50 Tap Save so the daily scans include it.',5000)}break;
+ case'truecost':S.true_cost=!S.true_cost;touch();if(TAB==='deals')renderDeals();else render();break;
+ case'visa':if(el.value!==''&&+el.value>=0)S.visa[ds.v]=Math.round(ux(+el.value));else delete S.visa[ds.v];touch();break;
+ case'schn':S.school[+ds.i].name=el.value.slice(0,40);touch();break;
+ case'schf':case'scht':if(el.value){S.school[+ds.i][a==='schf'?'from':'to']=el.value;touch()}break;
+ case'schrm':S.school.splice(+ds.i,1);touch();render();break;
+ case'schadd':{const t=new Date().toISOString().slice(0,10);S.school.push({name:'Break',from:t,to:t});touch();render();break}
+ case'schreset':S.school=clone(D.defaults.school);touch();render();break;
+ case'rules':r.use_for_alerts=!r.use_for_alerts;touch();render();break;
+ case'drop':if(+el.value>0&&+el.value<100){S.drop_pct=Math.round(+el.value);touch();render()}break;
+ case'sync':sync();break;case'run':runNow('scan');break;case'pushtest':runNow('test');break;
+ case'vkeys':makeKeys().catch(e=>toast('Key error: '+e.message,6000));break;case'pushon':pushOn();break;case'pushoff':pushOff();break;
+ case'copykey':copyText(LS.get('fft-vapid-priv','')).then(ok=>toast(ok?'Key copied \u2713':'Select the key and copy it'));break;
+ case'forgetkey':if(confirm('Saved it as the VAPID_PRIVATE_KEY secret in GitHub?')){LS.set('fft-vapid-priv','');render()}break;
+ case'ghsave':GH={repo:$('#ghrepo').value.trim(),branch:$('#ghbranch').value.trim()||'main',token:$('#ghtoken').value.trim()};LS.set('fft-gh',GH);
+  if(!GH.repo||!GH.token){toast('Saved. Add repo + token to enable sync.');render();break}
+  gh('').then(x=>{toast(x.ok?'GitHub connected \u2713':'Repository not found: check the name and token access',6000);render()}).catch(e=>toast(e.message,6000));break;
+ case'copy':copyText(JSON.stringify(exportS(),null,1)).then(ok=>toast(ok?'Copied':'Select the text and copy it'));break;
+ case'import':try{const j=JSON.parse($('#imp').value);['mode','budget','targets','hidden','near','watch','drop_pct','rules','true_cost','visa','school'].forEach(f=>{if(j[f]!=null)S[f]=j[f]});
+  S.budget=Object.assign(clone(D.defaults.budget),S.budget);S.targets=Object.assign({dest:{}},S.targets);S.rules=Object.assign(clone(DR),S.rules);touch();render();toast('Imported \u2713')}catch(e){toast('That is not valid settings JSON')}break;
+ case'resetAll':if(confirm('Reset budget, watchlist, filters and GitHub login in this browser?')){Object.keys(localStorage).filter(k=>k.indexOf('fft')===0).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}break}}
+function rerender(){if(TAB==='deals')renderList();else render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;e.preventDefault();act(b.dataset.act,b.dataset,b)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.act&&t.dataset.act!=='q')act(t.dataset.act,t.dataset,t)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='sbdest'||e.target.id==='sbuae')){e.preventDefault();doSearch()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='sbdest'){SB.dest=t.value;LS.set('fft-sb',SB)}if(t.id==='sbuae'){SB.uaeCode=t.value;LS.set('fft-sb',SB)}if(!t.dataset)return;if(t.dataset.act==='q'){clearTimeout(qT);qT=setTimeout(()=>{F.q=t.value;saveF();renderList()},250)}
+ if(t.dataset.act==='lay'){const l=$('#laylbl');if(l)l.textContent='Max layover: '+t.value+' h'}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('more')){if(d.open){OPEN.add(d.dataset.k);fillCals()}else OPEN.delete(d.dataset.k)}},true);
+const TABS=[['deals','\u2708\ufe0f','Deals'],['targets','\uD83C\uDFAF','Budget'],['history','\uD83D\uDCC8','History'],['settings','\u2699\ufe0f','Settings']];
+function render(){$('#app').innerHTML=header()+'<div id="body"></div>';
+ $('#nav').innerHTML=TABS.map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('');
+ ({deals:renderDeals,targets:renderTargets,history:renderHistory,settings:renderSettings}[TAB]||renderDeals)()}
+render();watchScan();
+})();
+</script></body></html>"""
+
+
+# =============================================================================
+# 10) Settings (from the dashboard), state, history & alerts
+# =============================================================================
+DEFAULT_RULES = {"use_for_alerts": True, "weekdays": list(CONFIG["departure_weekdays"]),
+                 "min_days": CONFIG["min_trip_days"], "max_days": CONFIG["max_trip_days"], "direct_only": False,
+                 "max_layover_hours": CONFIG["max_layover_hours"], "hidden_airlines": [], "hide_low_cost": False,
+                 "school_only": False, "holiday_only": False}
+
+
+DEFAULT_SCHOOL = [dict(h) for h in CONFIG["school_holidays"]]
+
+
+def load_json(path, default):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            v = json.load(f)
+            return v if isinstance(v, type(default)) else default
+    except Exception:
+        return default
+
+
+def save_json(obj, path, indent=1):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=indent, sort_keys=True, default=str)
+    os.replace(tmp, path)
+
+
+def _code(v):
+    v = str(v or "").strip().upper()
+    return v if (len(v) == 3 and v.isalnum()) else ""
+
+
+def clean_settings(s):
+    """Keep only known, well-typed fields from a settings.json / dashboard POST."""
+    if not isinstance(s, dict):
+        raise ValueError("settings must be an object")
+
+    def num(v, hi=10 ** 7):
+        try:
+            v = float(v)
+            return round(v) if 0 < v < hi else 0
+        except Exception:
+            return 0
+
+    t = s.get("targets") if isinstance(s.get("targets"), dict) else {}
+    b = s.get("budget") if isinstance(s.get("budget"), dict) else {}
+    out = {
+        "version": 3,
+        "saved_at": str(s.get("saved_at") or "")[:40],
+        "mode": "adult" if s.get("mode") == "adult" else "family",
+        "budget": {"family": num(b.get("family")) or CONFIG["budget_family"],
+                   "adult": num(b.get("adult")) or CONFIG["budget_adult"]},
+        "targets": {"dest": {str(k)[:40]: num(v) for k, v in (t.get("dest") or {}).items() if num(v)}},
+        "favorites": [str(x)[:40] for x in (s.get("favorites") or [])][:300],
+        "hidden": [str(x)[:40] for x in (s.get("hidden") or [])][:300],
+        "drop_pct": num(s.get("drop_pct"), 100) or CONFIG["alert_drop_pct"],
+    }
+    if (s.get("version") or 0) < 3 and out["drop_pct"] == 10:  # old default -> new DEAL rule (15%)
+        out["drop_pct"] = CONFIG["alert_drop_pct"]
+    p = s.get("push") if isinstance(s.get("push"), dict) else {}
+    subs, eps = [], set()
+    for x in (p.get("subs") if isinstance(p.get("subs"), list) else []):
+        try:
+            ep, k = str(x["endpoint"]), x["keys"]
+            if ep.startswith("https://") and len(ep) < 1000 and ep not in eps and k.get("p256dh") and k.get("auth"):
+                eps.add(ep)
+                subs.append({"endpoint": ep, "keys": {"p256dh": str(k["p256dh"])[:200], "auth": str(k["auth"])[:100]},
+                             "name": str(x.get("name") or "")[:40]})
+        except Exception:
+            continue
+    out["true_cost"] = bool(s.get("true_cost"))
+    out["visa"] = {_code(k): num(v, 5000) if num(v, 5000) else 0 for k, v in (s.get("visa") or {}).items()
+                   if _code(k) and v not in (None, "")} if isinstance(s.get("visa"), dict) else {}
+    sch = s.get("school") if isinstance(s.get("school"), list) else CONFIG["school_holidays"]
+    out["school"] = []
+    for h in sch[:20]:
+        try:
+            f, t = dt.date.fromisoformat(str(h["from"])[:10]), dt.date.fromisoformat(str(h["to"])[:10])
+            if f <= t:
+                out["school"].append({"name": str(h.get("name") or "School holidays")[:40], "from": str(f), "to": str(t)})
+        except Exception:
+            continue
+    pub = str(p.get("vapid_public") or "")[:200]
+    out["push"] = {"vapid_public": pub if all(c.isalnum() or c in "-_" for c in pub) else "", "subs": subs[-10:]}
+    near = s.get("near")
+    out["near"] = sorted({_code(x) for x in near if _code(x)}) if isinstance(near, list) else list(CONFIG["near_destinations"])
+    watch, seen = [], set()
+    for w in (s.get("watch") if isinstance(s.get("watch"), list) else CONFIG["watchlist"]):
+        if isinstance(w, dict):
+            f, to = _code(w.get("from")), _code(w.get("to"))
+            if f and to and f != to and (f, to) not in seen:
+                seen.add((f, to))
+                watch.append({"from": f, "to": to})
+    out["watch"] = watch[:30]
+    r = s.get("rules") if isinstance(s.get("rules"), dict) else {}
+    lo, hi = CONFIG["dashboard_min_days"], CONFIG["dashboard_max_days"]
+    wds = sorted({int(x) for x in (r.get("weekdays") or []) if str(x).isdigit() and 0 <= int(x) <= 6})
+    out["rules"] = {
+        "use_for_alerts": bool(r.get("use_for_alerts", True)),
+        "weekdays": wds or DEFAULT_RULES["weekdays"],
+        "min_days": max(lo, min(hi, int(r.get("min_days") or DEFAULT_RULES["min_days"]))),
+        "max_days": max(lo, min(hi, int(r.get("max_days") or DEFAULT_RULES["max_days"]))),
+        "direct_only": bool(r.get("direct_only")),
+        "max_layover_hours": max(1, min(CONFIG["dashboard_max_layover_hours"],
+                                        int(num(r.get("max_layover_hours"), 25) or DEFAULT_RULES["max_layover_hours"]))),
+        "hidden_airlines": sorted({str(x).upper()[:3] for x in (r.get("hidden_airlines") or []) if str(x).strip()})[:80],
+        "hide_low_cost": bool(r.get("hide_low_cost")),
+        "school_only": bool(r.get("school_only")),
+        "holiday_only": bool(r.get("holiday_only")),
+    }
+    if out["rules"]["min_days"] > out["rules"]["max_days"]:
+        out["rules"]["min_days"] = out["rules"]["max_days"]
+    return out
+
+
+def load_settings(path):
+    raw = load_json(path, {})
+    try:
+        return clean_settings(raw)
+    except Exception as e:
+        print("! settings.json ignored:", e)
+        return clean_settings({})
+
+
+def apply_settings(settings):
+    """Dashboard filters -> alert rules (Settings: 'Alerts follow my filters', on by default)."""
+    r = (settings or {}).get("rules") or {}
+    src = r if r.get("use_for_alerts", True) and r else DEFAULT_RULES
+    CONFIG["departure_weekdays"] = list(src["weekdays"])
+    CONFIG["min_trip_days"], CONFIG["max_trip_days"] = src["min_days"], src["max_days"]
+    CONFIG["direct_only"] = src["direct_only"]
+    CONFIG["max_layover_hours"] = src["max_layover_hours"]
+    CONFIG["hidden_airlines"] = list(src["hidden_airlines"])
+    CONFIG["hide_low_cost"] = src["hide_low_cost"]
+    CONFIG["school_only"] = src.get("school_only", False)
+    CONFIG["holiday_only"] = src.get("holiday_only", False)
+    if settings and isinstance(settings.get("school"), list):
+        CONFIG["school_holidays"] = settings["school"]
+    if settings:
+        CONFIG["alert_drop_pct"] = settings.get("drop_pct") or CONFIG["alert_drop_pct"]
+
+
+def target_for(key, group, settings):
+    """Family-total limit for a destination: its own target, else the budget
+    (family total OR adult fare x multiplier, whichever is looser)."""
+    v = (((settings or {}).get("targets") or {}).get("dest") or {}).get(key)
+    if v:
+        return float(v)
+    b = (settings or {}).get("budget") or {}
+    return float(max(b.get("family") or CONFIG["budget_family"],
+                     (b.get("adult") or CONFIG["budget_adult"]) * family_multiplier()))
+
+
+def detect_deal(k, price, state, today=None):
+    """DEAL when the fare is >= alert_drop_pct below its 30-day average (needs deal_min_points days)
+    or dropped that much since the previous scan (promo fare bucket). Returns a reason or None."""
+    pct = CONFIG["alert_drop_pct"] / 100.0
+    today = today or today_gst()
+    since = str(today - dt.timedelta(days=CONFIG["deal_avg_days"]))
+    pts = [h[1] for h in (state.get("history") or {}).get(k, []) if since <= h[0] < str(today) and h[1]]
+    if len(pts) >= CONFIG["deal_min_points"]:
+        avg = sum(pts) / float(len(pts))
+        if price <= avg * (1 - pct):
+            return "DEAL: %d%% below the %d-day average (%s)" % (round(100 - 100.0 * price / avg), CONFIG["deal_avg_days"], money(avg))
+    prev = ((state.get("best") or {}).get(k) or {}).get("price")
+    if prev and price <= prev * (1 - pct):
+        return "DEAL: promo drop, %d%% cheaper than the last scan (%s)" % (round(100 - 100.0 * price / prev), money(prev))
+    return None
+
+
+def find_alerts(by_dest, state, settings):
+    """Alerts ONLY for budget hits or DEALs. The same fare is pushed again only after
+    realert_days, or when it gets 3%+ cheaper. Returns ([(offer, reason)], {key: deal reason})."""
+    hidden = set((settings or {}).get("hidden") or [])
+    today = today_gst()
+    sent = state.setdefault("alerted", {})
+    alerts, deals, new_best = [], {}, {}
+    for k, lst in by_dest.items():
+        o = lst[0]
+        price = o["family_est"]  # compare like with like across runs
+        deal = detect_deal(k, price, state, today)
+        if deal:
+            deals[k] = deal
+        limit = target_for(k, o["group"], settings)
+        under = limit and cost_for_budget(o, settings) <= limit
+        new_best[k] = {"price": price, "dep": str(o["dep"]), "ret": str(o["ret"]), "seen": str(today)}
+        if k in hidden or not (deal or under):
+            continue
+        last = sent.get(k) or {}
+        fresh = (not last or effective_price(o) <= last.get("price", 9e9) * 0.97 or
+                 (last.get("rejected") and last.get("date") != str(today)) or
+                 (today - dt.date.fromisoformat(last.get("date", "2000-01-01"))).days >= CONFIG["realert_days"] or
+                 (deal and not last.get("deal")))
+        if fresh:
+            alerts.append((o, deal or "within your %s budget%s" % (money(limit), " (incl. bags + visa)" if (settings or {}).get("true_cost") else "")))
+            sent[k] = {"price": effective_price(o), "date": str(today), "deal": bool(deal)}
+    for k, v in (state.get("best") or {}).items():  # keep destinations that had no fares this run
+        new_best.setdefault(k, v)
+    state["best"] = new_best
+    for k in [k for k, v in sent.items() if v.get("date", "") < str(today - dt.timedelta(days=60))]:
+        del sent[k]
+    alerts.sort(key=lambda x: (not x[1].startswith("DEAL"), effective_price(x[0])))
+    return alerts, deals
+
+
+def confirm_alerts(alerts, deals, key, state, settings, log=print):
+    """Live-check the alerts we are about to push (Google Flights via SerpApi). Drops fares that
+    no longer exist or are no longer a hit, so pushes are never based on stale cached prices."""
+    mx = CONFIG["max_push_per_run"]
+    head = [o for o, _ in alerts[:mx]]
+    log("Confirming %d alert%s live before pushing..." % (len(head), "" if len(head) == 1 else "s"))
+    verify_top(head, key, state, log)
+    sent = state.setdefault("alerted", {})
+    kept = []
+    for i, (o, reason) in enumerate(alerts):
+        k = dest_key(o)
+        v = o.get("verified") or {}
+        if i >= mx or not v:  # not checked (limit reached / beyond the top): keep, marked estimate
+            kept.append((o, reason))
+            continue
+        live = v.get("price")
+        limit = target_for(k, o["group"], settings)
+        extra = extra_cost(o, settings) if settings.get("true_cost") else 0
+        ok = live and (live + extra <= limit or (reason.startswith("DEAL") and live <= o["family_est"] * 1.15))
+        if ok:
+            kept.append((o, reason + " \u00b7 \u2713 live price confirmed"))
+        else:
+            log("  Not pushed (live check): %s %s" % (k, v.get("note") or money(live)))
+            if k in sent:
+                sent[k]["rejected"] = True
+            if not live or live > o["family_est"] * 1.15:
+                deals.pop(k, None)
+    return kept
+
+
+def update_daily(state, by_dest, deals, run_time=None):
+    """Best-of-the-day per route across the day's scans (GST date)."""
+    run_time = run_time or dt.datetime.now(dt.timezone.utc)
+    day = str(run_time.astimezone(GST).date())
+    D = state.setdefault("daily", {})
+    d = D.setdefault(day, {"runs": [], "best": {}})
+    d["runs"].append(run_time.isoformat(timespec="seconds"))
+    for k, lst in by_dest.items():
+        o = lst[0]
+        v = o.get("verified") or {}
+        e = {"price": effective_price(o), "est": o["family_est"], "live": bool(v.get("price")),
+             "group": o["group"], "origin": o["origin"], "origin_query": o["origin_query"], "dest": o["dest"],
+             "dest_query": o["dest_query"], "city": o["city"], "dep": str(o["dep"]), "ret": str(o["ret"]),
+             "days": o["days"], "stops": o["stops_out"] + o["stops_back"], "airline": v.get("airlines") or o["airline"],
+             "url": link_google(o), "deal": deals.get(k), "t": run_time.isoformat(timespec="seconds"),
+             "pair": bool(o.get("pair")), "saver": bool(o.get("saver")),
+             "url2": link_google_ow(o["pair"]["in_from"], o["pair"]["in_to"], o["ret"]) if o.get("pair") else None,
+             "hol": holidays_in(o["dep"], o["ret"], home_cc(o))}
+        old = d["best"].get(k)
+        if old is None or e["price"] < old["price"]:
+            if old and not e["deal"] and old.get("deal"):
+                e["deal"] = old["deal"]  # cheaper than a deal fare is still a deal
+            d["best"][k] = e
+        elif e["deal"] and not old.get("deal") and e["price"] <= old["price"] * 1.01:
+            old["deal"] = e["deal"]
+    for k in sorted(D)[:-CONFIG["daily_keep_days"]]:
+        del D[k]
+    return day
+
+
+def record_history(state, by_dest, alerts, n_fares, n_matched, errors):
+    today = str(today_gst())
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    H = state.setdefault("history", {})
+    best = {}
+    for k, lst in by_dest.items():
+        o = lst[0]
+        v = o.get("verified") or {}
+        entry = [today, o["family_est"], v.get("price"), str(o["dep"]), str(o["ret"])]
+        h = H.setdefault(k, [])
+        if h and h[-1][0] == today:  # best of the day's scans
+            if o["family_est"] < h[-1][1]:
+                h[-1] = entry
+            elif v.get("price") and o["family_est"] == h[-1][1]:
+                h[-1][2] = v["price"]
+        else:
+            h.append(entry)
+        del h[:-CONFIG["history_days"]]
+        best[o["group"]] = min(best.get(o["group"], 10 ** 9), effective_price(o))
+    runs = state.setdefault("runs", [])
+    runs.append({"t": now, "fares": n_fares, "matched": n_matched, "dests": len(by_dest), "best": best, "errors": errors})
+    del runs[:-400]
+    log = state.setdefault("alerts_log", [])
+    for o, reason in alerts:  # noqa
+        log.append({"t": now, "key": dest_key(o), "price": effective_price(o), "reason": reason,
+                    "dep": str(o["dep"]), "ret": str(o["ret"])})
+    del log[:-300]
+
+
+# =============================================================================
+# 11) Demo data (no keys needed)
+# =============================================================================
+def demo_rows(origin, dest, rng):
+    base = 180 + (sum(map(ord, dest)) % 23) * 22 + rng.randint(0, 60)
+    rows, today = [], dt.date.today()
+    for _ in range(70):
+        dep = today + dt.timedelta(days=rng.randint(3, 360))
+        ret = dep + dt.timedelta(days=rng.randint(3, 15))
+        tr = rng.choice([0, 0, 0, 1, 1, 2])
+        dur = 180 + (sum(map(ord, dest)) % 7) * 45
+        rows.append({
+            "origin": origin, "destination": dest, "origin_airport": origin, "destination_airport": dest,
+            "price": int(base * rng.uniform(0.7, 1.6) * (0.85 if tr else 1.0)),
+            "airline": rng.choice(["EK", "FZ", "G9", "6E", "AI", "EY", "QR", "IX"]),
+            "flight_number": str(rng.randint(100, 999)),
+            "departure_at": dep.isoformat() + "T09:30:00+04:00", "return_at": ret.isoformat() + "T22:10:00+05:30",
+            "transfers": tr, "return_transfers": min(tr, rng.choice([0, 1])),
+            "duration_to": dur + tr * rng.randint(60, 600), "duration_back": dur + tr * rng.randint(60, 600),
+        })
+    return rows
+
+
+def demo_state(by_dest):
+    """Fake 45 days of history so the charts have something to show."""
+    rng = random.Random(7)
+    st = {"history": {}, "runs": [], "alerts_log": []}
+    today = dt.date.today()
+    for k, lst in by_dest.items():
+        p = lst[0]["family_est"] * rng.uniform(1.0, 1.35)
+        h = []
+        for i in range(45, -1, -1):
+            p = p * rng.uniform(0.95, 1.05) if i else lst[0]["family_est"]
+            h.append([str(today - dt.timedelta(days=i)), round(p), None, str(lst[0]["dep"]), str(lst[0]["ret"])])
+        st["history"][k] = h
+    for i in range(45, -1, -1):
+        day = today - dt.timedelta(days=i)
+        best = {}
+        for k, h in st["history"].items():
+            g = k.split(":")[0]
+            best[g] = min(best.get(g, 10 ** 9), h[-1 - i][1])
+        st["runs"].append({"t": "%sT03:17:00+00:00" % day, "fares": 14000, "matched": 1300, "dests": len(by_dest), "best": best})
+    for k in list(by_dest)[:4]:
+        o = by_dest[k][0]
+        st["alerts_log"].append({"t": "%sT03:17:00+00:00" % today, "key": k, "price": o["family_est"],
+                                 "reason": "demo alert", "dep": str(o["dep"]), "ret": str(o["ret"])})
+    # three scans today (08:00 / 15:00 / 23:00 GST) + a few DEALs
+    ks = sorted(by_dest, key=lambda k: by_dest[k][0]["family_est"])
+    deal_keys = set(ks[1:12:3])
+    for i, hh in enumerate((4, 11, 19)):
+        t = dt.datetime.combine(today_gst(), dt.time(hh, 2 + i), dt.timezone.utc)
+        update_daily(st, by_dest, {k: "DEAL: %d%% below the 30-day average (demo)" % (16 + n) for n, k in enumerate(deal_keys)}
+                     if i == 1 else {}, run_time=t)
+    st["daily"][str(today_gst() - dt.timedelta(days=1))] = {
+        "runs": [], "best": {k: dict(v, price=round(v["price"] * rng.uniform(0.95, 1.25)))
+                             for k, v in st["daily"][str(today_gst())]["best"].items()}}
+    return st
+
+
+# =============================================================================
+# 12) Main
+# =============================================================================
+def build_jobs(settings=None):
+    known = {d[0]: ("india", d) for d in INDIA_DESTINATIONS}
+    known.update({d[0]: ("intl", d) for d in INTERNATIONAL_DESTINATIONS})
+    jobs, seen = [], set()
+
+    def add(g, origin, d):
+        if (origin, d[0]) not in seen and origin != d[0]:
+            seen.add((origin, d[0]))
+            jobs.append((g, origin, d))
+
+    dests = []
+    if CONFIG["search_route1_india"]:
+        dests += [("india", d) for d in INDIA_DESTINATIONS]
+    if CONFIG["search_route1_international"]:
+        dests += [("intl", d) for d in INTERNATIONAL_DESTINATIONS]
+    for g, d in dests:
+        for o in CONFIG["uae_airports"]:
+            add(g, o, d)
+    if CONFIG["search_route2"]:
+        for o in CONFIG["india_origins"]:
+            for d in UAE_DESTINATIONS:
+                add("to_uae", o, d)
+    # Watchlist routes you added in the dashboard (e.g. ATQ -> UAE, or UAE -> IST)
+    for w in ((settings or {}).get("watch") or CONFIG["watchlist"]):
+        origins = CONFIG["uae_airports"] if w["from"] == "UAE" else [w["from"]]
+        if w["to"] == "UAE":
+            for o in origins:
+                for d in UAE_DESTINATIONS:
+                    add("to_uae", o, d)
+        else:
+            g, d = known.get(w["to"], ("intl", (w["to"], w["to"], "", "check", "Not in the built-in list: check visa rules")))
+            for o in origins:
+                add(g, o, d)
+    return jobs
+
+
+def paths(args):
+    return {
+        "state": args.state or os.path.join(SCRIPT_DIR, "state.json"),
+        "report": args.report or os.path.join(SCRIPT_DIR, "flights_report.html"),
+        "settings": args.settings or os.path.join(SCRIPT_DIR, "settings.json"),
+        "results": args.results or os.path.join(SCRIPT_DIR, "results.json"),
+    }
+
+
+def fetch_all(calls, token, demo, ow, log=print):
+    """calls: [(kind, job, month)], kind 'rt' (round trips) | 'out' | 'in' (one-way legs).
+    Returns (offers, legs, errors, auth_fail)."""
+    offers, legs, errors, auth_fail = [], [], 0, False
+
+    def work(kind, job, month):
+        g, origin, d = job
+        rnd = random.Random("%s%s%s%s" % (kind, origin, d[0], month))
+        if kind == "rt":
+            rows = demo_rows(origin, d[0], rnd) if demo else tp_fetch(origin, d[0], token, month)
+            return [x for x in (make_offer(r, g, origin, d) for r in rows) if x], []
+        a, b = (origin, d[0]) if kind == "out" else (d[0], origin)
+        got = demo_legs(a, b, month, rnd) if demo else tp_legs(a, b, token, month, ow)
+        return [], [(x, job, kind) for x in got]
+
+    if demo:
+        for c in calls:
+            o, l = work(*c)
+            offers += o
+            legs += l
+        return offers, legs, 0, False
+    with concurrent.futures.ThreadPoolExecutor(max_workers=CONFIG["workers"]) as ex:
+        futs = {ex.submit(work, *c): c for c in calls}
+        done = 0
+        for fut in concurrent.futures.as_completed(futs):
+            done += 1
+            try:
+                o, l = fut.result()
+                offers += o
+                legs += l
+            except ApiError as e:
+                errors += 1
+                if e.status in (401, 403) and not auth_fail:
+                    auth_fail = True
+                    log("! Travelpayouts rejected the token (%s). Check TRAVELPAYOUTS_TOKEN." % e)
+                elif errors <= 5:
+                    k, j, m = futs[fut]
+                    log("  ! %s %s\u2192%s %s: %s" % (k, j[1], j[2][0], m or "", e))
+            except Exception as e:  # malformed data from one call must not stop the scan
+                errors += 1
+                if errors <= 5:
+                    log("  ! %s" % str(e)[:120])
+            if done % 500 == 0:
+                log("  ...%d/%d" % (done, len(calls)))
+    return offers, legs, errors, auth_fail
+
+
+def resolve_code(v):
+    """'UAE', a 3-letter airport/city code, or a city/country name from the built-in lists."""
+    v = str(v or "").strip()
+    if v.upper() in ("UAE", "ALL", "ALL UAE"):
+        return "UAE"
+    if len(v) == 3 and v.isalnum():
+        return v.upper()
+    lv = v.lower()
+    for d in INDIA_DESTINATIONS + INTERNATIONAL_DESTINATIONS + UAE_DESTINATIONS:
+        if d[1].lower().startswith(lv) or d[2].lower() == lv:
+            return d[0]
+    return ""
+
+
+def custom_search(frm, to, demo=False, log=print, secrets=None):
+    """On-demand search for one route (dashboard search bar). Round trips + hacker fares for all
+    10 months, no alert rules except stops/layover. Returns a small results dict (keys 'q:...')."""
+    frm, to = resolve_code(frm), resolve_code(to)
+    if not frm or not to or frm == to:
+        raise ValueError("Enter two different airports (3-letter code, city name, or UAE).")
+    secrets = secrets or load_secrets()
+    token = secrets.get("TRAVELPAYOUTS_TOKEN")
+    if not demo and not token:
+        raise ValueError("No TRAVELPAYOUTS_TOKEN.")
+    known = {d[0]: d for d in INDIA_DESTINATIONS + INTERNATIONAL_DESTINATIONS + UAE_DESTINATIONS}
+    india = {d[0] for d in INDIA_DESTINATIONS}
+
+    def info(c):
+        return known.get(c) or (c, c, "", "check", "Not in the built-in list: check visa rules")
+    if to == "UAE":
+        origins = [frm] if frm != "UAE" else []
+        jobs = [("to_uae", frm, d) for d in UAE_DESTINATIONS for frm in origins]
+    else:
+        g = "india" if to in india else "intl"
+        jobs = [(g, o, info(to)) for o in (CONFIG["uae_airports"] if frm == "UAE" else [frm])]
+    months = months_ahead(CONFIG["scan_months"])
+    calls = [(k, j, m) for j in jobs for m in months for k in ("rt", "out", "in")]
+    log("Custom search %s \u2192 %s: %d calls" % (frm, to, len(calls)))
+    state = {}
+    ow = "demo" if demo else detect_ow_method(token, state, log)
+    if not ow:
+        calls = [c for c in calls if c[0] == "rt"]
+    offers, legs, errors, _ = fetch_all(calls, token, demo, ow, log)
+    offers += build_pairs(legs)
+    apply_calib(offers, load_json(os.path.join(SCRIPT_DIR, "state.json"), {}))
+    wide = flag_savers(filter_offers(offers, CONFIG["dashboard_min_days"], CONFIG["dashboard_max_days"]))
+    res = compact_results(wide, demo=demo)
+    res["cal"] = build_calendar(wide)
+    ren = {k: "q:" + k for k in res["dests"]}
+    res["dests"] = {ren[k]: v for k, v in res["dests"].items()}
+    res["cal"] = {ren.get(k, "q:" + k): v for k, v in res["cal"].items()}
+    for a in res["offers"]:
+        a[0] = ren[a[0]]
+    res.update({"from": frm, "to": to, "errors": errors, "fares": len(wide)})
+    log("  %d trips found (%d hacker-fare pairs)" % (len(wide), sum(1 for o in wide if o.get("pair"))))
+    return res
+
+
+def custom_main(args):
+    frm, to = args.custom
+    try:
+        res = custom_search(frm, to, demo=args.demo)
+    except ValueError as e:
+        print("! " + str(e))
+        return 2
+    folder = os.path.join(os.path.dirname(os.path.abspath(paths(args)["report"])), "custom")
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "%s-%s.json" % (res["from"], res["to"]))
+    save_json(res, path, indent=None)
+    old = sorted((os.path.join(folder, f) for f in os.listdir(folder) if f.endswith(".json")), key=os.path.getmtime)
+    for f in old[:-20]:  # keep the 20 latest searches
+        os.remove(f)
+    print("Saved %s" % path)
+    return 0
+
+
+def email_main(args):
+    """23:15 GST job: email the best of today's scans (once a day; --force resends)."""
+    secrets = load_secrets()
+    P = paths(args)
+    settings = load_settings(P["settings"])
+    apply_settings(settings)
+    state = load_json(P["state"], {})
+    day = today_gst()
+    if state.get("last_email") == str(day) and not args.force:
+        print("Today's email was already sent (use --force to resend).")
+        return 0
+    if not args.force and not last_scan_hour_ok(state, day):
+        print("The 23:00 scan hasn't finished yet: it will send the email when it is done.")
+        return 0
+    ok = do_email(state, settings, secrets)
+    if ok:
+        save_json(state, P["state"])
+    return 0 if ok else 1
+
+
+def run(args, ctx=None):
+    t0 = time.time()
+    log = print
+    secrets = load_secrets()
+    P = paths(args)
+    settings = load_settings(P["settings"])
+    apply_settings(settings)
+    state = load_json(P["state"], {})
+
+    if args.notify_test:
+        url = secrets.get("REPORT_URL") or "./"
+        n = send_webpush(settings, secrets, [{"title": "\u2708\ufe0f Flight Deals test", "url": url, "tag": "test",
+                                              "body": "Push works! Deals and budget hits will appear like this."}],
+                         log=log, settings_path=P["settings"])
+        ok = notify("Flight tracker test", ["If you can read this, alerts work."], secrets, click=url, log=log) \
+            if (secrets.get("NTFY_TOPIC") or secrets.get("TELEGRAM_BOT_TOKEN")) else False
+        if not (n or ok):
+            log("No push sent. Enable notifications in the dashboard (Settings -> Notifications) from the Home Screen app.")
+        return 0 if (n or ok) else 1
+
+    token = secrets.get("TRAVELPAYOUTS_TOKEN")
+    if not args.demo and not token:
+        log("No TRAVELPAYOUTS_TOKEN found. Add it to secrets.json / SECRETS / env, or try:  --demo")
+        return 2
+
+    jobs = build_jobs(settings)
+    all_months = months_ahead(CONFIG["scan_months"])
+    prev_results = load_json(P["results"], {})
+    # Smarter scans: the first scan of the day fetches all 10 months; later scans re-fetch the next
+    # 2 months for every route, but all months for watchlist routes and today's DEAL routes.
+    full = bool(args.quick or args.demo or getattr(args, "full", False) or not prev_results.get("offers")
+                or state.get("last_full") != str(today_gst()))
+    watch, hot = settings.get("watch") or [], set(day_deals(state))
+
+    def job_key(j):
+        return "%s:%s>%s" % (j[0], j[1], j[2][0]) if j[0] == "to_uae" else "%s:%s" % (j[0], j[2][0])
+
+    def job_full(j):
+        return full or job_key(j) in hot or in_watch(
+            {"origin": j[1], "origin_query": j[1], "dest": j[2][0], "dest_query": j[2][0]}, watch)
+
+    light = all_months[:CONFIG["light_scan_months"]]
+    tasks = [(j, None) for j in jobs] if (args.quick or args.demo) else \
+        [(j, m) for j in jobs for m in (all_months if job_full(j) else light)]
+    ow = None
+    if CONFIG["hacker_fares"] and not args.quick:
+        ow = "demo" if args.demo else detect_ow_method(token, state, log)
+        if not ow:
+            log("  (Hacker fares off this run: no one-way price method answered.)")
+    leg_tasks = []
+    if ow:
+        n_l = CONFIG["light_scan_months"]
+        for j in jobs:
+            big = job_full(j) or args.demo
+            leg_tasks += [("out", j, m) for m in (all_months if big else all_months[:n_l])]
+            leg_tasks += [("in", j, m) for m in (all_months if big else all_months[:n_l + 1])]
+    log("%s scan: %d routes, %d calls (%d round-trip + %d one-way) ..." % (
+        "Full" if full else "Light", len(jobs), len(tasks) + len(leg_tasks), len(tasks), len(leg_tasks)))
+    offers, legs, errors, auth_fail = fetch_all([("rt", j, m) for j, m in tasks] + leg_tasks, token, args.demo, ow, log)
+    if auth_fail and not offers and not legs:
+        return 3
+    if legs:
+        pairs = build_pairs(legs)
+        log("  Hacker fares: %d one-way legs -> %d paired trips" % (len(legs), len(pairs)))
+        offers += pairs
+
+    keep_months = {}
+    if not full:
+        old = offers_from_results(prev_results, {(j[1], j[2][0], m) for j, m in tasks})
+        offers += old
+        for j in jobs:
+            if not job_full(j):
+                keep_months.setdefault(job_key(j), set()).update(all_months[CONFIG["light_scan_months"]:])
+        log("  + %d saved fares from this morning's full scan (months not re-fetched)" % len(old))
+    apply_calib(offers, state)  # family estimate x learned factor from live checks
+
+    wide = flag_savers(filter_offers(offers, CONFIG["dashboard_min_days"], CONFIG["dashboard_max_days"]))
+    main = [o for o in wide if matches_rules(o)]
+    by_dest = best_per_destination(main)
+    log("Fares fetched: %d \u00b7 matching your rules: %d \u00b7 destinations: %d \u00b7 errors: %d"
+        % (len(offers), len(main), len(by_dest), errors))
+
+    # Live verification: favourites first, then the cheapest destinations
+    key = secrets.get("SERPAPI_KEY")
+    if key and not args.demo and not args.no_verify and CONFIG["serpapi_verify_top"] > 0:
+        log("Checking top deals live on Google Flights (SerpApi)...")
+        hidden = set(settings.get("hidden") or [])
+        watch = settings.get("watch") or []
+        cands = sorted((lst[0] for k, lst in by_dest.items() if k not in hidden),
+                       key=lambda o: (not in_watch(o, watch), o["family_est"] / max(target_for(dest_key(o), o["group"], settings), 1)))
+        verify_top(cands[:CONFIG["serpapi_verify_top"]], key, state, log)
+    elif args.demo:
+        for lst in list(by_dest.values())[:3]:
+            lst[0]["verified"] = {"price": int(lst[0]["family_est"] * 1.04), "level": "low", "airlines": "Demo Air"}
+
+    # Console summary
+    tops = sorted((lst[0] for lst in by_dest.values()), key=effective_price)
+    for g, label in GROUP_LABELS.items():
+        gl = [o for o in tops if o["group"] == g][:5]
+        if gl:
+            log("\n%s" % label)
+            for o in gl:
+                log("  " + offer_line(o))
+
+    # Deals + alerts (only budget hits and DEALs; deduplicated)
+    if args.demo:
+        state = demo_state(by_dest)
+        alerts, deals = [], {}
+    else:
+        alerts, deals = find_alerts(by_dest, state, settings)
+        if alerts and key and CONFIG["confirm_before_push"] and not args.no_verify and not args.no_notify:
+            alerts = confirm_alerts(alerts, deals, key, state, settings, log)
+        update_daily(state, by_dest, deals)
+        if deals:
+            log("\nDEALS: %d (%s)" % (len(deals), ", ".join(sorted(deals)[:8])))
+    click = secrets.get("REPORT_URL") or None
+    if alerts and not args.no_notify:
+        title = "%d family flight deal%s" % (len(alerts), "" if len(alerts) == 1 else "s")
+        log("\nALERT: " + title)
+        mx = CONFIG["max_push_per_run"]
+        items = [push_item(o, r, click) for o, r in alerts[:mx]]
+        if len(alerts) > mx:
+            items.append({"title": "+%d more flight deals" % (len(alerts) - mx), "tag": "more",
+                          "body": ", ".join(o["city"] for o, _ in alerts[mx:mx + 8]), "url": click or "./"})
+        send_webpush(settings, secrets, items, log=log, settings_path=P["settings"])
+        if secrets.get("NTFY_TOPIC") or secrets.get("TELEGRAM_BOT_TOKEN"):
+            notify(title, ["%s (%s)" % (offer_line(o), r) for o, r in alerts[:8]], secrets,
+                   click=click or link_skyscanner(alerts[0][0]), log=log)
+        else:
+            notify(title, ["%s (%s)" % (offer_line(o), r) for o, r in alerts[:8]], {}, click=click, log=lambda *a: None)
+    elif not alerts:
+        log("\nNo new budget hits or deals this run.")
+
+    today = today_gst()
+    want_digest = args.digest or (CONFIG["digest_weekday"] is not None and today.weekday() == CONFIG["digest_weekday"]
+                                  and state.get("last_digest") != str(today))
+    if want_digest and tops and not args.no_notify:
+        lines = []
+        for g, label in GROUP_LABELS.items():
+            gl = [o for o in tops if o["group"] == g][:3]
+            if gl:
+                lines.append(label + ":")
+                lines += ["\u2022 " + offer_line(o) for o in gl]
+        notify("Weekly top family flight deals", lines, secrets, click=click or link_skyscanner(tops[0]), log=log)
+        state["last_digest"] = str(today)
+
+    # Save + dashboard
+    results = compact_results(wide, demo=args.demo)
+    results["cal"] = build_calendar([o for o in wide if matches_rules(o, ignore_weekday=True)],
+                                    prev_results.get("cal"), keep_months)
+    if full and not args.quick and not args.demo:
+        state["last_full"] = str(today_gst())
+    if not args.demo:
+        fx_inr(state, log)
+        record_history(state, by_dest, alerts, len(offers), len(main), errors)
+        state["last_run"] = dt.datetime.now().isoformat(timespec="seconds")
+        # The 23:00 scan ran late? Send the daily email now instead of the 23:15 job.
+        if not args.no_notify and email_due(state) and (secrets.get("RESEND_API_KEY") or secrets.get("SMTP_PASSWORD")):
+            log("\nDaily email (sent after the late scan):")
+            do_email(state, settings, secrets, log=log)
+        save_json(state, P["state"])
+        save_json(results, P["results"], indent=None)
+    build_dashboard(results, state, settings, P["report"])
+    if args.csv:
+        write_csv(results, args.csv)
+    if args.demo and args.email:
+        do_email(state, settings, secrets, log=log,
+                 preview=os.path.join(SCRIPT_DIR, "email_preview.html"))
+    log("Dashboard: %s" % P["report"])
+    log("Done in %.0fs." % (time.time() - t0))
+    if ctx is not None:
+        ctx.update({"results": results, "state": state})
+    return 0
+
+
+# =============================================================================
+# 13) Local app mode: dashboard with working Save / Search buttons
+# =============================================================================
+def serve(args, ctx):
+    import http.server
+    import secrets as pysecrets
+    import threading
+    import webbrowser
+
+    P = paths(args)
+    tok = pysecrets.token_hex(16)
+    status = {"running": False, "error": "", "last": ""}
+    lock = threading.Lock()
+    if "results" not in ctx:
+        ctx["results"] = load_json(P["results"], {"dests": {}, "offers": []})
+        ctx["state"] = load_json(P["state"], {})
+
+    def page():
+        build_dashboard(ctx["results"], ctx["state"], load_settings(P["settings"]), P["report"])
+        with open(P["report"], "r", encoding="utf-8") as f:
+            return f.read().replace("window.FFT_SERVER=null;", "window.FFT_SERVER=%s;" % json.dumps({"token": tok}), 1)
+
+    def do_search():
+        try:
+            code = run(argparse.Namespace(**dict(vars(args), open=False, serve=False)), ctx)
+            status["error"] = "" if code == 0 else "exit code %s (see the console)" % code
+        except Exception as e:  # keep the server alive
+            status["error"] = str(e)
+        finally:
+            status["running"] = False
+            status["last"] = dt.datetime.now().isoformat(timespec="seconds")
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def send(self, code, body, ctype="application/json"):
+            data = body.encode("utf-8") if isinstance(body, str) else body
+            self.send_response(code)
+            self.send_header("Content-Type", ctype + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            p = self.path.split("?")[0]
+            if p in ("/", "/index.html"):
+                self.send(200, page(), "text/html")
+            elif p == "/api/ping":
+                self.send(200, json.dumps(status))
+            elif p.lstrip("/") in ("manifest.webmanifest", "sw.js", "icon-180.png", "icon-192.png", "icon-512.png"):
+                fp = os.path.join(os.path.dirname(os.path.abspath(P["report"])), p.lstrip("/"))
+                if not os.path.exists(fp):
+                    return self.send(404, '{"error":"not found"}')
+                with open(fp, "rb") as f:
+                    self.send(200, f.read(), {"js": "text/javascript", "png": "image/png"}.get(
+                        p.rsplit(".", 1)[-1], "application/manifest+json"))
+            else:
+                self.send(404, '{"error":"not found"}')
+
+        def do_POST(self):
+            p = self.path.split("?")[0]
+            if self.headers.get("X-Token") != tok:
+                return self.send(403, '{"error":"bad token"}')
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 300000:
+                return self.send(413, '{"error":"too large"}')
+            body = self.rfile.read(n) if n else b""
+            if p == "/api/settings":
+                try:
+                    with lock:
+                        save_json(clean_settings(json.loads(body.decode("utf-8"))), P["settings"])
+                    self.send(200, '{"ok":true}')
+                except Exception as e:
+                    self.send(400, json.dumps({"error": str(e)}))
+            elif p == "/api/custom":
+                try:
+                    q = json.loads(body.decode("utf-8") or "{}")
+                    res = custom_search(q.get("from"), q.get("to"), demo=getattr(args, "demo", False))
+                    self.send(200, json.dumps(res, separators=(",", ":"), default=str))
+                except ValueError as e:
+                    self.send(400, json.dumps({"error": str(e)}))
+                except Exception as e:
+                    self.send(500, json.dumps({"error": str(e)[:200]}))
+            elif p == "/api/run":
+                with lock:
+                    if status["running"]:
+                        return self.send(409, '{"error":"already running"}')
+                    status["running"], status["error"] = True, ""
+                threading.Thread(target=do_search, daemon=True).start()
+                self.send(202, '{"ok":true}')
+            else:
+                self.send(404, '{"error":"not found"}')
+
+        def log_message(self, *a):
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    url = "http://localhost:%d/" % args.port
+    print("\nDashboard running at %s  (stop the script to quit)" % url)
+    try:
+        webbrowser.open(url)
+    except Exception:
+        pass
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+    return 0
+
+
+def open_report(path):
+    try:
+        import console  # Pythonista
+        console.quicklook(path)
+        return
+    except Exception:
+        pass
+    try:
+        import webbrowser
+        webbrowser.open("file://" + os.path.abspath(path))
+    except Exception:
+        pass
+
+
+def main():
+    in_pythonista = "Pythonista" in sys.executable or "Pythonista" in SCRIPT_DIR
+    p = argparse.ArgumentParser(description="Family round-trip flight deal tracker")
+    p.add_argument("--demo", action="store_true", help="use fake data (no API keys needed)")
+    p.add_argument("--quick", action="store_true", help="fast scan: 1 call per route instead of month by month")
+    p.add_argument("--custom", nargs=2, metavar=("FROM", "TO"), help="search one route now (UAE, code or city)")
+    p.add_argument("--probe-api", action="store_true", help="check which Travelpayouts one-way method works")
+    p.add_argument("--full", action="store_true", help="force the full 10-month scan (default: first scan of the day)")
+    p.add_argument("--deep", action="store_true", help=argparse.SUPPRESS)  # old name; monthly scan is now the default
+    p.add_argument("--no-verify", action="store_true", help="skip SerpApi live checks")
+    p.add_argument("--no-notify", action="store_true", help="never send notifications")
+    p.add_argument("--digest", action="store_true", help="also send a top-deals summary push")
+    p.add_argument("--notify-test", action="store_true", help="send a test notification and exit")
+    p.add_argument("--email", action="store_true", help="email the best of today's scans (with --demo: write a preview)")
+    p.add_argument("--force", action="store_true", help="with --email: send even if already sent / 23:00 scan missing")
+    p.add_argument("--open", action="store_true", default=in_pythonista,
+                   help="after searching, open the dashboard app (local server)")
+    p.add_argument("--serve", action="store_true", help="open the dashboard app without searching")
+    p.add_argument("--dashboard", action="store_true", help="rebuild the dashboard file from saved results only")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--report", help="dashboard HTML path (default: flights_report.html next to the script)")
+    p.add_argument("--csv", help="also write all fares to this CSV file")
+    p.add_argument("--state", help="state file path (default: state.json)")
+    p.add_argument("--settings", help="settings file path (default: settings.json)")
+    p.add_argument("--results", help="saved results path (default: results.json)")
+    args = p.parse_args()
+    if args.demo:
+        args.no_notify = True  # never push fake deals
+    ctx = {}
+    if args.email and not args.demo:
+        return email_main(args)
+    if args.custom:
+        return custom_main(args)
+    if args.probe_api:
+        tok = load_secrets().get("TRAVELPAYOUTS_TOKEN")
+        if not tok:
+            print("No TRAVELPAYOUTS_TOKEN.")
+            return 2
+        st = {}
+        m = detect_ow_method(tok, st, force=True)
+        print("One-way method: %s (%s days with prices on DXB<->BOM)" % (m or "none", st["ow_method"]["days"]))
+        return 0 if m else 1
+    if args.dashboard:
+        P = paths(args)
+        build_dashboard(load_json(P["results"], {"dests": {}, "offers": []}), load_json(P["state"], {}),
+                        load_settings(P["settings"]), P["report"])
+        print("Dashboard: %s" % P["report"])
+        return 0
+    if args.serve:
+        apply_settings(load_settings(paths(args)["settings"]))
+        return serve(args, ctx)
+    code = run(args, ctx)
+    if code == 0 and args.open:
+        return serve(args, ctx)
+    return code
+
+
+if __name__ == "__main__":
+    code = main()
+    if "Pythonista" not in sys.executable:
+        sys.exit(code)

@@ -1,0 +1,5 @@
+secrets.json
+flights_report.html
+*.tmp
+__pycache__/
+email_preview.html
