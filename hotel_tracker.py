@@ -229,7 +229,7 @@ def dates_for(today, months, nth, tuesday=False):
 KNOWN_SITES = {"booking.com", "agoda.com", "trip.com", "expedia.com", "hotels.com", "makemytrip.com", "goibibo.com", "official site",
                "radissonhotels.com", "steigenberger.com", "fourpoints.com", "tributeportfolio", "aloft.com", "sheraton.com",
                "marriott.com", "hilton.com", "ihg.com", "accor.com", "rotana.com", "wyndham.com", "hyatt.com"}
-LOOSE = set()  # favourites: show whatever price there is
+LOOSE = set()  # favourites: a well-known site is enough, without 3 sites agreeing
 
 
 def best_rate(rates, loose=False):
@@ -242,8 +242,6 @@ def best_rate(rates, loose=False):
         med = statistics.median(p for p, _ in L)
         L = [x for x in L if x[0] >= 0.6 * med]
     A = [[n, round(p * USD)] for p, n in L if n.lower() in KNOWN_SITES]
-    if not A and loose:
-        A = [[n, round(p * USD)] for p, n in L]
     if not A or (not loose and sum(1 for p, _ in L if round(p * USD) <= 1.5 * A[0][1]) < 3):
         return None
     return A[0][1], A[0][0], A[:4]
