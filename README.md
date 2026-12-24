@@ -271,7 +271,7 @@ Everything else is in the `CONFIG` block at the top of `flight_tracker.py`:
 * **"~AED 2,650 est."** = cheapest cached fare for one adult × 2.9. Cached fares come from real searches in the last few days. They're very good for spotting cheap dates, but a fare can be gone by the time you look, and coverage thins out 6+ months ahead.
 * **"AED 2,780 LIVE · low"** = re-checked on Google Flights for exactly 2 adults + 1 child, round-trip total with taxes, with each outbound layover 4 h or less. "low" is Google's own price rating. Check the return leg's layover on the booking page.
 * Every card has buttons for **Trip.com, Booking.com, MakeMyTrip, Google, Skyscanner and Aviasales**, with the dates and 2 adults + 1 child filled in (Russia: Trip.com and Aviasales only). The main button is the site the price came from; the others are for comparing. Always confirm the final price there.
-* **Sellers:** best deals and alerts use only fares from well-known sellers and airlines (`KNOWN_SELLERS` in `flight_tracker.py`). Cheaper fares from others are listed under "Cheap, but small sellers".
+* **Sellers:** only fares sold by well-known sites or directly by airlines are used (`KNOWN_SELLERS` in `flight_tracker.py`); all others, and Pobeda (`BLOCKED_AIRLINES`), are left out.
 * **Visa notes are a guide, not legal advice.** Rules for Indian passports changed a lot in 2026:
   * Thailand cut visa-free stays to 30 days on 15 Sep 2026.
   * Malaysia's visa-free entry was set to end on 31 Dec 2026.
