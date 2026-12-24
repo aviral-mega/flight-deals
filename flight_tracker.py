@@ -1771,7 +1771,7 @@ const gst=(iso,o)=>new Date(iso).toLocaleString('en-GB',Object.assign({timeZone:
 function nextScan(){const g=new Date(Date.now()+4*36e5),now=g.getUTCHours()*60+g.getUTCMinutes(),t=(D.schedule||[]).map(x=>{const p=x.split(':');return +p[0]*60+ +p[1]});
  if(!t.length)return'';const i=t.findIndex(x=>x>now);return i<0?D.schedule[0]+' tomorrow':D.schedule[i]}
 function lastScan(){const rn=D.runs||[],tr=D.today_runs||[];return[rn.length?rn[rn.length-1].t:D.generated,tr[tr.length-1]].filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]}
-function updTop(){const el=$('#upd');if(!el)return;const sc=LS.get('fft-scan',0),l=lastScan();
+function updTop(){const el=$('#upd');if(!el)return;const ho=TAB==='hotels',sc=LS.get(ho?'fft-hscan':'fft-scan',0),l=ho?(HD||{}).generated:lastScan();
  if(sc&&Date.now()-sc<30*6e4){el.className='on';el.textContent=' \u00b7 \u27F3 Scanning\u2026 '+Math.max(1,Math.round((Date.now()-sc)/6e4))+' min';return}
  el.className='';if(!l){el.textContent='';return}const old=Date.now()-Date.parse(l)>72e6;
  el.textContent=' \u00b7 Updated '+gst(l,old?{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}:undefined)+' ('+ago(l)+')'}
@@ -1791,8 +1791,8 @@ async function checkNew(quiet){if(TAB==='hotels')await loadHotels();if(SRV){if(!
  document.addEventListener('visibilitychange',()=>{if(document.hidden){HID=Date.now();return}updTop();const a=document.activeElement;
   if(Date.now()-HID>6e4&&Date.now()-CHK>12e4&&!SQ&&TAB!=='settings'&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))checkNew(true)})})();
 function header(){
- return'<header><div><h1>Flight Deals '+(D.demo?'<span class="demo">DEMO</span>':'')+'</h1></div>'
- +'<div class="hbtn"><button class="btn curt" data-act="cur" title="Show prices in AED or Indian rupees" aria-label="Currency: '+CUR+'"><b'+(CUR!=='INR'?' class="on"':'')+'>AED</b><b'+(CUR==='INR'?' class="on"':'')+'>\u20B9</b></button><button class="btn" data-act="run" aria-label="Scan now">\u27F3 Scan</button><button id="savebtn" class="btn '+(dirty?'pri':'ghost')+'" data-act="sync">'+(dirty?'\u25CF Save':'Saved')+'</button></div></header>'}
+ return'<header><div><h1>'+(TAB==='hotels'?'Hotel':'Flight')+' Deals '+(D.demo?'<span class="demo">DEMO</span>':'')+'</h1></div>'
+ +'<div class="hbtn"><button class="btn curt" data-act="cur" title="Show prices in AED or Indian rupees" aria-label="Currency: '+CUR+'"><b'+(CUR!=='INR'?' class="on"':'')+'>AED</b><b'+(CUR==='INR'?' class="on"':'')+'>\u20B9</b></button><button class="btn" data-act="'+(TAB==='hotels'?'hrun':'run')+'" aria-label="Scan now">\u27F3 Scan</button><button id="savebtn" class="btn '+(dirty?'pri':'ghost')+'" data-act="sync">'+(dirty?'\u25CF Save':'Saved')+'</button></div></header>'}
 
 function controls(){const r=R(),months=Array.from(new Set(OFF.map(x=>x.dep.slice(0,7)))).sort(),n=nActive(),dr=range(D.defaults.dash_min,D.defaults.dash_max);
  const cnt={};OFF.forEach(x=>{if(x.al)cnt[x.al]=(cnt[x.al]||0)+1});const als=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
@@ -2191,7 +2191,7 @@ function hSearch(){const q=HQ.trim();if(!q)return'';const m=q.match(/(g\d+)-(d\d
 function hSec(id,icon,name,note,L){if(!L.length)return'';const n=HMORE[id]?L.length:8;return'<h2 class="sec"><span>'+icon+' '+name+'</span><span class="muted small">'+note+'</span></h2>'+L.slice(0,n).map(k=>hCard(k)).join('')+(L.length>8?'<button class="btn ghost morebtn" data-act="hmore" data-v="'+id+'">'+(HMORE[id]?'Show fewer':'Show all '+L.length)+'</button>':'')}
 function hList(all){const el=$('#hlist');if(!el)return;if(!HD){el.innerHTML='<div class="empty">'+(HERR||'Loading hotels\u2026')+'</div>';return}
  HD._t=new Date(Date.now()+4*36e5).toISOString().slice(0,10);const s=HS(),fk=s.fav.map(f=>f.k),N=HN(),p=k=>(hOff(k)[0]||[0,9e9])[1];
- if(all){$('#hinfo').innerHTML=hInfo();$('#hset').innerHTML=hSet()}
+ if(all){updTop();$('#hset').innerHTML=hSet()}
  $('#hres').innerHTML=hSearch();
  const L=Object.keys(HD.hotels).filter(k=>fk.indexOf(k)<0&&N[k]&&hOff(k).length&&(!HF.beach||N[k].b)&&(!HF.area||N[k].a===HF.area)).sort((a,b)=>p(a)-p(b));
  const F1=s.fav.slice().sort((a,b)=>p(a.k)-p(b.k)),top=L.filter(k=>p(k)<=s.budget),bf=L.filter(k=>p(k)>s.budget&&p(k)<=s.bf),hi=L.filter(k=>p(k)>s.bf&&p(k)>s.budget);
@@ -2199,12 +2199,11 @@ function hList(all){const el=$('#hlist');if(!el)return;if(!HD){el.innerHTML='<di
  +(hSec('t','\uD83C\uDFC6','In budget',fmt(s.budget)+' or less a night',top)||'<h2 class="sec"><span>\uD83C\uDFC6 In budget</span></h2><div class="empty">Nothing at '+fmt(s.budget)+' or less right now'+(HF.beach||HF.fri||HF.area?' with these filters':'')+'.</div>')
  +hSec('b','\uD83C\uDF73','Good if breakfast is included','up to '+fmt(s.bf),bf)+hSec('w','\uD83C\uDFD6\uFE0F','Beach hotels & resorts','up to '+fmt(HD.max),hi.filter(k=>N[k].b))+hSec('c','\uD83C\uDFD9\uFE0F','Other good deals','up to '+fmt(HD.max),hi.filter(k=>!N[k].b))
  +'<div class="note">Prices are the lowest found for 1 room, 2 adults, 1 night. They do not say if breakfast, taxes or your child are included: tap a hotel to check on Booking.com with the whole family.</div>'}
-const hInfo=()=>{const sc=LS.get('fft-hscan',0);return sc&&Date.now()-sc<15*6e4?'\u27F3 Scanning hotels\u2026':HD?'Updated '+ago(HD.generated):''};
 function hSet(){const s=HS();return'<div class="grid"><div class="ctl"><label>Max per night ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="hbud" value="'+Math.round(cx(+s.budget))+'"></div><div class="ctl"><label>Max with breakfast</label><input type="number" inputmode="numeric" data-act="hbf" value="'+Math.round(cx(+s.bf))+'"></div><div class="ctl full"><label>Child\u2019s age, for the booking links (stays on this phone)</label><input type="number" inputmode="numeric" min="0" max="17" data-act="hage" value="'+esc(LS.get('fft-cage',''))+'" placeholder="Enter age"></div></div>'}
 function renderHotels(){const A=['Dubai','Sharjah','Ajman','Ras Al Khaimah','Khorfakkan','Fujairah','Abu Dhabi','Al Ain','Umm Al Quwain'];
- $('#body').innerHTML='<div class="panel sbar"><div class="srow"><div class="sside"><input type="search" id="hq" value="'+esc(HQ)+'" placeholder="Hotel, city or Tripadvisor link" autocapitalize="off" autocorrect="off" aria-label="Search hotels"></div><button class="btn pri" data-act="hrun">Scan</button></div></div>'
+ $('#body').innerHTML='<div class="panel sbar"><div class="srow"><div class="sside"><input type="search" id="hq" value="'+esc(HQ)+'" placeholder="Hotel, city or Tripadvisor link" autocapitalize="off" autocorrect="off" aria-label="Search hotels"></div></div></div>'
  +'<div class="chips top">'+chipT('hbeach','\uD83C\uDFD6\uFE0F Beach',HF.beach)+chipT('hfri','Fri night',HF.fri)+chipT('harea','All UAE',!HF.area,'')+A.map(a=>chipT('harea',a,HF.area===a,a)).join('')+'</div>'
- +'<div id="hres"></div><details class="panel"><summary>\uD83C\uDFAF Budget & child <span class="muted small" id="hinfo"></span></summary><div id="hset"></div></details><div id="hlist"></div>';
+ +'<div id="hres"></div><details class="panel"><summary>\uD83C\uDFAF Budget & child</summary><div id="hset"></div></details><div id="hlist"></div>';
  hList(true);if(!HD||Date.now()-(HD._at||0)>6e5)loadHotels().then(()=>{if(HD)HD._at=Date.now()})}
 async function runHotels(){if(!(GH.repo&&GH.token)){toast('One-time setup: connect GitHub in Settings first. Hotels are scanned twice a day anyway.',7000);return}
  try{if(dirty)await sync();const r=await gh('/actions/workflows/hotels.yml/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch,inputs:{mode:'quick'}})});if(r.status!==204)throw new Error('GitHub '+r.status);
