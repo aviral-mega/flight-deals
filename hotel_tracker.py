@@ -12,6 +12,7 @@ whole family and dates filled in, to confirm.
 import argparse
 import concurrent.futures as cf
 import datetime as dt
+import html
 import json
 import math
 import os
@@ -177,21 +178,74 @@ def booking_pages(cat):
     return len(slugs) > 1000
 
 
+SKIP_WORDS = {"the", "hotel", "hotels", "by", "and", "amp", "a", "an", "at", "al", "ihg", "marriott", "uae"} | {w for e in EMIRATES for w in e}
+KIND_WORDS = {"resort", "beach", "apartments", "apartment", "residences", "residence", "suites", "villas", "studio", "airport"}
+
+
+def words(n):
+    n = "".join(c for c in unicodedata.normalize("NFKD", n.lower()) if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", re.sub(r"['\u2019]", "", n)).split()
+
+
+def same_hotel(a, b, top=False):
+    """Do two names mean the same hotel? One small word may differ, never the kind of hotel.
+    Google's top result (top) may also add the part of town, e.g. "Asma Park Hotel, Bur Dubai"."""
+    a, b = ({{"centre": "center", "apartments": "apartment"}.get(w, w) for w in words(x)} - SKIP_WORDS for x in (a, b))
+    if top and len(a) >= 2 and a < b and len(b - a) <= 2 and not (b - a) & KIND_WORDS:
+        return True
+    d = a ^ b
+    return bool(a) and (not d or (len(d) == 1 and len(a & b) >= 3 and not d & KIND_WORDS and not any(x.isdigit() for x in d)))
+
+
+# the phone version of the page: the one these links open on
+PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+
+
+def google_names(page):
+    """[(Google's id, hotel name)] from a Google Hotels results page, in the order shown."""
+    out = re.findall(r'data-href="/entity/([\w-]{12,80})"[^>]*>(?:<div[^>]*>)*<h2[^>]*>([^<]+)</h2>', page)
+    return list(dict.fromkeys((i, html.unescape(n)) for i, n in out))
+
+
+def google_pages(st, cat, keys, today, limit):
+    """Remember Google's own id for each hotel shown (st["gid"]), so its link opens that exact hotel.
+    A search by name often says "No results" on phones. Asks once per hotel; misses are retried after 30 days."""
+    G = st.setdefault("gid", {})
+    todo = [k for k in keys if k in cat and (k not in G or (not G[k][0] and G[k][1] <= str(today - dt.timedelta(days=30))))][:limit]
+
+    def ask(k):
+        h = cat[k]
+        q = ("hotels in %s " % h["a"] if h["a"] != "Other" else "hotels ") + " ".join(re.sub(r"[^\w&' -]", " ", h["n"]).split())
+        r = urllib.request.urlopen(urllib.request.Request("https://www.google.com/travel/search?hl=en&gl=ae&curr=AED&q=" + urllib.parse.quote(q),
+                                                          headers={"User-Agent": PHONE, "Accept-Language": "en"}), timeout=30)
+        return k, google_names(r.read().decode("utf-8", "replace"))
+    done = 0
+    with cf.ThreadPoolExecutor(3) as ex:
+        for f in [ex.submit(ask, k) for k in todo]:
+            try:
+                k, L = f.result()
+            except Exception as e:
+                log("  Google page: %s" % str(e)[:80])
+                continue
+            hit = next((i for j, (i, n) in enumerate(L) if same_hotel(cat[k]["n"], n, j == 0)), "")
+            done += bool(hit)
+            if L:
+                G[k] = [hit, str(today)]
+            if not hit:
+                log("  Google page: no match for %s %s" % (cat[k]["n"], [n for _, n in L[:2]]))
+    if todo:
+        log("  Google pages: %d of %d found" % (done, len(todo)))
+
+
 def match_pages(cat, slugs):
-    skip = {"the", "hotel", "hotels", "by", "and", "amp", "a", "an", "at", "al", "ihg", "marriott", "uae"} | {w for e in EMIRATES for w in e}
-
-    def words(n):
-        n = "".join(c for c in unicodedata.normalize("NFKD", n.lower()) if not unicodedata.combining(c))
-        return re.sub(r"[^a-z0-9]+", " ", re.sub(r"['\u2019]", "", n)).split()
-
     def places(w):
         return {e for e in EMIRATES if all(x in w for x in e)}
     by, names = {}, {}
     for s in slugs:
         w = words(re.sub(r"(?<=[a-z])\d$", "", s))
-        by.setdefault(frozenset(w) - skip, []).append((s, places(w)))
+        by.setdefault(frozenset(w) - SKIP_WORDS, []).append((s, places(w)))
     for h in cat.values():
-        names.setdefault(frozenset(words(h["n"])) - skip, []).append(h)
+        names.setdefault(frozenset(words(h["n"])) - SKIP_WORDS, []).append(h)
     for key, hs in names.items():
         for h in hs:
             h.pop("bk", None)
@@ -357,7 +411,7 @@ def write_page(st, cat, S, path):
         n = 10 if k in fav else 4
         off = sorted({o[0]: o for o in fri[:n] + [o for o in off if o not in fri][:n]}.values(), key=lambda x: (x[1], x[0]))
         H[k] = {"o": off, "h": (st["history"].get(k) or [])[-60:]}
-    names = [[k, h["n"], h["a"], h["b"], h["r"], h["c"], h["u"].split("Hotel_Review-")[-1], h.get("g") or "c", h.get("bk") or ""] for k, h in cat.items()
+    names = [[k, h["n"], h["a"], h["b"], h["r"], h["c"], h["u"].split("Hotel_Review-")[-1], h.get("g") or "c", h.get("bk") or "", (st.get("gid", {}).get(k) or [""])[0]] for k, h in cat.items()
              if k in H or k in fav or (h["r"] >= 3.5 and h["c"] >= 25 and h["t"] not in ("Condominium", "Limited Service Property"))]
     data = {"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "budget": CFG["budget"],
             "bf": CFG["budget_breakfast"], "max": CFG["good_deal_max"], "rmax": CFG["resort_max"], "fav": resolve(clean({})["fav"], cat),
@@ -438,6 +492,8 @@ def scan(args):
         else:
             L.append([str(today), c[0]])
         st["history"][k] = L[-200:]
+    shown = fav + sorted((k for k in st["prices"] if k in cat and k not in fav and cheapest(st, k)[0] <= limit_of(cat[k])), key=lambda k: cheapest(st, k)[0])
+    google_pages(st, cat, shown, today, 40 if args.quick else 250)
     write_page(st, cat, S, args.out)
     before, prev = json.loads(json.dumps(st.get("alerted") or {})), dict(st.get("best") or {})
     items = find_alerts(st, cat, S, today)
