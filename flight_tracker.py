@@ -2150,7 +2150,7 @@ function sugPanel(rest){const no=LS.get('fft-nosug',{}),off=k=>+no[k]>Date.now()
  +rm.map(a=>'<div class="sg"><div><b>Remove '+esc(pn(a.w.from)+' \u2192 '+pn(a.w.to))+'?</b><div class="small muted">'+esc(a.t)+'</div></div><span class="sgb"><button class="btn sm danger" data-act="rmw" data-i="'+a.i+'">Remove</button><button class="btn sm ghost" data-act="nosug" data-k="'+esc(a.k)+'">Keep</button></span></div>').join('')+'</details>'}
 /* a night in Kuala Lumpur each way, on separate tickets */
 function viaHtml(k){const v=(D.via||{})[k]||[],m=D.dests[k]||{dq:k.slice(5)};if(!v.length)return'';const a=v[0],h1=a[12]||D.via_hub,h2=a[13]||D.via_hub,H=D.via_hub,hub=D.places[H]||H,A=(u,t)=>'<a class="bk min" target="_blank" rel="noopener" href="'+esc(u)+'">'+t+' \u2197</a>';
- return'<div class="viab"><b>\uD83D\uDD00 Via '+esc(hub)+': '+fmt(dv(a[0]))+'</b> <span class="muted small">'+unit()+', separate tickets</span><div class="small">'+esc(a[1])+' \u2192 '+H+' '+fd(a[2])+', back '+fd(a[3])+' \u2248 '+fmt(dv(a[4]))+' \u00b7 '+esc(h1)+' \u2192 '+esc(m.dq)+' '+fd(a[5])+', '+esc(m.dq)+' \u2192 '+esc(h2)+' '+fd(a[6])+' \u2248 '+fmt(dv(a[7]))+'</div><div class="small muted">Nights in '+esc(hub)+' both ways (hotel extra). You must enter Malaysia: Indian passports need a Malaysian visa from 1 Jan 2027.</div><div class="links">'
+ return'<div class="viab"><b>\uD83D\uDD00 Via '+esc(hub)+': '+fmt(dv(a[0]))+'</b> <span class="muted small">'+unit()+', separate tickets</span><div class="small">'+esc(a[1])+' \u2192 '+H+' '+fd(a[2])+', back '+fd(a[3])+' \u2248 '+fmt(dv(a[4]))+' \u00b7 '+esc(h1)+' \u2192 '+esc(m.dq)+' '+fd(a[5])+', '+esc(m.dq)+' \u2192 '+esc(h2)+' '+fd(a[6])+' \u2248 '+fmt(dv(a[7]))+(a[14]?' (usual price: check these dates)':'')+'</div><div class="small muted">Nights in '+esc(hub)+' both ways (hotel extra). You must enter Malaysia: Indian passports need a Malaysian visa from 1 Jan 2027.</div><div class="links">'
  +A(goog({o:a[1],d:H,dep:a[2],ret:a[3]}),esc(a[1])+' \u21C4 '+H)+(h1===h2?A(goog({o:h1,d:m.dq,dep:a[5],ret:a[6]}),esc(h1)+' \u21C4 '+esc(m.dq)):A(gow(h1,m.dq,a[5]),esc(h1)+' \u2192 '+esc(m.dq))+A(gow(m.dq,h2,a[6]),esc(m.dq)+' \u2192 '+esc(h2)))+'</div></div>'}
 function alertPanel(rest){const lim=k=>{const t=+S.targets.dest[k]||(isNear(k)?+S.near_target:0);return t?Math.min(t,S.alert_max):S.alert_max};
  const on=S.push.subs.length&&D.push_server;
@@ -2809,7 +2809,14 @@ def via_trips(wide, token, ow, state, log=print):
                 extra = round((a["pp"] + b["pp"]) * mult)
                 trips.append([o["family_est"] + extra, o["origin"], str(o["dep"]), str(o["ret"]), o["family_est"], str(a["date"]), str(b["date"]),
                               extra, a["airline"], b["airline"], min(o.get("seen") or "", a["seen"], b["seen"]), o["airline"], a["from"], b["to"]])
+        if not trips and c not in best and go and back:  # no ticket at all: the usual price of the short hop, marked as such
+            mid = lambda L: sorted(L.values(), key=lambda x: x["pp"])[len(L) // 2]
+            a, b, o = mid(go), mid(back), min(base, key=lambda o: (not is_fresh(o), o["family_est"]))
+            extra = round((a["pp"] + b["pp"]) * mult)
+            trips = [[o["family_est"] + extra, o["origin"], str(o["dep"]), str(o["ret"]), o["family_est"], str(o["dep"] + dt.timedelta(days=2)),
+                      str(o["ret"] - dt.timedelta(days=1)), extra, a["airline"], b["airline"], o.get("seen") or "", o["airline"], hub, hub, 1]]
         trips.sort()
+        log("  Via %s: %s: %d + %d one-way days, %d trips, %d base trips" % (hub, c, len(go), len(back), len(trips), len(base)))
         if trips and trips[0][0] <= best.get(c, 9e12) * (1 - CONFIG["via_min_saving_pct"] / 100.0):
             out["intl:" + c] = trips[:3]
             log("  Via %s: %s %s instead of %s" % (hub, c, money(trips[0][0]), money(best[c]) if c in best else "no other fare"))
