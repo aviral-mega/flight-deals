@@ -496,7 +496,7 @@ intl,DXB,BKK,Bangkok,Thailand,2027-04-18,Sun,2027-04-24,6,4815,,1605,1,1,AI,free
 intl,AUH,BKK,Bangkok,Thailand,2027-02-13,Sat,2027-02-18,5,4815,,1605,1,1,IX,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 india,DXB,DEL,Delhi,India,2027-03-05,Fri,2027-03-13,8,4827,,1609,1,1,KU,home,Home country
 intl,DXB,EVN,Yerevan,Armenia,2027-01-02,Sat,2027-01-07,5,4827,,1609,0,0,FZ,free,"Visa-free with UAE residence (temporary scheme, reported to Jul 2027); else e-visa"
-intl,DXB,BKK,Bangkok,Thailand,2027-01-07,Thu,2027-01-15,8,4827,,1609,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
+intl,DXB,BKK,Bangkok,Thailand,2027-01-07,Thu,2027-01-15,8,4836,,1612,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-06,Wed,2027-01-16,10,4848,,1616,0,1,EY,home,Emirates ID / residence
 to_uae,DEL,AUH,Abu Dhabi,UAE,2027-01-06,Wed,2027-01-14,8,4857,,1619,0,1,EY,home,Emirates ID / residence
 intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-03,Sat,2027-04-12,9,4869,,1623,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
@@ -525,15 +525,15 @@ intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-13,Tue,2027-04-19,6,4980,,1660,0,0,OD
 india,AUH,BLR,Bengaluru,India,2026-12-27,Sun,2027-01-03,7,4989,,1663,0,0,IX,home,Home country
 intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-12,Mon,2027-04-19,7,4989,,1663,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
 intl,AUH,TAS,Tashkent,Uzbekistan,2027-01-02,Sat,2027-01-07,5,4989,,1663,0,0,3L,evisa,e-visa ~USD 20 pp
-intl,DXB,BKK,Bangkok,Thailand,2027-01-07,Thu,2027-01-16,9,4992,,1664,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-15,Thu,2027-04-23,8,4992,,1664,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
+intl,DXB,BKK,Bangkok,Thailand,2027-01-07,Thu,2027-01-16,9,5001,,1667,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,HKT,Phuket,Thailand,2027-03-21,Sun,2027-03-27,6,5001,,1667,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-13,Tue,2027-04-23,10,5004,,1668,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
 india,DXB,BLR,Bengaluru,India,2026-12-25,Fri,2027-01-03,9,5022,,1674,1,0,AI,home,Home country
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-01-26,Tue,2027-02-04,9,5034,,1678,1,1,TC,evisa,e-visa ~USD 50 pp
-intl,DXB,BKK,Bangkok,Thailand,2027-01-07,Thu,2027-01-14,7,5037,,1679,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,AUH,TBS,Tbilisi,Georgia,2027-03-06,Sat,2027-03-14,8,5046,,1682,1,1,PC,check,"Reported visa-free 90 days with a valid UAE residence permit + travel insurance (30,000 GEL cover); sources conflict, confirm first"
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-01-14,Thu,2027-01-23,9,5046,,1682,1,1,TC,evisa,e-visa ~USD 50 pp
+intl,DXB,BKK,Bangkok,Thailand,2027-01-07,Thu,2027-01-14,7,5046,,1682,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-05-24,Mon,2027-06-02,9,5046,,1682,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-04-01,Thu,2027-04-10,9,5046,,1682,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 india,DXB,BLR,Bengaluru,India,2026-12-26,Sat,2027-01-03,8,5055,,1685,1,0,AI,home,Home country
