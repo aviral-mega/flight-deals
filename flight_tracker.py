@@ -1811,7 +1811,9 @@ const hit=(k,x)=>{const t=S.targets.dest[k];if(t)return fam(x)<=t;if(isNear(k))r
 const isU=c=>UAE.indexOf(c)>=0,mEnd=(c,a,b)=>c==='UAE'?(isU(a)||isU(b)):(c===a||c===b);
 const inW=(x,w)=>{const m=D.dests[x.k];return!!m&&mEnd(w.from,x.o,m.oq)&&mEnd(w.to,x.d,m.dq)};
 const anyW=x=>S.watch.some(w=>inW(x,w));
-const isNear=k=>{const m=D.dests[k];return!!m&&S.near.indexOf(m.dq)>=0};
+/* a priority route is never "near", and shows in one place only */
+const fav=k=>{const m=D.dests[k];return!!m&&m.group!=='to_uae'&&S.watch.some(w=>w.to===m.dq)};
+const isNear=k=>{const m=D.dests[k];return!!m&&S.near.indexOf(m.dq)>=0&&!fav(k)};
 function stopsTxt(x){if(!(x.so+x.sb))return'Direct both ways';const l=Math.max(x.lo,x.lb);return x.so+' stop'+(x.so===1?'':'s')+' out / '+x.sb+' back'+(!x.f?' \u00b7 waiting time not checked yet':l&&l<9999?' \u00b7 longest wait '+hm(l):'')}
 /* real take-off and landing times, stop and wait: enough to find the same flight on any site */
 function timesTxt(x){if(!x.f)return'';const L=(f,w,t)=>f?'<div class="meta">'+t+' <b>'+esc(f[1])+' \u2192 '+esc(f[2])+(f[3]>0?' (+'+f[3]+' day'+(f[3]>1?'s':'')+')':'')+'</b>'+(f[0]?' \u00b7 '+esc(f[0]):'')+(f[4]?' \u00b7 via '+esc(f[4].split('/').map(c=>D.places[c]?D.places[c]+' ('+c+')':c).join(', '))+', '+hm(w)+' wait':' \u00b7 direct')+'</div>':'';return L(x.f[0],x.lo,'\uD83D\uDEEB Out')+L(x.f[1],x.lb,'\uD83D\uDEEC Back')}
@@ -1998,8 +2000,8 @@ function addRouteForm(){const froms=['UAE'].concat(UAE.filter(c=>c!=='DWC'&&c!==
  +'<div class="ctl full"><button class="btn pri" data-act="addw">Add to watchlist</button><div class="muted small" style="margin-top:6px">Routes outside the built-in list get fares from the next search after you Save.</div></div></div>'
  +'<datalist id="dlf">'+froms.map(c=>'<option value="'+c+'">'+esc(place(c))+'</option>').join('')+'</datalist><datalist id="dlt">'+tos.map(c=>'<option value="'+c+'">'+esc(place(c))+'</option>').join('')+'</datalist></details>'}
 
-function nearManager(){const by={};Object.keys(D.dests).forEach(k=>{const m=D.dests[k];if(m.group==='to_uae'||k.indexOf('q:')===0)return;(by[m.country||'Other']=by[m.country||'Other']||{})[m.dq]=m.city});
- S.near.forEach(c=>{if(!Object.keys(by).some(n=>by[n][c]))(by['Custom']=by['Custom']||{})[c]=place(c)});
+function nearManager(){const by={};Object.keys(D.dests).forEach(k=>{const m=D.dests[k];if(m.group==='to_uae'||k.indexOf('q:')===0||fav(k))return;(by[m.country||'Other']=by[m.country||'Other']||{})[m.dq]=m.city});
+ S.near.filter(c=>!S.watch.some(w=>w.to===c)).forEach(c=>{if(!Object.keys(by).some(n=>by[n][c]))(by['Custom']=by['Custom']||{})[c]=place(c)});
  return'<details class="panel" id="nearmgr"'+(LS.get('fft-nopen',false)?' open':'')+'><summary>\u2699\ufe0f Manage Section 2</summary><div class="muted small" style="margin-top:6px">Tap a city or country to move it between Section 1 and Section 2.</div><div class="inl"><label class="lbl">Good price for '+PAX+' here ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="neart" value="'+Math.round(cx(S.near_target))+'"></div>'
  +Object.keys(by).sort().map(c=>{const cs=Object.keys(by[c]),all=cs.every(x=>S.near.indexOf(x)>=0);return'<div class="cty"><b>'+esc(c)+'</b><span class="chips wrap" style="display:inline-flex">'+(cs.length>1?chipT('nearc','All',all,c):'')+cs.map(x=>chipT('near',esc(by[c][x])+' '+x,S.near.indexOf(x)>=0,x)).join('')+'</span></div>'}).join('')
  +'<div class="inl"><input id="nearadd" placeholder="Airport code, e.g. KWI" autocapitalize="characters"><button class="btn sm" data-act="nearadd">Add</button></div></details>'}
@@ -2027,20 +2029,20 @@ function fillCals(){document.querySelectorAll('details.more[open] .calw:not(.don
 function renderList(){
  const W=S.watch.map((w,i)=>{const l=OFF.filter(x=>inW(x,w)&&pass(x)).sort(byK);return{w:w,i:i,l:l,b:l[0],tr:l[0]?trend(l[0].k):null}})
   .sort((a,b)=>(a.b?fam(a.b):9e9)-(b.b?fam(b.b):9e9));
- const rest=OFF.filter(x=>!anyW(x)&&pass(x)&&(F.showHidden||S.hidden.indexOf(x.k)<0)&&F.tiers.indexOf((D.dests[x.k]||{}).tier)>=0);
+ const WK={};OFF.forEach(x=>{if(anyW(x))WK[x.k]=1});const inFav=k=>!!WK[k]||fav(k),rest=OFF.filter(x=>!inFav(x.k)&&pass(x)&&(F.showHidden||S.hidden.indexOf(x.k)<0)&&F.tiers.indexOf((D.dests[x.k]||{}).tier)>=0);
  let rows=rowsFor(rest);const isH=k=>(D.dests[k]||{}).tier==='hard',vh=rows.filter(r=>isH(r.k)&&hit(r.k,r.b));rows=rows.filter(r=>!isH(r.k));if(F.below)rows=rows.filter(r=>hit(r.k,r.b));
  const DL=D.deals||{},cap=Math.min(+S.alert_max,+S.budget.family||9e9),easy=x=>Math.max(x.so,x.sb)<=1&&Math.max(x.lo,x.lb)<=D.defaults.rules.max_layover_hours*60;
- const topR=rows.map(r=>{const l=r.l.filter(easy);return l.length?Object.assign({},r,{l:l,b:l[0]}):null}).filter(r=>r&&!vBad(r.k)&&fam(r.b)<=Math.min(cap,limitFam(r.k))).sort((a,b)=>(DL[b.k]?1:0)-(DL[a.k]?1:0)||fam(a.b)-fam(b.b)).slice(0,8);
- const inTop=k=>topR.some(r=>r.k===k),aOf={};(D.areas||[]).forEach((a,i)=>a[1].forEach(c=>aOf[c]=i));const area=k=>{const m=D.dests[k];return m&&m.group!=='to_uae'?aOf[m.dq]:undefined};
+ const topR=rows.concat(W.filter(r=>r.b).map(r=>Object.assign({k:r.b.k},r))).map(r=>{const l=r.l.filter(easy);return l.length?Object.assign({},r,{l:l,b:l[0]}):null}).filter(r=>r&&!vBad(r.k)&&fam(r.b)<=Math.min(cap,limitFam(r.k))).sort((a,b)=>(DL[b.k]?1:0)-(DL[a.k]?1:0)||fam(a.b)-fam(b.b)).slice(0,8);
+ const inTop=k=>topR.some(r=>r.k===k),topW=i=>topR.some(r=>r.w&&r.i===i),aOf={};(D.areas||[]).forEach((a,i)=>a[1].forEach(c=>aOf[c]=i));const area=k=>{const m=D.dests[k];return m&&m.group!=='to_uae'?aOf[m.dq]:undefined};
  const low=rows.filter(r=>!inTop(r.k)),s1=low.filter(r=>!isNear(r.k)&&area(r.k)===undefined),s2=low.filter(r=>isNear(r.k));
- let ind=rowsFor(OFF.filter(x=>area(x.k)!==undefined&&!isNear(x.k)&&pass(x)&&(F.showHidden||S.hidden.indexOf(x.k)<0)&&F.tiers.indexOf((D.dests[x.k]||{}).tier)>=0)).filter(r=>!inTop(r.k)&&(!F.below||hit(r.k,r.b)));
+ let ind=rowsFor(OFF.filter(x=>area(x.k)!==undefined&&!inFav(x.k)&&!isNear(x.k)&&pass(x)&&(F.showHidden||S.hidden.indexOf(x.k)<0)&&F.tiers.indexOf((D.dests[x.k]||{}).tier)>=0)).filter(r=>!inTop(r.k)&&(!F.below||hit(r.k,r.b)));
  const ar={};ind.forEach(r=>(ar[area(r.k)]=ar[area(r.k)]||[]).push(r));
  const indH=Object.keys(ar).sort((a,b)=>fam(ar[a][0].b)-fam(ar[b][0].b)).map(i=>'<div class="area">'+esc(D.areas[i][0])+'</div>'+ar[i].map(r=>card(r)).join('')).join('');
  const ALLM=LS.get('fft-allmain',false)||!!F.q,s1v=ALLM?s1:s1.slice(0,10);
  const hits=rows.filter(r=>hit(r.k,r.b)).length+W.filter(r=>r.b&&hit(r.b.k,r.b)).length;
  const hc=$('#hitcount');if(hc)hc.innerHTML='<b style="color:var(--good)">'+hits+' in budget</b>';
- const wc=W.map(r=>r.b?card(r,r.w,r.i):'<div class="card nodata"><div class="row"><div><div class="city">'+esc(place(r.w.from))+' \u2192 '+esc(place(r.w.to))+'</div><div class="meta">No fares match your filters yet'+(D.demo?'':': widen the filters, or Save and run a new search')+'.</div></div><button class="btn sm danger" data-act="rmw" data-i="'+r.i+'">Remove</button></div></div>').join('');
- $('#list').innerHTML='<div'+(topR.length?' class="best"':'')+'><h2 class="sec"><span>\uD83C\uDFC6 Best deals now</span><span class="muted small">'+fmt(cap)+' or less for '+PAX+'</span></h2>'+(topR.length?topR.map(r=>card(r)).join(''):'<div class="empty">Nothing at this price right now with an easy visa and at most 1 short stop from a well-known seller.</div>')+'</div>'+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">No routes yet: add one below.</div>')+alertPanel(rest)
+ const wc=W.filter(r=>!topW(r.i)).map(r=>r.b?card(r,r.w,r.i):'<div class="card nodata"><div class="row"><div><div class="city">'+esc(place(r.w.from))+' \u2192 '+esc(place(r.w.to))+'</div><div class="meta">No fares match your filters yet'+(D.demo?'':': widen the filters, or Save and run a new search')+'.</div></div><button class="btn sm danger" data-act="rmw" data-i="'+r.i+'">Remove</button></div></div>').join('');
+ $('#list').innerHTML='<div'+(topR.length?' class="best"':'')+'><h2 class="sec"><span>\uD83C\uDFC6 Best deals now</span><span class="muted small">'+fmt(cap)+' or less for '+PAX+'</span></h2>'+(topR.length?topR.map(r=>card(r,r.w,r.i)).join(''):'<div class="empty">Nothing at this price right now with an easy visa and at most 1 short stop from a well-known seller.</div>')+'</div>'+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">'+(W.length?'All your priority routes are in Best deals above.':'No routes yet: add one below.')+'</div>')+alertPanel(rest)
  +'<h2 class="sec"><span>\u2708\ufe0f Section 1 \u00b7 Main deals</span><span class="muted small">'+s1.length+' destinations</span></h2>'+(s1.length?s1v.map(r=>card(r)).join('')+(s1.length>10&&!F.q?'<button class="btn ghost morebtn" data-act="allmain">'+(ALLM?'Show top 10 only':'Show all '+s1.length)+'</button>':''):'<div class="empty">No fares match. Loosen the filters.</div>')
  +(indH?'<h2 class="sec"><span>\uD83C\uDDEE\uD83C\uDDF3 India & Nepal by area</span><span class="muted small">'+ind.length+' airports</span></h2>'+indH:'')
  +(vh.length?'<h2 class="sec"><span>\uD83D\uDEC2 In budget, but hard visa</span><span class="muted small">no alerts for these</span></h2>'+vh.map(r=>card(r)).join(''):'')
@@ -2536,8 +2538,10 @@ def apply_settings(settings):
 
 
 def is_near(key, settings):
-    """True for Section 2 (Gulf neighbour) destinations, e.g. 'intl:BAH'."""
+    """True for Section 2 (Gulf neighbour) destinations, e.g. 'intl:BAH'. A priority route is never "near"."""
     group, _, code = str(key).partition(":")
+    if any(w.get("to") == code for w in (settings or {}).get("watch") or []):
+        return False
     near = (settings or {}).get("near")
     return group in ("intl", "india") and code in (CONFIG["near_destinations"] if near is None else near)
 

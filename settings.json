@@ -1,118 +1,117 @@
 {
- "version": 3,
- "saved_at": "2026-12-24T12:33:57.000Z",
- "alert_max": 2200,
- "alert_super": true,
- "daily_push": true,
- "push": {
-  "vapid_public": "BHM0G5jyenNT2GXyHgRfII5u3E3qByBgh0kyLsBcQJe5NUfvP23pIYopL5DhNJJGNMM-anYLjbeG1U69JrnJw78",
-  "subs": [
-   {
-    "endpoint": "https://web.push.apple.com/QJM_F9RpESaGjVvZgMCXnUKix6nzquyXa9b3tw7xPc3Z-Wp0WsvM739_aubOsfOtZ4n-skAAf5uVvL9Tq1dEkyhQessMNukecrraD4qrkL1MwTMt068zpRGBaKvZT63hMN968T-BuCEVtLIpLP92tzFRPRhRfwSQ5_i6jkvrbh4",
-    "keys": {
-     "p256dh": "BKGOb_kfZHrvEsg7GUWXacVpLpWYm_CC-4lnxcoVZ9had4l9tRfNuvbhWokM0ufnAPA5kIaaPv0MVdMrj4Yv1xM",
-     "auth": "hOEZ1w4w2a70Ma-ee2cL6A"
+  "version": 3,
+  "saved_at": "2026-12-24T13:03:56.000Z",
+  "alert_max": 2200,
+  "alert_super": true,
+  "daily_push": true,
+  "push": {
+    "vapid_public": "BHM0G5jyenNT2GXyHgRfII5u3E3qByBgh0kyLsBcQJe5NUfvP23pIYopL5DhNJJGNMM-anYLjbeG1U69JrnJw78",
+    "subs": [
+      {
+        "endpoint": "https://web.push.apple.com/QJM_F9RpESaGjVvZgMCXnUKix6nzquyXa9b3tw7xPc3Z-Wp0WsvM739_aubOsfOtZ4n-skAAf5uVvL9Tq1dEkyhQessMNukecrraD4qrkL1MwTMt068zpRGBaKvZT63hMN968T-BuCEVtLIpLP92tzFRPRhRfwSQ5_i6jkvrbh4",
+        "keys": {
+          "p256dh": "BKGOb_kfZHrvEsg7GUWXacVpLpWYm_CC-4lnxcoVZ9had4l9tRfNuvbhWokM0ufnAPA5kIaaPv0MVdMrj4Yv1xM",
+          "auth": "hOEZ1w4w2a70Ma-ee2cL6A"
+        },
+        "name": "iPhone"
+      },
+      {
+        "endpoint": "https://web.push.apple.com/QPhjIGGsCUoHuRwZTVNZ4eARf-EUkXtDCdd1h1Gf2-v6OSK6MYpxwwpyLScQpHbz_kV0KBrBS0qd1QwxEJwYtyQwGjYl8OiBxoes41ibG66Lm7jDBAW6CtqOyXQR8uYz596YYqTIDSaVhuw8pi3BHimxoi_WnZhQqi9aDf8-Y0c",
+        "keys": {
+          "p256dh": "BI-INOaOTT-7xlqU_8Qb2OQPWdHoI_z613tqlpFRll1vkghIErVfVputvSVFX4_ECMqO__AV1WUNwpChJrJutDc",
+          "auth": "ReRUt3Jl5XAnSKs2XekSYA"
+        },
+        "name": "iPhone 2"
+      }
+    ]
+  },
+  "true_cost": false,
+  "visa": {},
+  "school": [
+    {
+      "name": "Mid-term break",
+      "from": "2026-10-12",
+      "to": "2026-10-18"
     },
-    "name": "iPhone"
-   },
-   {
-    "endpoint": "https://web.push.apple.com/QPhjIGGsCUoHuRwZTVNZ4eARf-EUkXtDCdd1h1Gf2-v6OSK6MYpxwwpyLScQpHbz_kV0KBrBS0qd1QwxEJwYtyQwGjYl8OiBxoes41ibG66Lm7jDBAW6CtqOyXQR8uYz596YYqTIDSaVhuw8pi3BHimxoi_WnZhQqi9aDf8-Y0c",
-    "keys": {
-     "p256dh": "BI-INOaOTT-7xlqU_8Qb2OQPWdHoI_z613tqlpFRll1vkghIErVfVputvSVFX4_ECMqO__AV1WUNwpChJrJutDc",
-     "auth": "ReRUt3Jl5XAnSKs2XekSYA"
+    {
+      "name": "Winter break",
+      "from": "2026-12-14",
+      "to": "2027-01-03"
     },
-    "name": "iPhone 2"
-   }
-  ]
- },
- "true_cost": false,
- "visa": {},
- "school": [
-  {
-   "name": "Mid-term break",
-   "from": "2026-10-12",
-   "to": "2026-10-18"
-  },
-  {
-   "name": "Winter break",
-   "from": "2026-12-14",
-   "to": "2027-01-03"
-  },
-  {
-   "name": "Spring break",
-   "from": "2027-04-05",
-   "to": "2027-04-11"
-  },
-  {
-   "name": "Summer holidays",
-   "from": "2027-07-03",
-   "to": "2027-08-29"
-  }
- ],
- "mode": "family",
- "budget": {
-  "family": 2200,
-  "adult": 700
- },
- "targets": {
-  "dest": {}
- },
- "hidden": [],
- "near": [
-  "BAH",
-  "DOH",
-  "KWI",
-  "MCT",
-  "SLL",
-  "RUH",
-  "JED",
-  "DMM",
-  "MED",
-  "AHB",
-  "ULH",
-  "GOI",
-  "TRV",
-  "PNQ",
-  "JAI",
-  "ATQ",
-  "VNS",
-  "IXC"
- ],
- "near_v": 2,
- "near_target": 1200,
- "watch": [
-  {
-   "from": "UAE",
-   "to": "TRV"
-  },
-  {
-   "from": "IXC",
-   "to": "UAE"
-  },
-  {
-   "from": "DEL",
-   "to": "UAE"
-  }
- ],
- "drop_pct": 15,
- "rules": {
-  "use_for_alerts": true,
-  "weekdays": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
+    {
+      "name": "Spring break",
+      "from": "2027-04-05",
+      "to": "2027-04-11"
+    },
+    {
+      "name": "Summer holidays",
+      "from": "2027-07-03",
+      "to": "2027-08-29"
+    }
   ],
-  "min_days": 5,
-  "max_days": 10,
-  "direct_only": false,
-  "max_layover_hours": 4,
-  "hidden_airlines": [],
-  "hide_low_cost": false,
-  "school_only": false,
-  "holiday_only": false
- }
+  "mode": "family",
+  "budget": {
+    "family": 2200,
+    "adult": 700
+  },
+  "targets": {
+    "dest": {}
+  },
+  "hidden": [],
+  "near": [
+    "BAH",
+    "DOH",
+    "KWI",
+    "MCT",
+    "SLL",
+    "RUH",
+    "JED",
+    "DMM",
+    "MED",
+    "AHB",
+    "ULH",
+    "GOI",
+    "PNQ",
+    "JAI",
+    "ATQ",
+    "VNS",
+    "IXC"
+  ],
+  "near_v": 2,
+  "near_target": 1200,
+  "watch": [
+    {
+      "from": "UAE",
+      "to": "TRV"
+    },
+    {
+      "from": "IXC",
+      "to": "UAE"
+    },
+    {
+      "from": "DEL",
+      "to": "UAE"
+    }
+  ],
+  "drop_pct": 15,
+  "rules": {
+    "use_for_alerts": true,
+    "weekdays": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "min_days": 5,
+    "max_days": 10,
+    "direct_only": false,
+    "max_layover_hours": 4,
+    "hidden_airlines": [],
+    "hide_low_cost": false,
+    "school_only": false,
+    "holiday_only": false
+  }
 }
