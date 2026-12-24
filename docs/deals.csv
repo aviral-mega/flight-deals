@@ -65,9 +65,9 @@ india,DXB,BOM,Mumbai,India,2027-01-22,Fri,2027-01-27,5,2985,,995,0,0,AI,home,Hom
 intl,DXB,SAW,Istanbul,Turkey,2027-03-05,Fri,2027-03-14,9,2985,,995,0,0,VF,hard,Reported: e-visa only with a valid US / UK / Schengen / Irish visa or permit; otherwise a sticker visa from the UAE
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-19,Tue,2027-01-29,10,2985,,995,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,AUH,JED,Jeddah,Saudi Arabia,2027-01-20,Wed,2027-01-29,9,2985,,995,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-20,Wed,2027-01-28,8,2985,,995,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-02-14,Sun,2027-02-20,6,2985,,995,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-01-19,Tue,2027-01-28,9,2985,,995,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
-intl,DXB,MED,Medina,Saudi Arabia,2027-01-20,Wed,2027-01-28,8,2985,,995,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-02-11,Thu,2027-02-20,9,2985,,995,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-02-12,Fri,2027-02-20,8,2985,,995,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-01-21,Thu,2027-01-28,7,2985,,995,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
@@ -77,18 +77,19 @@ intl,DXB,MED,Medina,Saudi Arabia,2027-02-28,Sun,2027-03-07,7,2988,,996,1,1,SV,ev
 intl,DXB,MED,Medina,Saudi Arabia,2027-01-28,Thu,2027-02-02,5,2988,,996,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-01-28,Thu,2027-02-03,6,2988,,996,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-07,Thu,2027-01-14,7,2997,,999,0,0,SV,evisa,Tourist e-visa for GCC residents
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-27,Wed,2027-02-05,9,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-02-19,Fri,2027-02-25,6,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-02-20,Sat,2027-02-25,5,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
-intl,DXB,MED,Medina,Saudi Arabia,2027-01-23,Sat,2027-02-02,10,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
-intl,DXB,MED,Medina,Saudi Arabia,2027-02-26,Fri,2027-03-07,9,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-01-25,Mon,2027-02-02,8,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-01-25,Mon,2027-02-03,9,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
-intl,DXB,MED,Medina,Saudi Arabia,2027-01-27,Wed,2027-02-05,9,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-02-26,Fri,2027-03-07,9,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-23,Sat,2027-02-02,10,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-01-30,Sat,2027-02-05,6,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-02-15,Mon,2027-02-20,5,2997,,999,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-22,Fri,2027-01-30,8,3006,,1002,0,0,SV,evisa,Tourist e-visa for GCC residents
-intl,DXB,MED,Medina,Saudi Arabia,2027-02-17,Wed,2027-02-25,8,3006,,1002,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,MED,Medina,Saudi Arabia,2027-01-20,Wed,2027-01-26,6,3006,,1002,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,MED,Medina,Saudi Arabia,2027-01-21,Thu,2027-01-26,5,3006,,1002,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
+intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-20,Sat,2027-02-25,5,3018,,1006,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-22,Fri,2027-01-29,7,3018,,1006,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-24,Wed,2027-03-06,10,3018,,1006,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-15,Mon,2027-02-25,10,3018,,1006,0,0,SV,evisa,Tourist e-visa for GCC residents
@@ -99,7 +100,6 @@ intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-28,Thu,2027-02-06,9,3018,,1006,0,0,SV,e
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-24,Sun,2027-01-30,6,3018,,1006,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-31,Sun,2027-02-06,6,3018,,1006,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-27,Wed,2027-02-06,10,3018,,1006,0,0,SV,evisa,Tourist e-visa for GCC residents
-intl,DXB,JED,Jeddah,Saudi Arabia,2027-02-20,Sat,2027-02-25,5,3018,,1006,0,0,SV,evisa,Tourist e-visa for GCC residents
 intl,DXB,MED,Medina,Saudi Arabia,2027-02-15,Mon,2027-02-25,10,3018,,1006,1,1,SV,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 intl,DXB,AHB,Abha,Saudi Arabia,2026-12-31,Thu,2027-01-06,6,3018,,1006,1,1,SV,evisa,Tourist e-visa for GCC residents; mountain city
 intl,DXB,JED,Jeddah,Saudi Arabia,2027-01-21,Thu,2027-01-30,9,3027,,1009,0,0,SV,evisa,Tourist e-visa for GCC residents
@@ -759,8 +759,8 @@ intl,DXB,MNL,Manila,Philippines,2027-01-17,Sun,2027-01-26,9,6036,,2012,0,0,5J,ch
 intl,DXB,BKK,Bangkok,Thailand,2027-01-04,Mon,2027-01-10,6,6039,,2013,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,SHJ,MLE,Male,Maldives,2027-01-07,Thu,2027-01-14,7,6039,,2013,0,0,G9,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-05-07,Fri,2027-05-17,10,6039,,2013,1,1,WB,evisa,e-visa ~USD 50 pp
-intl,DXB,MLE,Male,Maldives,2027-01-11,Mon,2027-01-18,7,6048,,2016,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,SHJ,MLE,Male,Maldives,2026-12-25,Fri,2026-12-30,5,6048,,2016,0,0,G9,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
+intl,DXB,MLE,Male,Maldives,2027-01-11,Mon,2027-01-18,7,6048,,2016,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,DXB,MNL,Manila,Philippines,2027-01-15,Fri,2027-01-22,7,6048,,2016,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
 intl,SHJ,MLE,Male,Maldives,2027-01-17,Sun,2027-01-22,5,6060,,2020,0,0,G9,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,DXB,MNL,Manila,Philippines,2027-01-15,Fri,2027-01-20,5,6060,,2020,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
@@ -800,7 +800,6 @@ intl,AUH,DME,Moscow,Russia,2027-03-12,Fri,2027-03-20,8,6126,,2042,1,1,RJ,evisa,U
 intl,DXB,VIE,Vienna,Austria,2027-01-05,Tue,2027-01-15,10,6135,,2045,1,1,TK,hard,"Schengen visa: appointment, bank statements, insurance, bookings; EUR 90 per adult, EUR 45 per child 6-11, plus centre fee"
 intl,DXB,HKT,Phuket,Thailand,2027-01-15,Fri,2027-01-24,9,6138,,2046,1,1,SV,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,HKT,Phuket,Thailand,2027-03-05,Fri,2027-03-14,9,6138,,2046,1,1,SV,free,Visa-free 30 days; fill TDAC arrival card
-intl,DXB,ZNZ,Zanzibar,Tanzania,2027-03-31,Wed,2027-04-08,8,6138,,2046,1,1,WB,evisa,e-visa ~USD 50 pp
 intl,AUH,DME,Moscow,Russia,2027-02-05,Fri,2027-02-12,7,6138,,2046,1,1,RJ,evisa,Unified e-visa ~USD 52 pp (allow 4+ days)
 intl,DXB,HKT,Phuket,Thailand,2027-01-19,Tue,2027-01-29,10,6147,,2049,1,1,AI,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-03-03,Wed,2027-03-10,7,6147,,2049,1,1,WB,evisa,e-visa ~USD 50 pp
@@ -830,6 +829,7 @@ intl,AUH,SEZ,Mahe,Seychelles,2027-01-21,Thu,2027-01-31,10,6270,,2090,1,0,6E,free
 intl,AUH,MLE,Male,Maldives,2027-02-28,Sun,2027-03-09,9,6270,,2090,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,SHJ,MLE,Male,Maldives,2027-01-10,Sun,2027-01-16,6,6270,,2090,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,SHJ,MLE,Male,Maldives,2027-01-10,Sun,2027-01-17,7,6270,,2090,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
+intl,DXB,HKT,Phuket,Thailand,2027-01-23,Sat,2027-01-29,6,6291,,2097,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,HKT,Phuket,Thailand,2027-01-16,Sat,2027-01-23,7,6303,,2101,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,AUH,MLE,Male,Maldives,2027-01-21,Thu,2027-01-30,9,6303,,2101,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,AUH,SEZ,Mahe,Seychelles,2027-01-30,Sat,2027-02-07,8,6303,,2101,1,0,6E,free,Free visitor permit on arrival + paid online Travel Authorisation
@@ -964,6 +964,7 @@ intl,AUH,SIN,Singapore,Singapore,2026-12-27,Sun,2027-01-02,6,8439,,2813,1,0,6E,e
 intl,AUH,SIN,Singapore,Singapore,2026-12-27,Sun,2027-01-04,8,8451,,2817,1,0,6E,evisa,"Visa needed before you travel (through an authorised visa agent), plus the free SG Arrival Card online within 3 days before landing"
 intl,AUH,HKT,Phuket,Thailand,2027-01-06,Wed,2027-01-12,6,8493,,2831,1,1,6E,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,SIN,Singapore,Singapore,2026-12-28,Mon,2027-01-04,7,8571,,2857,1,0,AI,evisa,"Visa needed before you travel (through an authorised visa agent), plus the free SG Arrival Card online within 3 days before landing"
+intl,AUH,ZNZ,Zanzibar,Tanzania,2027-01-13,Wed,2027-01-21,8,8604,,2868,1,1,QR,evisa,e-visa ~USD 50 pp
 intl,AUH,ZNZ,Zanzibar,Tanzania,2027-01-14,Thu,2027-01-21,7,8604,,2868,1,1,QR,evisa,e-visa ~USD 50 pp
 intl,DXB,MNL,Manila,Philippines,2026-12-29,Tue,2027-01-08,10,8616,,2872,1,1,AI,check,Visa-free 14 days for Indians since 2025; confirm before booking
 intl,DXB,MNL,Manila,Philippines,2026-12-31,Thu,2027-01-08,8,8628,,2876,1,1,AI,check,Visa-free 14 days for Indians since 2025; confirm before booking
