@@ -22,7 +22,7 @@ Data sources (both free):
   2. SerpApi Google Flights (optional, 250 free searches/month): re-checks the best
      deals live for exactly 2 adults + 1 child and gives the REAL total.
 
-Cloud mode (GitHub Actions, free): 3 scans a day (08:00, 15:00, 23:00 UAE time), best price of
+Cloud mode (GitHub Actions, free): 5 scans a day (08:00 to 23:00 UAE time), best price of
 the day per route, DEAL detection (>15% below the 30-day average or a sudden promo drop),
 instant iPhone Web Push for budget hits / deals, and one HTML email at 23:15 with the day's best.
 
@@ -93,8 +93,9 @@ CONFIG = {
     "departure_weekdays": [0, 1, 2, 3, 4, 5, 6],  # days that count for alerts (Mon=0 ... Sun=6)
     "preferred_weekdays": [3, 4],   # Thu, Fri: highlighted, never required
     "horizon_days": 305,            # ~10 months ahead
-    "scan_months": 10,              # month-by-month scan (use --quick for 1 call per route)
-    "light_scan_months": 2,         # later scans of the day: next 2 months (+ watchlist & DEAL routes: all months)
+    "scan_months": 10,
+    "fresh_days": 1,                # push only fares seen today or yesterday
+    "max_age_days": 7,              # forget fares nobody has seen for longer
     "max_stops": 1,
     "max_layover_hours": 4,         # "short layover" used for alerts
     "dashboard_max_layover_hours": 8,  # fares kept for the dashboard's layover slider
@@ -126,7 +127,7 @@ CONFIG = {
     "digest_weekday": None,         # old weekly push digest (the daily email replaces it)
 
     # Cloud schedule, UAE time (GST = UTC+4). Must match .github/workflows/flight-deals.yml
-    "scan_times_gst": ["08:00", "15:00", "23:00"],
+    "scan_times_gst": ["08:00", "12:00", "16:00", "20:00", "23:00"],
     "email_time_gst": "23:15",
     "daily_keep_days": 40,
 
@@ -200,7 +201,7 @@ CONFIG = {
     ],
 
     # Networking
-    "workers": 5,
+    "workers": 8,
     "timeout_sec": 40,
 }
 
@@ -355,7 +356,7 @@ AIRLINES = {
 # Low-cost carriers whose cheapest fares often exclude checked baggage
 # Only fares sold by these well-known sites or directly by an airline are used (lower case); all others are dropped.
 KNOWN_SELLERS = ["trip.com", "booking.com", "agoda", "agoda.com", "makemytrip", "makemytrip.com", "goibibo", "goibibo.com",
-                 "cleartrip", "cleartrip.com", "expedia", "expedia.com", "mytrip.com", "kiwi.com", "indigo", "air india",
+                 "cleartrip", "cleartrip.com", "expedia", "expedia.com", "indigo", "air india",
                  "air india express", "emirates", "etihad", "etihad airways", "flydubai", "air arabia", "oman air", "gulf air",
                  "saudia", "flynas", "flyadeal", "qatar airways", "kuwait airways", "jazeera airways", "turkish airlines",
                  "pegasus airlines", "spicejet", "akasa air", "egyptair", "royal jordanian", "azerbaijan airlines",
@@ -520,6 +521,17 @@ def real_times(row):
     return out
 
 
+def seen_on(row):
+    """The day somebody last found this fare (the link carries search_date=DDMMYYYY), or ""."""
+    m = re.search(r"[?&]search_date=(\d\d)(\d\d)(\d{4})", str(row.get("link") or ""))
+    return "%s-%s-%s" % (m.group(3), m.group(2), m.group(1)) if m else ""
+
+
+def is_fresh(o):
+    """Seen recently enough to push. Older prices are often gone, so they only show in the app, with their date."""
+    return not o.get("seen") or o["seen"] >= str(today_gst() - dt.timedelta(days=CONFIG["fresh_days"]))
+
+
 def flight_info(row, i, air, stops):
     """(waiting minutes, [flight, departs, arrives, +days, stops via]) of direction i; air = minutes in the air."""
     T = real_times(row)
@@ -550,18 +562,27 @@ def _leg(origin, dest, date_s, price_usd, airline="", stops=0, dur=0, gate="", r
     lay, fl = flight_info(row or {}, 0, int(dur or 0), stops)
     return {"from": origin, "to": dest, "date": to_date(date_s), "pp": round(float(price_usd) * CONFIG["usd_to_currency"]),
             "airline": airline or "", "stops": int(stops or 0), "dur": int(dur or 0), "gate": gate or "",
-            "lay": lay, "fl": fl}
+            "lay": lay, "fl": fl, "seen": seen_on(row or {})}
+
+
+def whole_period(fetch):
+    """All months in one request; month by month only when the answer is cut off at its maximum."""
+    rows = fetch(None)
+    if len(rows) >= 990:
+        rows = rows + [x for m in months_ahead(CONFIG["scan_months"] + 1) for x in fetch(m)]
+    return rows
 
 
 def tp_legs(origin, dest, token, month, method):
-    """Cheapest ONE-WAY fare per departure day in a month (per adult, AED).
+    """Cheapest ONE-WAY fare per departure day in a month, or in all months (None), per adult in AED.
     Travelpayouts has several cached-price methods; `method` is picked by detect_ow_method().
     Items that carry a return date are round trips and are ignored."""
     h = {"X-Access-Token": token}
+    when = {"departure_at": month} if month else {}
     if method == "grouped":
         res = http_json(TP_BASE + "/aviasales/v3/grouped_prices", {
-            "origin": origin, "destination": dest, "departure_at": month, "group_by": "departure_at",
-            "one_way": "true", "direct": "false", "currency": "usd"}, headers=h, retries=3)
+            "origin": origin, "destination": dest, "group_by": "departure_at",
+            "one_way": "true", "direct": "false", "currency": "usd", **when}, headers=h, retries=3)
         data = (res or {}).get("data") or {}
         items = list(data.values()) if isinstance(data, dict) else data
         return [_leg(it.get("origin_airport") or it.get("origin") or origin,
@@ -570,6 +591,8 @@ def tp_legs(origin, dest, token, month, method):
                 for it in items if isinstance(it, dict) and it.get("price") and it.get("departure_at")
                 and not it.get("return_at")]
     if method == "matrix":
+        if not month:
+            return [x for m in months_ahead(CONFIG["scan_months"] + 1) for x in tp_legs(origin, dest, token, m, method)]
         res = http_json(TP_BASE + "/v2/prices/month-matrix", {
             "origin": origin, "destination": dest, "month": month + "-01", "one_way": "true",
             "show_to_affiliates": "true", "currency": "usd"}, headers=h, retries=3)
@@ -577,8 +600,8 @@ def tp_legs(origin, dest, token, month, method):
                      it.get("airline", ""), it.get("number_of_changes"), 0, it.get("gate"), it)
                 for it in ((res or {}).get("data") or []) if isinstance(it, dict) and it.get("value")
                 and it.get("depart_date") and not it.get("return_date")]
-    res = http_json(TP_URL, {"origin": origin, "destination": dest, "departure_at": month, "one_way": "true",
-                             "direct": "false", "sorting": "price", "unique": "false", "limit": 1000, "currency": "usd"},
+    res = http_json(TP_URL, {"origin": origin, "destination": dest, "one_way": "true",
+                             "direct": "false", "sorting": "price", "unique": "false", "limit": 1000, "currency": "usd", **when},
                     headers=h, retries=3)
     return [_leg(it.get("origin_airport") or origin, it.get("destination_airport") or dest, it["departure_at"], it["price"],
                  it.get("airline"), it.get("transfers"), it.get("duration_to"), it.get("gate"), it)
@@ -664,7 +687,7 @@ def build_pairs(legs):
                      "dur_out": out["dur"], "dur_back": inn["dur"], "verified": None,
                      "pair": {"in_from": inn["from"], "in_to": inn["to"], "pp_out": out["pp"], "pp_in": inn["pp"],
                               "al_in": inn["airline"], "gate_in": inn.get("gate", "")},
-                     "gate": out.get("gate", "")}
+                     "gate": out.get("gate", ""), "seen": min(out.get("seen", ""), inn.get("seen", ""))}
                 offers.append(o)
     return offers
 
@@ -744,7 +767,7 @@ def make_offer(row, group, origin, dest_info):
         "stops_back": stops_of(row, 1, row.get("return_transfers")),
         "dur_out": int(row.get("duration_to") or 0),
         "dur_back": int(row.get("duration_back") or 0),
-        "verified": None, "gate": row.get("gate") or "",
+        "verified": None, "gate": row.get("gate") or "", "seen": seen_on(row),
     }
     for i, side in ((0, "out"), (1, "back")):
         o["lay_" + side], o["fl_" + side] = flight_info(row, i, o["dur_" + side], o["stops_" + side])
@@ -759,10 +782,11 @@ def filter_offers(offers, min_days, max_days):
     today = dt.date.today()
     last = today + dt.timedelta(days=CONFIG["horizon_days"])
     keep_lay = CONFIG["dashboard_max_layover_hours"] * 60
+    oldest = str(today - dt.timedelta(days=CONFIG["max_age_days"]))
 
     best = {}
     for o in offers:
-        if not known_offer(o):
+        if not known_offer(o) or (o.get("seen") and o["seen"] < oldest):
             continue
         if not (today < o["dep"] <= last):
             continue
@@ -1038,7 +1062,7 @@ def is_russia(o):
 
 def link_skyscanner(o):
     if is_russia(o):  # Skyscanner shows no flights to or from Russia (sanctions)
-        return link_aviasales(o)
+        return link_trip(o)
     kids = urllib.parse.quote("|".join(str(a) for a in CONFIG["child_ages"]))
     url = "https://www.skyscanner.ae/transport/flights/%s/%s/%s/%s/?adultsv2=%d&cabinclass=economy&rtn=1" % (
         o["origin"].lower(), o["dest"].lower(), o["dep"].strftime("%y%m%d"), o["ret"].strftime("%y%m%d"),
@@ -1076,10 +1100,13 @@ def link_google(o):
     return google_flights((o["origin"], o["dest"], o["dep"]), (o["dest"], o["origin"], o["ret"]))
 
 
-def link_aviasales(o):
-    pax = "%d%s" % (CONFIG["adults"], n_children() or "")
-    return "https://www.aviasales.com/search/%s%s%s%s%s?currency=%s" % (  # lower case only
-        o["origin"], o["dep"].strftime("%d%m"), o["dest"], o["ret"].strftime("%d%m"), pax, CONFIG["currency"].lower())
+def link_trip(o):
+    """The same trip on Trip.com, for places other sites do not sell (Russia)."""
+    city = {"DWC": "DXB", "SVO": "MOW", "VKO": "MOW", "DME": "MOW", "ZIA": "MOW"}
+    a, b = o["origin"], o["dest"]
+    return ("https://ae.trip.com/flights/showfarefirst?dcity=%s&acity=%s&dairport=%s&aairport=%s&ddate=%s&rdate=%s&triptype=rt&class=y"
+            "&quantity=%d&childqty=%d&babyqty=0&locale=en-AE&curr=%s") % (
+        city.get(a, a).lower(), city.get(b, b).lower(), a.lower(), b.lower(), o["dep"], o["ret"], CONFIG["adults"], n_children(), CONFIG["currency"])
 
 
 # =============================================================================
@@ -1424,7 +1451,7 @@ def compact_results(wide, demo=False, generated=None):
                        v.get("layover"), v.get("url"), v.get("note"), o.get("lay_out", 0), o.get("lay_back", 0),
                        1 if o.get("saver") else 0,
                        [p["in_from"], p["in_to"], p["pp_out"], p["pp_in"], p["al_in"], v.get("url2"), p.get("gate_in", "")] if (p := o.get("pair")) else 0,
-                       o.get("gate", ""), [o.get("fl_out") or 0, o.get("fl_back") or 0]])
+                       o.get("gate", ""), [o.get("fl_out") or 0, o.get("fl_back") or 0], o.get("seen", "")])
     return {"generated": generated or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "demo": demo, "dests": dests, "offers": offers}
 
@@ -1469,13 +1496,12 @@ def build_calendar(offers, prev=None, keep_months=None):
     return cal
 
 
-def offers_from_results(res, skip):
-    """Rebuild offers saved in results.json (for months a light scan didn't re-fetch).
-    skip = {(origin_query, dest_query, "YYYY-MM")} re-fetched this run."""
+def offers_from_results(res):
+    """Rebuild the offers saved in results.json."""
     out, today, mult = [], dt.date.today(), family_multiplier()
     for a in res.get("offers", []):
         m = (res.get("dests") or {}).get(a[0])
-        if not m or (m["oq"], m["dq"], a[3][:7]) in skip:
+        if not m:
             continue
         dep = dt.date.fromisoformat(a[3])
         if dep <= today:
@@ -1493,7 +1519,8 @@ def offers_from_results(res, skip):
                     if len(a) > 23 and a[23] else None, "gate": a[24] if len(a) > 24 else "",
                     "fl_out": (a[25][0] or None) if len(a) > 25 else None, "fl_back": (a[25][1] or None) if len(a) > 25 else None,
                     "lay_out": a[20] if len(a) > 25 else NO_LAYOVER_DATA if a[10] else 0,
-                    "lay_back": a[21] if len(a) > 25 else NO_LAYOVER_DATA if a[11] else 0})
+                    "lay_back": a[21] if len(a) > 25 else NO_LAYOVER_DATA if a[11] else 0,
+                    "seen": a[26] if len(a) > 26 else ""})
     return out
 
 
@@ -1754,11 +1781,12 @@ const D=DATA,SRV=window.FFT_SERVER,$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE=D.currency,FXR={[D.currency]:1,INR:+((D.fx||{}).inr)||24};let CUR=BASE;const M=D.mult,WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],NK=D.child_ages.length,PAX=D.adults+NK,UAE=D.uae,PREF=D.preferred;
 const COL={india:'#e8743b',intl:'#1f9e89',to_uae:'#6c7bea'};
-const mapO=a=>({k:a[0],o:a[1],d:a[2],dep:a[3],ret:a[4],days:a[5],wd:a[6],pp:a[7],fam:a[8],al:a[9]||'',so:a[10],sb:a[11],lp:a[14],ll:a[15],la:a[16],ly:a[17],lu:a[18],lo:a[20]||0,lb:a[21]||0,sv:a[22]||0,pr:a[23]||null,g:a[24]||'',f:a[25]||null});
+const mapO=a=>({k:a[0],o:a[1],d:a[2],dep:a[3],ret:a[4],days:a[5],wd:a[6],pp:a[7],fam:a[8],al:a[9]||'',so:a[10],sb:a[11],lp:a[14],ll:a[15],la:a[16],ly:a[17],lu:a[18],lo:a[20]||0,lb:a[21]||0,sv:a[22]||0,pr:a[23]||null,g:a[24]||'',f:a[25]||null,at:a[26]||''});
+const ag=x=>x.at?Math.max(0,Math.round((Date.parse(new Date(Date.now()+4*36e5).toISOString().slice(0,10))-Date.parse(x.at))/864e5)):null,agS=x=>{const n=ag(x);return n===null?'':n===0?'today':n===1?'yesterday':n+' days ago'},agT=x=>{const n=ag(x);return n===null?'':n===0?'seen today':'seen '+n+'d ago'},agC=x=>{const n=ag(x);return n===null?'':' \u00b7 '+(n===0?'today':n+'d ago')};
 const ALLO=D.offers.map(mapO);let CUST=[];
 /* only well-known sellers and airlines */
 const HASG=ALLO.some(x=>x.g),SN={'\u0410\u0432\u0438\u0430\u0441\u0435\u0439\u043b\u0441':'Aviasales','\u0422\u0443\u0442\u0443':'Tutu','\u0422-\u0411\u0430\u043d\u043a':'T-Bank'},sn=g=>SN[g]||g||'unknown',kg=g=>D.sellers.indexOf(String(g||'').toLowerCase())>=0,
- kn=x=>x.al!=='DP'&&!(x.pr&&x.pr[4]==='DP')&&(!HASG||!!x.lp||(kg(x.g)&&(!x.pr||kg(x.pr[6])))),sellers=x=>x.pr&&x.pr[6]!==x.g?sn(x.g)+' + '+sn(x.pr[6]):sn(x.g),byK=(a,b)=>fam(a)-fam(b),OFF=ALLO.filter(kn);
+ kn=x=>x.al!=='DP'&&!(x.pr&&x.pr[4]==='DP')&&(!HASG||!!x.lp||(kg(x.g)&&(!x.pr||kg(x.pr[6])))),sellers=x=>x.pr&&x.pr[6]!==x.g?sn(x.g)+' + '+sn(x.pr[6]):sn(x.g),byK=(a,b)=>fam(a)-fam(b),/* within a route: a fresh price wins over one a few % cheaper but days old */frK=(a,b)=>frs(a)-frs(b),frs=x=>fam(x)*(1+.03*Math.max(0,(ag(x)||0)-1)),OFF=ALLO.filter(kn);
 const HOL=D.holidays||[],hcc=k=>((D.dests[k]||{}).group==='to_uae'?'IN':'AE');
 function holIn(dep,ret,cc){return HOL.filter(h=>h.cc===cc&&h.from<=ret&&h.to>=dep).map(h=>h.name.replace(' (approx.)',''))}
 function leaveN(dep,ret,cc){let n=0;for(let d=dep;d<=ret;d=addD(d,1)){const wd=(dd(d).getDay()+6)%7;if(wd<5&&!HOL.some(h=>h.cc===cc&&h.from<=d&&h.to>=d))n++}return n}
@@ -1819,9 +1847,9 @@ function stopsTxt(x){if(!(x.so+x.sb))return'Direct both ways';const l=Math.max(x
 function timesTxt(x){if(!x.f)return'';const L=(f,w,t)=>f?'<div class="meta">'+t+' <b>'+esc(f[1])+' \u2192 '+esc(f[2])+(f[3]>0?' (+'+f[3]+' day'+(f[3]>1?'s':'')+')':'')+'</b>'+(f[0]?' \u00b7 '+esc(f[0]):'')+(f[4]?' \u00b7 via '+esc(f[4].split('/').map(c=>D.places[c]?D.places[c]+' ('+c+')':c).join(', '))+', '+hm(w)+' wait':' \u00b7 direct')+'</div>':'';return L(x.f[0],x.lo,'\uD83D\uDEEB Out')+L(x.f[1],x.lb,'\uD83D\uDEEC Back')}
 function ago(iso){if(!iso)return'never';const s=(Date.now()-Date.parse(iso))/1e3;if(s<90)return'just now';if(s<5400)return Math.round(s/60)+' min ago';if(s<129600)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' days ago'}
 const ymd6=s=>s.slice(2,4)+s.slice(5,7)+s.slice(8,10),dm=s=>s.slice(8,10)+s.slice(5,7);
-function sky(x){if(isRU(x))return avia(x);let u='https://www.skyscanner.ae/transport/flights/'+x.o.toLowerCase()+'/'+x.d.toLowerCase()+'/'+ymd6(x.dep)+'/'+ymd6(x.ret)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=1';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u+skc()}
+function sky(x){if(isRU(x))return tripL([[x.o,x.d,x.dep],[x.d,x.o,x.ret]]);let u='https://www.skyscanner.ae/transport/flights/'+x.o.toLowerCase()+'/'+x.d.toLowerCase()+'/'+ymd6(x.dep)+'/'+ymd6(x.ret)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=1';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u+skc()}
 /* every booking link opens in the currency picked in the app */
-const skc=()=>'&currency='+CUR+'&market=AE&locale=en-GB',avc=()=>'?currency='+CUR.toLowerCase();
+const skc=()=>'&currency='+CUR+'&market=AE&locale=en-GB';
 function gfl(L){const F=(f,b)=>(f>15?[(f<<3|2)&127|128,f>>4]:[f<<3|2]).concat(b.length,b),T=x=>x.split('').map(c=>c.charCodeAt(0)),A=c=>[8,1].concat(F(2,T(c)));let b=[8,28,16,2];
  L.forEach(l=>{b=b.concat(F(3,F(2,T(l[2])).concat(F(13,A(l[0])),F(14,A(l[1])))))});for(let i=0;i<D.adults;i++)b.push(64,1);for(let i=0;i<NK;i++)b.push(64,2);
  b=b.concat([72,1,112,1],F(16,[8,255,255,255,255,255,255,255,255,255,1]),[152,1,L.length>1?1:2]);return'https://www.google.com/travel/flights/search?hl=en&gl=ae&curr='+CUR+'&tfs='+b64u(new Uint8Array(b))}
@@ -1831,17 +1859,17 @@ const CTY={DWC:'DXB',SVO:'MOW',VKO:'MOW',DME:'MOW',ZIA:'MOW',SAW:'IST',DMK:'BKK'
 function tripL(L){const a=L[0],c=x=>(CTY[x]||x).toLowerCase();return'https://ae.trip.com/flights/showfarefirst?dcity='+c(a[0])+'&acity='+c(a[1])+'&dairport='+a[0].toLowerCase()+'&aairport='+a[1].toLowerCase()+'&ddate='+a[2]+(L[1]?'&rdate='+L[1][2]:'')+'&triptype='+(L[1]?'rt':'ow')+'&class=y&quantity='+D.adults+'&childqty='+NK+'&babyqty=0&locale=en-AE&curr='+CUR}
 function bookL(L){const a=L[0];return'https://flights.booking.com/flights/'+a[0]+'.AIRPORT-'+a[1]+'.AIRPORT/?type='+(L[1]?'ROUNDTRIP':'ONEWAY')+'&adults='+D.adults+(NK?'&children='+kids().join(','):'')+'&cabinClass=ECONOMY&sort=CHEAPEST&from='+a[0]+'.AIRPORT&to='+a[1]+'.AIRPORT&depart='+a[2]+(L[1]?'&return='+L[1][2]:'')+'&selected_currency='+CUR}
 function mmtL(L){const f=x=>x[0]+'-'+x[1]+'-'+x[2].split('-').reverse().join('/');return'https://www.makemytrip.com/flight/search?itinerary='+L.map(f).join('_')+'&tripType='+(L[1]?'R':'O')+'&paxType=A-'+D.adults+'_C-'+NK+'_I-0&intl=true&cabinClass=E&ccde=AE&lang=eng'}
-function sites(L,g,live){const a=L[0],r=L[1],ru=isRU({o:a[0],d:a[1]}),A=(c,u,t)=>'<a class="bk '+c+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>',av=r?avia({o:a[0],d:a[1],dep:a[2],ret:r[2]}):aviaow(a[0],a[1],a[2]);
+const AIRL={indigo:'goindigo.in','air india':'airindia.com','air india express':'airindiaexpress.com',emirates:'emirates.com',etihad:'etihad.com','etihad airways':'etihad.com',flydubai:'flydubai.com','air arabia':'airarabia.com','oman air':'omanair.com','gulf air':'gulfair.com',saudia:'saudia.com',flynas:'flynas.com',flyadeal:'flyadeal.com','qatar airways':'qatarairways.com','kuwait airways':'kuwaitairways.com','jazeera airways':'jazeeraairways.com','turkish airlines':'turkishairlines.com','pegasus airlines':'flypgs.com',spicejet:'spicejet.com','akasa air':'akasaair.com',egyptair:'egyptair.com','royal jordanian':'rj.com','azerbaijan airlines':'azal.az','malaysia airlines':'malaysiaairlines.com','singapore airlines':'singaporeair.com',airasia:'airasia.com','thai airways':'thaiairways.com','srilankan airlines':'srilankan.com','nepal airlines':'nepalairlines.com.np'};
+function sites(L,g,live){const a=L[0],r=L[1],ru=isRU({o:a[0],d:a[1]}),A=(c,u,t)=>'<a class="bk '+c+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>';
  /* the main button is the site the price came from; the rest are for comparing */
- const T=/^trip\.com$/i.test(g||''),X=[],add=(u,t,main)=>main?X.unshift(A('pri',u,(t==='Aviasales'&&g?esc(sn(g))+' price, via Aviasales':t+': price seen here')+' \u2197')):X.push(A('min',u,t));
- if(!live)add(av,'Aviasales',!T);add(tripL(L),'Trip.com',T&&!live);
+ const al=AIRL[String(g||'').toLowerCase()],X=[],add=(u,t)=>X.push(A('min',u,t));
+ if(live)X.push(A('pri',live,'Google Flights: price seen here \u2197'));else if(al)X.push(A('pri','https://www.'+al,esc(g)+' website: price seen here \u2197'));
+ if(live||al)add(tripL(L),'Trip.com');else X.push(A('pri',tripL(L),'Trip.com: price seen here \u2197'));
  if(!ru){add(bookL(L),'Booking.com');add(mmtL(L),'MakeMyTrip');if(!live)add(gfl(L),'Google');add(r?sky({o:a[0],d:a[1],dep:a[2],ret:r[2]}):skyow(a[0],a[1],a[2]),'Skyscanner')}
- if(live)X.unshift(A('pri',live,'Google Flights: price seen here \u2197'));if(live)add(av,'Aviasales');
  return'<div class="links">'+X.join('')+'</div>'}
-function skyow(o,d,day){if(isRU({o:o,d:d}))return aviaow(o,d,day);let u='https://www.skyscanner.ae/transport/flights/'+o.toLowerCase()+'/'+d.toLowerCase()+'/'+ymd6(day)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=0';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u+skc()}
-const RUS=new Set('MOW SVO DME VKO ZIA LED KZN AER SVX OVB UFA KUF VOG MRV KRR ROV MCX GRV KGD KJA IKT VVO KHV CEK GOJ PEE TJM OMS'.split(' ')),isRU=x=>RUS.has(x.o)||RUS.has(x.d),aviaow=(o,d,day)=>'https://www.aviasales.com/search/'+o+dm(day)+d+D.adults+(NK||'')+avc();
-function goog(x){if(isRU(x)&&!x.pr)return avia(x);if(x.lu)return x.lu;if(x.pr)return gow(x.o,x.d,x.dep);return gfl([[x.o,x.d,x.dep],[x.d,x.o,x.ret]])}
-const avia=x=>'https://www.aviasales.com/search/'+x.o+dm(x.dep)+x.d+dm(x.ret)+D.adults+(NK||'')+avc();
+function skyow(o,d,day){if(isRU({o:o,d:d}))return tripL([[o,d,day]]);let u='https://www.skyscanner.ae/transport/flights/'+o.toLowerCase()+'/'+d.toLowerCase()+'/'+ymd6(day)+'/?adultsv2='+D.adults+'&cabinclass=economy&rtn=0';if(NK)u+='&childrenv2='+encodeURIComponent(D.child_ages.join('|'));return u+skc()}
+const RUS=new Set('MOW SVO DME VKO ZIA LED KZN AER SVX OVB UFA KUF VOG MRV KRR ROV MCX GRV KGD KJA IKT VVO KHV CEK GOJ PEE TJM OMS'.split(' ')),isRU=x=>RUS.has(x.o)||RUS.has(x.d);
+function goog(x){if(isRU(x))return tripL(x.pr?[[x.o,x.d,x.dep]]:[[x.o,x.d,x.dep],[x.d,x.o,x.ret]]);if(x.lu)return x.lu;if(x.pr)return gow(x.o,x.d,x.dep);return gfl([[x.o,x.d,x.dep],[x.d,x.o,x.ret]])}
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||3200)}
 const hist=k=>D.history[k]||[];
 function trend(k){const h=hist(k);if(h.length<2)return null;const a=h[h.length-2][1],b=h[h.length-1][1],lo=Math.min.apply(null,h.map(e=>e[1]));return{pct:(b-a)/a*100,low:b<=lo&&h.length>2}}
@@ -1875,7 +1903,7 @@ function pass(x,noExtra){const m=D.dests[x.k],r=R();if(!m)return false;
  if(F.q){const q=F.q.toLowerCase();if((m.city+' '+m.country+' '+x.o+' '+x.d+' '+an(x.al)).toLowerCase().indexOf(q)<0)return false}
  return true}
 function rowsFor(list){const by={};list.forEach(x=>{(by[x.k]=by[x.k]||[]).push(x)});
- return Object.keys(by).map(k=>{const l=by[k].sort(byK);return{k:k,l:l,b:l[0],tr:trend(k)}}).sort((a,b)=>byK(a.b,b.b))}
+ return Object.keys(by).map(k=>{const l=by[k].sort(frK);return{k:k,l:l,b:l[0],tr:trend(k)}}).sort((a,b)=>byK(a.b,b.b))}
 function nActive(){const d=defF(),r=R();let n=0;if(r.weekdays.length!==7)n++;if(r.min_days!==DR.min_days||r.max_days!==DR.max_days)n++;if(r.direct_only||r.max_layover_hours!==DR.max_layover_hours)n++;
  if(r.hide_low_cost||r.hidden_airlines.length)n++;if(F.tiers.length!==d.tiers.length)n++;if(F.month)n++;if(F.q)n++;if(F.maxPrice)n++;if(F.below)n++;if(F.showHidden)n++;return n}
 function saveF(){LS.set('fft3-filters',F)}
@@ -1952,14 +1980,14 @@ function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),
  if(b.ll)bd+='<span class="b">Google: '+esc(b.ll)+'</span>';if(hid)bd+='<span class="b">hidden</span>';
  const pb=pref?null:r.l.find(x=>PREF.indexOf(x.wd)>=0);
  const ns=b.so+b.sb?r.l.find(x=>!(x.so+x.sb)):null;
- const alts=r.l.slice(1,9).map(a=>'<div class="alt"><span>'+(PREF.indexOf(a.wd)>=0?'\u2b50':'')+WD[a.wd]+' '+fd(a.dep)+' \u2192 '+fd(a.ret)+' \u00b7 '+a.days+'d \u00b7 '+(a.so+a.sb?'1 stop':'direct')+(a.pr?' \u00b7 \u2702\ufe0f':'')+(HASG?' \u00b7 '+esc(sellers(a)):'')+(a.sv?' \u00b7 \u26a1':'')+(w?' \u00b7 '+esc(a.o)+'\u2192'+esc(a.d):'')+'</span><a href="'+esc(goog(a))+'" target="_blank" rel="noopener">'+fmt(val(a))+'</a></div>').join('');
+ const alts=r.l.slice(1,9).map(a=>'<div class="alt"><span>'+(PREF.indexOf(a.wd)>=0?'\u2b50':'')+WD[a.wd]+' '+fd(a.dep)+' \u2192 '+fd(a.ret)+' \u00b7 '+a.days+'d \u00b7 '+(a.so+a.sb?'1 stop':'direct')+agC(a)+(a.pr?' \u00b7 \u2702\ufe0f':'')+(HASG?' \u00b7 '+esc(sellers(a)):'')+(a.sv?' \u00b7 \u26a1':'')+(w?' \u00b7 '+esc(a.o)+'\u2192'+esc(a.d):'')+'</span><a href="'+esc(goog(a))+'" target="_blank" rel="noopener">'+fmt(val(a))+'</a></div>').join('');
  const hp=hpts(k,1),lp=hpts(k,2);
  const ic=(D.deals&&D.deals[k]?'\uD83D\uDD25':'')+(pref?'\u2b50':'')+(b.pr?'\u2702\ufe0f':'')+(b.sv?'\u26a1':'')+(schoolFit(b.dep,b.ret)?'\uD83C\uDF92':'')+(holIn(b.dep,b.ret,hcc(k)).length?'\uD83C\uDF89':'');
  return'<details class="card rowc'+(h?' hit':isNear(k)&&!w?' dim':'')+'" data-k="c:'+esc(ok)+'"'+(OPEN.has('c:'+ok)?' open':'')+'><summary><div class="l1"><span class="city">'+title+(ic?' <span class="ic">'+ic+'</span>':'')+'</span>'+vTag(k)+'<span class="price">'+fmt(val(b))+'</span></div>'
- +'<div class="l2"><span>'+esc(b.o)+'\u2192'+esc(b.d)+' \u00b7 '+WD[b.wd]+' '+fd(b.dep)+' \u2013 '+fd(b.ret)+' \u00b7 '+b.days+'d \u00b7 '+(b.so+b.sb?(Math.max(b.so,b.sb)>1?Math.max(b.so,b.sb)+' stops':'1 stop'):'direct')+'</span><span class="'+(h?'ok':'')+'">'+(b.lp?'LIVE':h?'\u2713<i> in budget</i>':fmt(dv(fam(b)-lim))+' over')+'</span></div></summary>'
- +'<div class="cbody"><div class="meta"><b>'+esc(b.o)+' \u2192 '+esc(b.d)+'</b>'+(b.pr&&(b.pr[0]!==b.d||b.pr[1]!==b.o)?' \u00b7 back <b>'+esc(b.pr[0])+' \u2192 '+esc(b.pr[1])+'</b>':'')+' \u00b7 '+WD[b.wd]+' '+fdy(b.dep)+' \u2192 '+WD[wdOf(b.ret)]+' '+fdy(b.ret)+' \u00b7 '+b.days+' days</div>'
+ +'<div class="l2"><span>'+esc(b.o)+'\u2192'+esc(b.d)+' \u00b7 '+WD[b.wd]+' '+fd(b.dep)+' \u2013 '+fd(b.ret)+' \u00b7 '+b.days+'d \u00b7 '+(b.so+b.sb?(Math.max(b.so,b.sb)>1?Math.max(b.so,b.sb)+' stops':'1 stop'):'direct')+'</span><span class="'+(h?'ok':'')+'">'+(b.lp?'LIVE':(h?'\u2713 ':'')+(agT(b)||(h?'in budget':fmt(dv(fam(b)-lim))+' over')))+'</span></div></summary>'
+ +'<div class="cbody"><div class="meta"><b>'+esc(b.o)+' \u2192 '+esc(b.d)+'</b>'+(b.pr&&(b.pr[0]!==b.d||b.pr[1]!==b.o)?' \u00b7 back <b>'+esc(b.pr[0])+' \u2192 '+esc(b.pr[1])+'</b>':'')+' \u00b7 '+WD[b.wd]+' '+fdy(b.dep)+' \u2192 '+WD[wdOf(b.ret)]+' '+fdy(b.ret)+' \u00b7 '+b.days+' days'+(h?'':' \u00b7 '+fmt(dv(fam(b)-lim))+' over your limit')+'</div>'
  +'<div class="meta">'+stopsTxt(b)+(b.la?' \u00b7 '+esc(b.la):(b.al?' \u00b7 '+esc(an(b.al)):''))+(b.ly?' \u00b7 via '+esc(b.ly):'')+' \u00b7 '+(b.lp?'<span class="live">LIVE</span> ':'est. ')+unit()+'</div>'+timesTxt(b)
- +(HASG&&!b.lp?'<div class="meta">Price seen at <b>'+esc(sellers(b))+'</b>'+(/^trip\.com$/i.test(b.g)?' \u00b7 on Trip.com tap <b>Cheapest</b>'+(b.pr?'':' and look for '+esc(an(b.al))+(b.f&&b.f[0]?' at '+esc(b.f[0][1]):'')+', about '+fmt(adult(b))+' each')+' (its list usually shows the price per person)':'')+(!S.true_cost&&bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)?' \u00b7 \uD83E\uDDF3 checked bags about '+fmt((S.mode==='adult'?1:PAX)*(bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)))+' extra':'')+'</div>':'')
+ +(HASG&&!b.lp?'<div class="meta">Price seen <b>'+(b.at?agS(b)+'</b> at <b>':'at ')+esc(sellers(b))+'</b>'+(ag(b)>2?' (may have changed)':'')+(/^trip\.com$/i.test(b.g)?' \u00b7 on Trip.com tap <b>Cheapest</b>'+(b.pr?'':' and look for '+esc(an(b.al))+(b.f&&b.f[0]?' at '+esc(b.f[0][1]):'')+', about '+fmt(adult(b))+' each')+' (its list usually shows the price per person)':'')+(!S.true_cost&&bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)?' \u00b7 \uD83E\uDDF3 checked bags about '+fmt((S.mode==='adult'?1:PAX)*(bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)))+' extra':'')+'</div>':'')
  +'<div class="badges">'+bd+'</div>'+(D.deals&&D.deals[k]?'<div class="prefalt" style="color:#e11d48">'+esc(D.deals[k])+'</div>':'')
  +(pb?'<div class="prefalt">\u2b50 Best on '+PREF.map(i=>WD[i]).join('/')+': <a href="'+esc(goog(pb))+'" target="_blank" rel="noopener">'+fmt(val(pb))+' \u00b7 '+WD[pb.wd]+' '+fd(pb.dep)+' \u2192 '+fd(pb.ret)+'</a> (+'+fmt(val(pb)-val(b))+')</div>':'')
  +(ns?'<div class="prefalt" style="color:var(--acc)">\u2708\ufe0f Nonstop: <a style="color:var(--acc)" href="'+esc(ns.pr?gow(ns.o,ns.d,ns.dep):goog(ns))+'" target="_blank" rel="noopener">'+fmt(val(ns))+' \u00b7 '+WD[ns.wd]+' '+fd(ns.dep)+' \u2192 '+fd(ns.ret)+'</a> (+'+fmt(val(ns)-val(b))+')'+(ns.pr?' \u00b7 \u2702\ufe0f 2 one-ways':'')+'</div>':'')
@@ -2027,7 +2055,7 @@ function calHtml(spec){const days=calDays(spec),ks=Object.keys(days).sort();if(!
  return h+'</div><div class="legend"><span><span class="dot" style="background:rgba(16,160,80,.55)"></span>cheapest</span><span><span class="dot" style="background:rgba(220,50,50,.5)"></span>priciest</span><span>\u25A2 green ring = under budget</span><span>\uD83C\uDF92 purple bar = school break</span><span><b style="color:#be185d">pink day</b> = public holiday</span><span>\u2702 = 2 one-way tickets</span><span>Swipe for more months \u00b7 tap a day to book</span></div>'}
 function fillCals(){document.querySelectorAll('details.more[open] .calw:not(.done)').forEach(el=>{el.classList.add('done');el.innerHTML=calHtml(el.dataset.ck)})}
 function renderList(){
- const W=S.watch.map((w,i)=>{const l=OFF.filter(x=>inW(x,w)&&pass(x)).sort(byK);return{w:w,i:i,l:l,b:l[0],tr:l[0]?trend(l[0].k):null}})
+ const W=S.watch.map((w,i)=>{const l=OFF.filter(x=>inW(x,w)&&pass(x)).sort(frK);return{w:w,i:i,l:l,b:l[0],tr:l[0]?trend(l[0].k):null}})
   .sort((a,b)=>(a.b?fam(a.b):9e9)-(b.b?fam(b.b):9e9));
  const WK={};OFF.forEach(x=>{if(anyW(x))WK[x.k]=1});const inFav=k=>!!WK[k]||fav(k),rest=OFF.filter(x=>!inFav(x.k)&&pass(x)&&(F.showHidden||S.hidden.indexOf(x.k)<0)&&F.tiers.indexOf((D.dests[x.k]||{}).tier)>=0);
  let rows=rowsFor(rest);const isH=k=>(D.dests[k]||{}).tier==='hard',vh=rows.filter(r=>isH(r.k)&&hit(r.k,r.b));rows=rows.filter(r=>!isH(r.k));if(F.below)rows=rows.filter(r=>hit(r.k,r.b));
@@ -2202,7 +2230,7 @@ function renderSettings(){const r=R(),where=SRV?'Connected to the tracker on thi
  +'<div class="muted small" style="margin-top:8px">Token: GitHub \u2192 Settings \u2192 Developer settings \u2192 Fine-grained tokens \u2192 only this repository \u2192 <b>Contents: Read and write</b> + <b>Actions: Read and write</b>. Stored only in this browser.</div></div>'
  +'<h2>Backup</h2><div class="panel"><label class="lbl">Your settings</label><textarea readonly>'+esc(JSON.stringify(exportS(),null,1))+'</textarea>'
  +'<div class="inl"><button class="btn" data-act="copy">Copy</button></div><label class="lbl" style="margin-top:10px;display:block">Import settings</label><textarea id="imp" placeholder="Paste settings JSON"></textarea><div class="inl"><button class="btn" data-act="import">Import</button><button class="btn ghost" data-act="resetAll">Reset this browser</button></div></div>'
- +'<h2>About</h2><div class="panel small"><b>'+esc(D.credit)+'</b><div class="muted" style="margin-top:6px">Data: '+OFF.length+' fares \u00b7 '+Object.keys(D.dests).length+' destinations \u00b7 '+D.scan_months+' months scanned \u00b7 generated '+esc(D.generated||'')+'. Sources: Travelpayouts cached fares (estimates) + SerpApi Google Flights live checks.</div></div>'}
+ +'<h2>About</h2><div class="panel small"><b>'+esc(D.credit)+'</b><div class="muted" style="margin-top:6px">Data: '+OFF.length+' fares \u00b7 '+Object.keys(D.dests).length+' destinations \u00b7 '+D.scan_months+' months scanned \u00b7 generated '+esc(D.generated||'')+'. Sources: fares other people found in the last 7 days (Travelpayouts), only from well-known sites and airlines + SerpApi Google Flights live checks.</div></div>'}
 
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 const b64=s=>btoa(unescape(encodeURIComponent(s)));
@@ -2316,38 +2344,41 @@ async function loadHotels(){try{const r=await fetch('hotels.json',{cache:'no-sto
 const cAge=()=>{const v=LS.get('fft-cage','');return v===''?D.child_ages[0]:+v};
 const HK={br:['\uD83C\uDFD6\uFE0F','Beach resort'],bh:['\uD83C\uDFD6\uFE0F','Beach hotel'],nb:['\uD83C\uDF0A','Near the beach'],dr:['\uD83C\uDFDC\uFE0F','Desert resort'],r:['\uD83C\uDF34','Resort'],c:['\uD83C\uDFD9\uFE0F','City hotel']};
 const inKind=h=>!HF.kind||(HF.kind==='beach'?['br','bh','nb']:HF.kind==='desert'?['dr']:['br','dr','r']).indexOf(h.g)>=0;
-/* Google link: Google's own page of that hotel, 1 night from d, 2 adults + the child. By name, Google often says "No results" on phones, so a hotel without an id opens on Google Maps. */
-const gTs=d=>{const vi=n=>{const o=[];while(n>127){o.push(n&127|128);n>>=7}o.push(n);return o},V=(f,n)=>vi(f<<3).concat(vi(n)),L=(f,b)=>vi(f<<3|2).concat(vi(b.length),b),D8=x=>{const p=x.split('-');return V(1,+p[0]).concat(V(2,+p[1]),V(3,+p[2]))};let oc=[];
- for(let i=0;i<D.adults;i++)oc=oc.concat(L(1,V(1,3)));for(let i=0;i<NK;i++)oc=oc.concat(L(1,V(1,2).concat(V(2,cAge()))));
- return b64u(new Uint8Array(V(1,1).concat(L(2,oc.concat(V(2,0))),L(3,L(1,L(2,[])).concat(L(2,L(2,L(1,D8(d)).concat(L(2,D8(addD(d,1))),V(3,1))).concat(L(6,V(2,0)))))))))};
-const hUrl=(h,d)=>h.gi?'https://www.google.com/travel/hotels/entity/'+encodeURIComponent(h.gi)+'?hl=en&gl=ae&curr='+CUR+(d?'&ts='+gTs(d):''):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(h.n+(h.a&&h.a!=='Other'&&h.n.indexOf(h.a)<0?' '+h.a:''));
-const hBk=(h,d)=>'https://www.booking.com/hotel/ae/'+encodeURIComponent(h.bk)+'.html?checkin='+d+'&checkout='+addD(d,1)+'&group_adults='+D.adults+'&no_rooms=1&group_children='+NK+kids().map(a=>'&age='+a).join('')+'&selected_currency='+CUR;
-const isFri=o=>dd(o[0]).getDay()===5,hOff=k=>((HD.hotels[k]||{}).o||[]).filter(o=>o[0]>=HD._t).sort((a,b)=>(HF.fri?isFri(b)-isFri(a):0)||a[1]-b[1]);
+/* Google link: Google's own price page of that hotel, 1 night from d, for 2 adults, or with the child for breakfast prices. By name, Google often says "No results" on phones, so a hotel without an id opens on Google Maps. */
+const gTs=(d,kid)=>{const vi=n=>{const o=[];while(n>127){o.push(n&127|128);n>>=7}o.push(n);return o},V=(f,n)=>vi(f<<3).concat(vi(n)),L=(f,b)=>vi(f<<3|2).concat(vi(b.length),b),D8=x=>{const p=x.split('-');return V(1,+p[0]).concat(V(2,+p[1]),V(3,+p[2]))};let oc=[];
+ for(let i=0;i<D.adults;i++)oc=oc.concat(L(1,V(1,3)));for(let i=0;kid&&i<NK;i++)oc=oc.concat(L(1,V(1,2).concat(V(2,cAge()))));
+ return b64u(new Uint8Array(V(1,1).concat(L(2,oc.concat(V(2,0))),L(3,L(1,L(2,[])).concat(L(2,L(2,L(1,D8(d)).concat(L(2,D8(addD(d,1))),V(3,1))).concat(L(6,V(2,0)))))),L(5,L(1,L(7,Array.from(CUR,c=>c.charCodeAt(0)))).concat(L(3,[]))))))};
+const hUrl=(h,d,kid)=>h.gi?'https://www.google.com/travel/hotels/entity/'+encodeURIComponent(h.gi)+'/prices?hl=en&gl=ae&curr='+CUR+(d?'&ts='+gTs(d,kid):''):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(h.n+(h.a&&h.a!=='Other'&&h.n.indexOf(h.a)<0?' '+h.a:''));
+const hBk=(h,d)=>'https://www.booking.com/hotel/ae/'+encodeURIComponent(h.bk)+'.html?checkin='+d+'&checkout='+addD(d,1)+'&group_adults='+D.adults+'&no_rooms=1&group_children=0&selected_currency='+CUR;
+const isFri=o=>dd(o[0]).getDay()===5,hOff=k=>((HD.hotels[k]||{}).o||[]).filter(o=>o[0]>=HD._t).sort((a,b)=>(HF.fri?isFri(b)-isFri(a):0)||(a[5]||0)-(b[5]||0)||a[1]-b[1]);
+const hIn=(h,o,t)=>o[1]<=t&&(!o[5]||!h.gi);/* an estimate never counts as in budget, unless the hotel has no Google page to check */
 const night=d=>dd(d).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});
+const hB=k=>hOff(k).filter(o=>o[6]).sort((a,b)=>a[6][0]-b[6][0])[0],ap=o=>(o[5]?'\u2248 ':'')+fmt(o[1]);
+function hMeal(b){return'<div class="meta">\uD83C\uDF73 '+(b[6]?'With breakfast for '+PAX+': <b>'+fmt(b[6][0])+'</b> ('+esc(b[6][1])+')':b[7]?'With breakfast: <b>'+fmt(b[7][0])+'</b> for '+D.adults+' adults ('+esc(b[7][1])+'); no price for '+PAX+' shown':b[9]?'No breakfast price shown by the well-known sites':'Breakfast price not checked yet for this night')+(b[8]?'<br>\uD83D\uDC67 If the hotel counts your child: '+fmt(b[8][0])+' for '+PAX+', no breakfast ('+esc(b[8][1])+')':'')+'</div>'}
 function hCard(k,f){const h=HN()[k]||{k:k,n:(f||{}).n||k,a:'',b:0,r:0,c:0,u:''},O=hOff(k),s=HS(),i=f?s.fav.findIndex(x=>x.k===f.k&&x.n===f.n):-1,t=(f&&+f.t)||+s.budget;
  const title=esc(h.n)+' <span class="muted">'+esc(h.a)+'</span>';const kd=HK[h.g];
  if(!O.length)return'<div class="card nodata"><div class="row"><div><div class="city">'+title+'</div><div class="meta">'+(k?'No price found yet: checked at every scan.':'Not in the price list under this name: search for it above and add it again.')+'</div></div><button class="btn sm danger" data-act="hrm" data-i="'+i+'">Remove</button></div></div>';
- const b=O[0],hit=b[1]<=t,alt=hit?null:O.find(o=>o[1]<=t),st=alt?night(alt[0])+': '+fmt(alt[1]):hit?(f&&+f.t?'under your target':'in budget'):!(f&&+f.t)&&b[1]<=s.bf?'OK if breakfast is included':fmt(b[1]-t)+' over',id='h:'+k,H=(HD.hotels[k]||{}).h||[];
- return'<details class="card rowc'+(hit?' hit':'')+'" data-k="'+esc(id)+'"'+(OPEN.has(id)?' open':'')+'><summary><div class="l1"><span class="city">'+title+'</span><span class="price">'+fmt(b[1])+'</span></div><div class="l2"><span>'+(kd?kd[0]+' '+kd[1]+' \u00b7 ':'')+(h.r?'\u2605 '+h.r+' \u00b7 ':'')+night(b[0])+'</span><span'+(hit||alt?' class="ok"':'')+'>'+st+'</span></div></summary><div class="cbody"><div class="meta">1 night, 2 adults'+(h.c?' \u00b7 '+h.c.toLocaleString('en-US')+' reviews':'')+' \u00b7 '+b[3].map(x=>esc(x[0])+' '+fmt(x[1])).join(' \u00b7 ')+'</div>'
- +'<div class="links"><a class="bk pri" target="_blank" rel="noopener" href="'+esc(hUrl(h,b[0]))+'">'+(h.gi?'All prices: '+night(b[0])+', family of '+PAX:'Find on Google Maps')+'</a>'+(h.bk?'<a class="bk" target="_blank" rel="noopener" href="'+esc(hBk(h,b[0]))+'">Booking.com page</a>':'')+(h.u?'<a class="bk min" target="_blank" rel="noopener" href="https://www.tripadvisor.com/Hotel_Review-'+esc(h.u)+'">Reviews</a>':'')+'</div>'
+ const b=O[0],hit=hIn(h,b,t),alt=hit?null:O.find(o=>hIn(h,o,t)),mb=hB(k),mok=!!mb&&mb[6][0]<=s.bf,st=alt?night(alt[0])+': '+ap(alt):hit?(f&&+f.t?'under your target':'in budget'):mok?'\uD83C\uDF73 '+fmt(mb[6][0])+' with breakfast for '+PAX:b[1]<=t?'maybe in budget, checking':fmt(b[1]-t)+' over',id='h:'+k,H=(HD.hotels[k]||{}).h||[];
+ return'<details class="card rowc'+(hit?' hit':'')+'" data-k="'+esc(id)+'"'+(OPEN.has(id)?' open':'')+'><summary><div class="l1"><span class="city">'+title+'</span><span class="price">'+ap(b)+'</span></div><div class="l2"><span>'+(kd?kd[0]+' '+kd[1]+' \u00b7 ':'')+(h.r?'\u2605 '+h.r+' \u00b7 ':'')+night(b[0])+'</span><span'+(hit||alt||mok?' class="ok"':'')+'>'+st+'</span></div></summary><div class="cbody"><div class="meta">'+(b[5]?'\u2248 Estimated total with taxes':'\u2705 Total with taxes & fees')+', 1 night, '+D.adults+' adults, no breakfast \u00b7 checked '+fd(b[4])+(h.c?' \u00b7 '+h.c.toLocaleString('en-US')+' reviews':'')+'<br>'+b[3].map(x=>esc(x[0])+' '+(x[2]?'\u2248 ':'')+fmt(x[1])).join(' \u00b7 ')+'</div>'+hMeal(b)
+ +'<div class="links"><a class="bk pri" target="_blank" rel="noopener" href="'+esc(hUrl(h,b[0]))+'">'+(h.gi?'No breakfast: '+night(b[0])+', '+D.adults+' adults':'Find on Google Maps')+'</a>'+(h.gi?'<a class="bk" target="_blank" rel="noopener" href="'+esc(hUrl(h,(b[6]||!mb?b:mb)[0],1))+'">With breakfast: '+night((b[6]||!mb?b:mb)[0])+', '+PAX+' of you</a>':'')+(h.bk?'<a class="bk" target="_blank" rel="noopener" href="'+esc(hBk(h,b[0]))+'">Booking.com page</a>':'')+(h.u?'<a class="bk min" target="_blank" rel="noopener" href="https://www.tripadvisor.com/Hotel_Review-'+esc(h.u)+'">Reviews</a>':'')+'</div>'
  +(H.length>1?chart([{pts:H.map(e=>[Date.parse(e[0]+'T12:00:00'),e[1]]),color:'#1f9e89'}],{mini:1}):'')
- +O.slice(1).filter(isFri).slice(0,5).concat(O.slice(1).filter(o=>!isFri(o)).slice(0,3)).map(o=>'<div class="alt"><a target="_blank" rel="noopener" href="'+esc(hUrl(h,o[0]))+'">'+night(o[0])+'</a><span>'+fmt(o[1])+' <span class="muted">'+esc(o[2])+'</span></span></div>').join('')
+ +O.slice(1).filter(isFri).slice(0,5).concat(O.slice(1).filter(o=>!isFri(o)).slice(0,3)).map(o=>'<div class="alt"><a target="_blank" rel="noopener" href="'+esc(hUrl(h,o[0]))+'">'+night(o[0])+'</a><span>'+ap(o)+' <span class="muted">'+esc(o[2])+(o[6]?' \u00b7 \uD83C\uDF73 '+fmt(o[6][0]):'')+'</span></span></div>').join('')
  +(f?'<div class="inl"><label class="lbl">Target per night</label><input type="number" inputmode="numeric" data-act="htgt" data-i="'+i+'" placeholder="'+Math.round(cx(+s.budget))+'" value="'+(+f.t?Math.round(cx(+f.t)):'')+'"><button class="btn sm danger" data-act="hrm" data-i="'+i+'">Remove \u2b50</button></div>':'<div class="inl"><button class="btn sm" data-act="hadd" data-k="'+esc(k)+'">\u2b50 Add to favourites</button></div>')+'</div></details>'}
 function hSearch(){const q=HQ.trim();if(!q)return'';const m=q.match(/(g\d+)-(d\d+)(?:-Reviews-([^-.?]+))?/),N=Object.values(HN());let L;
  if(m){L=N.filter(h=>h.k.endsWith('-'+m[2]));if(!L.length)L=[{k:m[1]+'-'+m[2],n:(m[3]||'Hotel '+m[2]).replace(/_/g,' '),a:'Other',b:0,r:0}]}
  else{const w=q.toLowerCase().split(/\s+/);L=N.filter(h=>w.every(x=>(h.n+' '+h.a).toLowerCase().indexOf(x)>=0)).sort((a,b)=>((hOff(a.k)[0]||[0,9e9])[1]-(hOff(b.k)[0]||[0,9e9])[1])||b.c-a.c)}
- const fav=HS().fav;return'<div class="panel sres">'+(L.length?L.slice(0,12).map(h=>{const o=hOff(h.k)[0],on=fav.some(f=>f.k===h.k);return'<div class="alt"><span>'+esc(h.n)+' <span class="muted">'+esc(h.a)+(h.r?' \u2605 '+h.r:'')+(o?' \u00b7 '+fmt(o[1])+' '+night(o[0]):'')+'</span></span>'+(on?'<span class="ok">\u2b50 added</span>':'<button class="btn sm" data-act="hadd" data-k="'+esc(h.k)+'" data-n="'+esc(h.n)+'">\u2b50 Add</button>')+'</div>'}).join('')+(L.length>12?'<div class="muted small">'+(L.length-12)+' more: type more letters.</div>':''):'<div class="muted small">Not found. Paste the hotel\u2019s Tripadvisor link here to add any hotel, in any country.</div>')+'</div>'}
+ const fav=HS().fav;return'<div class="panel sres">'+(L.length?L.slice(0,12).map(h=>{const o=hOff(h.k)[0],on=fav.some(f=>f.k===h.k);return'<div class="alt"><span>'+esc(h.n)+' <span class="muted">'+esc(h.a)+(h.r?' \u2605 '+h.r:'')+(o?' \u00b7 '+ap(o)+' '+night(o[0]):'')+'</span></span>'+(on?'<span class="ok">\u2b50 added</span>':'<button class="btn sm" data-act="hadd" data-k="'+esc(h.k)+'" data-n="'+esc(h.n)+'">\u2b50 Add</button>')+'</div>'}).join('')+(L.length>12?'<div class="muted small">'+(L.length-12)+' more: type more letters.</div>':''):'<div class="muted small">Not found. Paste the hotel\u2019s Tripadvisor link here to add any hotel, in any country.</div>')+'</div>'}
 function hSec(id,icon,name,note,L){if(!L.length)return'';const n=HMORE[id]?L.length:8;return'<h2 class="sec"><span>'+icon+' '+name+'</span><span class="muted small">'+note+'</span></h2>'+L.slice(0,n).map(k=>hCard(k)).join('')+(L.length>8?'<button class="btn ghost morebtn" data-act="hmore" data-v="'+id+'">'+(HMORE[id]?'Show fewer':'Show all '+L.length)+'</button>':'')}
 function hList(all){const el=$('#hlist');if(!el)return;if(!HD){el.innerHTML='<div class="empty">'+(HERR||'Loading hotels\u2026')+'</div>';return}
- HD._t=new Date(Date.now()+4*36e5).toISOString().slice(0,10);const s=HS(),fk=s.fav.map(f=>f.k),N=HN(),p=k=>(hOff(k)[0]||[0,9e9])[1];
+ HD._t=new Date(Date.now()+4*36e5).toISOString().slice(0,10);const s=HS(),fk=s.fav.map(f=>f.k),N=HN(),p=k=>(hOff(k)[0]||[0,9e9])[1],inB=k=>{const o=hOff(k)[0];return!!o&&hIn(N[k],o,s.budget)};
  if(all){updTop();$('#hset').innerHTML=hSet()}
  $('#hres').innerHTML=hSearch();
  const L=Object.keys(HD.hotels).filter(k=>fk.indexOf(k)<0&&N[k]&&hOff(k).length&&inKind(N[k])&&(!HF.area||N[k].a===HF.area)).sort((a,b)=>p(a)-p(b));
- const F1=s.fav.slice().sort((a,b)=>p(a.k)-p(b.k)),top=L.filter(k=>p(k)<=s.budget),bf=L.filter(k=>p(k)>s.budget&&p(k)<=s.bf),hi=L.filter(k=>p(k)>s.bf&&p(k)>s.budget);
+ const F1=s.fav.slice().sort((a,b)=>p(a.k)-p(b.k)),top=L.filter(inB),mealOk=k=>{const m=hB(k);return!!m&&m[6][0]<=s.bf},bf=L.filter(k=>!inB(k)&&mealOk(k)),hi=L.filter(k=>!inB(k)&&!mealOk(k));
  el.innerHTML='<h2 class="sec"><span>\u2b50 Favourite hotels</span><span class="muted small">cheapest Friday first</span></h2>'+(F1.map(f=>hCard(f.k,f)).join('')||'<div class="empty">None yet: search above and tap \u2b50 Add.</div>')
  +(top.length?'<div class="best">'+hSec('t','\uD83C\uDFC6','In budget',fmt(s.budget)+' or less a night',top)+'</div>':'<h2 class="sec"><span>\uD83C\uDFC6 In budget</span></h2><div class="empty">Nothing at '+fmt(s.budget)+' or less right now'+(HF.kind||HF.area?' with these filters':'')+'.</div>')
- +hSec('b','\uD83C\uDF73','Good if breakfast is included','up to '+fmt(s.bf),bf)+hSec('w','\uD83C\uDFD6\uFE0F','Beach hotels & resorts','up to '+fmt(HD.rmax||HD.max),hi.filter(k=>/^b[rh]$/.test(N[k].g)))+hSec('r','\uD83C\uDFDC\uFE0F','Desert & other resorts','up to '+fmt(HD.rmax||HD.max),hi.filter(k=>/^d?r$/.test(N[k].g)))+hSec('c','\uD83C\uDFD9\uFE0F','Other good deals','up to '+fmt(HD.max),hi.filter(k=>/^(c|nb)$/.test(N[k].g)))
- +'<div class="note">Prices are the lowest found for 1 room, 2 adults, 1 night, Friday check-in first. They do not say if breakfast, taxes or your child are included: tap a hotel, then All prices opens it on Google Hotels for your date and family. If Google shows no price, open the Booking.com page and pick the date there. Only well-known booking sites count, and a price is shown only when at least 3 sites ask about the same. Beach, resort and desert labels come from the name and map position, so check the photos.</div>'}
+ +hSec('b','\uD83C\uDF73','In budget with breakfast for '+PAX,'up to '+fmt(s.bf),bf)+hSec('w','\uD83C\uDFD6\uFE0F','Beach hotels & resorts','up to '+fmt(HD.rmax||HD.max),hi.filter(k=>/^b[rh]$/.test(N[k].g)))+hSec('r','\uD83C\uDFDC\uFE0F','Desert & other resorts','up to '+fmt(HD.rmax||HD.max),hi.filter(k=>/^d?r$/.test(N[k].g)))+hSec('c','\uD83C\uDFD9\uFE0F','Other good deals','up to '+fmt(HD.max),hi.filter(k=>/^(c|nb)$/.test(N[k].g)))
+ +'<div class="note">Prices are totals with taxes and fees for 1 room and 1 night, Friday check-in first: without breakfast for 2 adults, with breakfast for the '+PAX+' of you. \u2705 was read on Google for that night; \u2248 is an estimate (rate + usual taxes) until it is checked. Dubai hotels may also collect a small tourism fee at the desk. Only well-known booking sites and the hotel\u2019s own site count. Beach, resort and desert labels come from the name and map position, so check the photos.</div>'}
 function hSet(){const s=HS();return'<div class="grid"><div class="ctl"><label>Max per night ('+SYM()+')</label><input type="number" inputmode="numeric" data-act="hbud" value="'+Math.round(cx(+s.budget))+'"></div><div class="ctl"><label>Max with breakfast</label><input type="number" inputmode="numeric" data-act="hbf" value="'+Math.round(cx(+s.bf))+'"></div><div class="ctl full"><label>Child\u2019s age, for the booking links (stays on this phone)</label><input type="number" inputmode="numeric" min="0" max="17" data-act="hage" value="'+esc(LS.get('fft-cage',''))+'" placeholder="Enter age"></div></div>'}
 function renderHotels(){const A=['Dubai','Sharjah','Ajman','Ras Al Khaimah','Khorfakkan','Fujairah','Abu Dhabi','Al Ain','Umm Al Quwain'];
  $('#body').innerHTML='<div class="panel sbar"><div class="srow"><div class="sside"><input type="search" id="hq" value="'+esc(HQ)+'" placeholder="Hotel, city or Tripadvisor link" autocapitalize="off" autocorrect="off" aria-label="Search hotels"></div></div></div>'
@@ -2606,7 +2637,7 @@ def short_trip_time(o):
 
 def pick_fare(lst, settings, limit):
     """Cheapest comfortable fare within the limit; the nonstop one if it costs only a little more."""
-    ok = [x for x in lst if known_offer(x) and short_trip_time(x) and cost_for_budget(x, settings) <= limit]
+    ok = [x for x in lst if known_offer(x) and is_fresh(x) and short_trip_time(x) and cost_for_budget(x, settings) <= limit]
     if not ok:
         return None
     best = min(ok, key=lambda x: cost_for_budget(x, settings))
@@ -2680,7 +2711,7 @@ def daily_summary(by_dest, settings, hotels, url=None):
     for w in watch:
         L = [x for lst in by_dest.values() for x in lst if in_watch(x, [w])]
         if L:
-            o = min(L, key=cost)
+            o = min([x for x in L if is_fresh(x)] or L, key=cost)
             if not any(o is t for t in top[:3]):
                 prio.append((cost(o), "%s\u2192%s" % (w["from"], w["to"])))
     if by_dest:
@@ -2695,14 +2726,14 @@ def daily_summary(by_dest, settings, hotels, url=None):
     best = []
     for k, h in H.items():
         o = min((x for x in h.get("o") or [] if x[0] > str(today_gst())),  # Friday check-in first
-                key=lambda x: (dt.date.fromisoformat(x[0]).weekday() != 4, x[1]), default=None)
+                key=lambda x: (dt.date.fromisoformat(x[0]).weekday() != 4, len(x) > 5 and x[5], x[1]), default=None)
         if o:
-            best.append((o[1], names.get(k, "Hotel"), o[0], k in fav))
+            best.append((o[1], names.get(k, "Hotel"), o[0], k in fav, len(o) > 5 and bool(o[5])))
     best.sort()
-    inb = [x for x in best if x[0] <= (hs.get("budget") or 150) and not x[3]][:2]
+    inb = [x for x in best if x[0] <= (hs.get("budget") or 150) and not x[3] and not x[4]][:2]
     for icon, L in (("\U0001F3E8", inb), ("\U0001F3E8\u2b50", [x for x in best if x[3]][:3])):
         if L:
-            lines.append(icon + " " + " \u00b7 ".join("%s %s (%s)" % (n[:26].strip(), n0(p), day(d)) for p, n, d, _ in L))
+            lines.append(icon + " " + " \u00b7 ".join("%s %s%s (%s)" % (n[:26].strip(), "~" if e else "", n0(p), day(d)) for p, n, d, _, e in L))
     if not lines or (not top and not prio and not best):
         return None
     return {"title": "\u2600\ufe0f Today's best prices (%s)" % CONFIG["currency"], "body": "\n".join(lines),
@@ -2907,24 +2938,22 @@ def paths(args):
     }
 
 
-def fetch_all(calls, token, demo, ow, log=print):
-    """calls: [(kind, job, month)], kind 'rt' (round trips) | 'out' | 'in' (one-way legs).
-    Returns (offers, legs, errors, auth_fail)."""
+def fetch_all(calls, token, demo, ow, log=print, failed=None):
+    """calls: [(kind, job)], kind 'rt' (round trips) | 'out' | 'in' (one-way legs), each for all months at once.
+    Returns (offers, legs, errors, auth_fail); failed (a set) collects the calls that got no answer."""
     offers, legs, errors, auth_fail = [], [], 0, False
 
-    def work(kind, job, month):
+    def work(kind, job):
         g, origin, d = job
-        rnd = random.Random("%s%s%s%s" % (kind, origin, d[0], month))
+        rnd = random.Random("%s%s%s" % (kind, origin, d[0]))
         if kind == "rt":
-            rows = demo_rows(origin, d[0], rnd) if demo else tp_fetch(origin, d[0], token, month)
+            rows = demo_rows(origin, d[0], rnd) if demo else whole_period(lambda m: tp_fetch(origin, d[0], token, m))
             return [x for x in (make_offer(r, g, origin, d) for r in rows) if x], []
         a, b = (origin, d[0]) if kind == "out" else (d[0], origin)
-        got = demo_legs(a, b, month, rnd) if demo else tp_legs(a, b, token, month, ow)
-        if not demo and ow != "pfd":  # this method lists several sellers a day, so well-known ones are not missed
-            try:
-                got = got + tp_legs(a, b, token, month, "pfd")
-            except Exception:
-                pass
+        if demo:
+            got = [x for m in months_ahead(CONFIG["scan_months"] + 1) for x in demo_legs(a, b, m, rnd)]
+        else:  # "pfd" lists several sellers a day, so well-known ones are not missed
+            got = whole_period(lambda m: tp_legs(a, b, token, m, "pfd")) + (tp_legs(a, b, token, None, ow) if ow != "pfd" else [])
         return [], [(x, job, kind) for x in got]
 
     if demo:
@@ -2944,14 +2973,16 @@ def fetch_all(calls, token, demo, ow, log=print):
                 legs += l
             except ApiError as e:
                 errors += 1
+                (failed if failed is not None else set()).add(futs[fut][:1] + (futs[fut][1][1], futs[fut][1][2][0]))
                 if e.status in (401, 403) and not auth_fail:
                     auth_fail = True
                     log("! Travelpayouts rejected the token (%s). Check TRAVELPAYOUTS_TOKEN." % e)
                 elif errors <= 5:
-                    k, j, m = futs[fut]
-                    log("  ! %s %s\u2192%s %s: %s" % (k, j[1], j[2][0], m or "", e))
+                    k, j = futs[fut]
+                    log("  ! %s %s\u2192%s: %s" % (k, j[1], j[2][0], e))
             except Exception as e:  # malformed data from one call must not stop the scan
                 errors += 1
+                (failed if failed is not None else set()).add(futs[fut][:1] + (futs[fut][1][1], futs[fut][1][2][0]))
                 if errors <= 5:
                     log("  ! %s" % str(e)[:120])
             if done % 500 == 0:
@@ -2994,8 +3025,7 @@ def custom_search(frm, to, demo=False, log=print, secrets=None):
     else:
         g = "india" if to in india else "intl"
         jobs = [(g, o, info(to)) for o in (CONFIG["uae_airports"] if frm == "UAE" else [frm])]
-    months = months_ahead(CONFIG["scan_months"])
-    calls = [(k, j, m) for j in jobs for m in months for k in ("rt", "out", "in")]
+    calls = [(k, j) for j in jobs for k in ("rt", "out", "in")]
     log("Custom search %s \u2192 %s: %d calls" % (frm, to, len(calls)))
     state = {}
     ow = "demo" if demo else detect_ow_method(token, state, log)
@@ -3063,10 +3093,10 @@ def run(args, ctx=None):
     settings = load_settings(P["settings"])
     apply_settings(settings)
     state = load_json(P["state"], {})
-    if state.get("sellers") != 3:  # older prices had small sellers and wrong waiting times: start again, once
-        for k in ("best", "history", "daily", "alerted", "last_full"):
+    if state.get("sellers") != 4:  # older prices came from sellers no longer accepted: start again, once
+        for k in ("best", "history", "daily"):
             state.pop(k, None)
-        state["sellers"] = 3
+        state["sellers"] = 4
 
     if args.notify_test:
         url = secrets.get("REPORT_URL") or "./"
@@ -3085,39 +3115,21 @@ def run(args, ctx=None):
         return 2
 
     jobs = build_jobs(settings)
-    all_months = months_ahead(CONFIG["scan_months"])
     prev_results = load_json(P["results"], {})
-    # Smarter scans: the first scan of the day fetches all 10 months; later scans re-fetch the next
-    # 2 months for every route, but all months for watchlist routes and today's DEAL routes.
-    full = bool(args.quick or args.demo or getattr(args, "full", False) or not prev_results.get("offers")
-                or state.get("last_full") != str(today_gst()))
-    watch, hot = settings.get("watch") or [], set(day_deals(state))
 
     def job_key(j):
         return "%s:%s>%s" % (j[0], j[1], j[2][0]) if j[0] == "to_uae" else "%s:%s" % (j[0], j[2][0])
 
-    def job_full(j):
-        return full or job_key(j) in hot or in_watch(
-            {"origin": j[1], "origin_query": j[1], "dest": j[2][0], "dest_query": j[2][0]}, watch)
-
-    light = all_months[:CONFIG["light_scan_months"]]
-    tasks = [(j, None) for j in jobs] if (args.quick or args.demo) else \
-        [(j, m) for j in jobs for m in (all_months if job_full(j) else light)]
     ow = None
     if CONFIG["hacker_fares"] and not args.quick:
         ow = "demo" if args.demo else detect_ow_method(token, state, log)
         if not ow:
             log("  (Hacker fares off this run: no one-way price method answered.)")
-    leg_tasks = []
-    if ow:
-        n_l = CONFIG["light_scan_months"]
-        for j in jobs:
-            big = job_full(j) or args.demo
-            leg_tasks += [("out", j, m) for m in (all_months if big else all_months[:n_l])]
-            leg_tasks += [("in", j, m) for m in (all_months if big else all_months[:n_l + 1])]
-    log("%s scan: %d routes, %d calls (%d round-trip + %d one-way) ..." % (
-        "Full" if full else "Light", len(jobs), len(tasks) + len(leg_tasks), len(tasks), len(leg_tasks)))
-    offers, legs, errors, auth_fail = fetch_all([("rt", j, m) for j, m in tasks] + leg_tasks, token, args.demo, ow, log)
+    calls = [(k, j) for k in (("rt", "out", "in") if ow else ("rt",)) for j in jobs]
+    log("Scan: %d routes, all %d months, %d calls ..." % (len(jobs), CONFIG["scan_months"], len(calls)))
+    failed, t0 = set(), time.time()
+    offers, legs, errors, auth_fail = fetch_all(calls, token, args.demo, ow, log, failed)
+    log("  Fetched in %d s" % (time.time() - t0))
     if auth_fail and not offers and not legs:
         return 3
     if legs:
@@ -3126,13 +3138,13 @@ def run(args, ctx=None):
         offers += pairs
 
     keep_months = {}
-    if not full:
-        old = offers_from_results(prev_results, {(j[1], j[2][0], m) for j, m in tasks})
+    if failed:  # routes that got no answer keep the last scan's fares (they carry the day they were seen)
+        old = [o for o in offers_from_results(prev_results)
+               if any((k, x, o["dest_query"]) in failed for k in (("out", "in") if o["pair"] else ("rt",))
+                      for x in ((o["origin_query"],) if o["group"] == "to_uae" else (o["origin"],)))]
         offers += old
-        for j in jobs:
-            if not job_full(j):
-                keep_months.setdefault(job_key(j), set()).update(all_months[CONFIG["light_scan_months"]:])
-        log("  + %d saved fares from this morning's full scan (months not re-fetched)" % len(old))
+        keep_months = {job_key(j): set(months_ahead(CONFIG["scan_months"] + 1)) for j in jobs if any((k, j[1], j[2][0]) in failed for k in ("rt", "out", "in"))}
+        log("  + %d saved fares for %d calls without an answer" % (len(old), len(failed)))
     apply_calib(offers, state)  # family estimate x learned factor from live checks
 
     wide = flag_savers(filter_offers(offers, CONFIG["dashboard_min_days"], CONFIG["dashboard_max_days"]))
@@ -3223,7 +3235,7 @@ def run(args, ctx=None):
     results = compact_results(wide, demo=args.demo)
     results["cal"] = build_calendar([o for o in wide if matches_rules(o, ignore_weekday=True)],
                                     prev_results.get("cal"), keep_months)
-    if full and not args.quick and not args.demo:
+    if not args.quick and not args.demo:
         state["last_full"] = str(today_gst())
     if not args.demo:
         fx_inr(state, log)

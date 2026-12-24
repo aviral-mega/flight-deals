@@ -4,9 +4,11 @@ name: Flight deals
 
 on:
   schedule:
-    - cron: "57 3 * * *"    # 03:57 UTC = 07:57 GST -> scan ~08:00 GST (full 10-month scan)
-    - cron: "57 10 * * *"   # scan ~15:00 GST (light: next 2 months + watchlist & deals)
-    - cron: "57 18 * * *"   # scan ~23:00 GST
+    - cron: "57 3 * * *"    # 03:57 UTC = 07:57 GST -> scan ~08:00 GST (every scan: all routes, all 10 months, ~4 min)
+    - cron: "57 7 * * *"    # ~12:00 GST
+    - cron: "57 11 * * *"   # ~16:00 GST
+    - cron: "57 15 * * *"   # ~20:00 GST
+    - cron: "57 18 * * *"   # ~23:00 GST
     - cron: "15 19 * * *"   # 23:15 GST daily email
   workflow_dispatch:         # dashboard "Scan now" / "Send test push", or Actions -> Run workflow
     inputs:

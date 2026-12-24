@@ -17,15 +17,15 @@ Rules it applies (all editable in the dashboard):
 * **Budget:** a total of **AED 2,500** for the family, or **AED 900 per person**.
 
 ### How the scan works
-1. **08:00 full scan:** for every route (≈280 airport pairs, plus your watchlist) and **each of the next 10 months**, it asks Travelpayouts for the cheapest **round trips** and the cheapest **one-way fares per day, each direction** (≈6,100 free calls, ≈12 min; paced under the 600-a-minute limit, no daily cap).
-   **15:00 / 23:00 / Scan now (light scan):** re-fetches the next 2–3 months for every route, plus all months for watchlist and DEAL routes (≈1,500 calls, 3 min). Later months reuse the morning's fares.
+1. **Every scan (5 a day, about 4 min):** for every route (≈280 airport pairs, plus your watchlist) it asks Travelpayouts for the cheapest **round trips** and **one-way fares per day, each direction**, for all 10 months in one request (≈1,400 free calls, paced under the 600-a-minute limit).
+   Each fare carries **the day it was last seen**: the app shows it, prefers fresh fares, drops fares older than 7 days, and **only pushes fares seen today or yesterday**.
    **✂️ Hacker fares:** cheap one-way legs are paired into trips (often two airlines, e.g. out on Air India Express, back on Air Arabia). From the UAE, the return may land at a different UAE airport (out DXB, back SHJ).
    * Trip length **5–10 days** as standard.
    * **⚡ 4, 11 or 12 days** only when **20%+ cheaper** than the best 5–10 day trip around the same dates.
    * Never shorter than 4 or longer than 12 days, so legs from different seasons are never mixed.
 2. It keeps only fares that meet the rules, reads each fare's real take-off, landing and waiting times, and works out the family price: adult fare × 2.9 × a **per-route factor learned from live Google Flights checks**.
 3. With a SerpApi key, it re-checks the best deals **live** on Google Flights (watchlist first) for the exact family price.
-4. It keeps the **best price of the day** per route across the 3 daily scans (08:00 / 15:00 / 23:00 UAE time).
+4. It keeps the **best price of the day** per route across the day's scans (08:00 / 12:00 / 16:00 / 20:00 / 23:00 UAE time).
 5. **🔥 DEAL** = a fare at least **15% below its 30-day average**, or 15% cheaper than the previous scan (a sudden promo fare).
 6. **Instant iPhone push** only when the round trip for all 3 is at or below your alert price (**AED 2,200**, or your budget if that is lower; **AED 1,200** for Near / GCC), and it is **nonstop or 1 stop with a short layover** (4 h or less):
    * your **⭐ priority routes**, and
@@ -73,7 +73,7 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 
 | API | Status | Used for |
 |---|---|---|
-| **Travelpayouts / Aviasales Data API** | ✅ Free, self-signup | Scans every route month by month, 10 months ahead (cached fares, priced for 1 adult) |
+| **Travelpayouts / Aviasales Data API** | ✅ Free, self-signup | Scans every route, 10 months ahead (cached fares, priced for 1 adult) |
 | **SerpApi – Google Flights** | ✅ Free tier, 250 searches/month | Re-checks the top 6 deals **live** for exactly 2 adults + 1 child, with exact layovers |
 | Amadeus Self-Service | ❌ Shut down 17 Jul 2026 | — |
 | Kiwi Tequila | ❌ Invite-only | — |
@@ -89,7 +89,7 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 - Add any hotel by name, or by pasting its Tripadvisor link (any country).
 - Once a day, with the morning scan, every signed-up phone gets one summary push: best flights, priority routes and hotels (Settings → Notifications → Morning summary).
 - Push alerts: a favourite at or below its target, or a hotel rated 4.2+ that drops into the budget.
-- Source: Xotelo (free, no key, unofficial). It gives room prices for 2 adults only, with no breakfast, child or tax details, so confirm on the booking site: links open Google Hotels with the date and family filled in (Booking.com search links open an empty page).
+- **Prices are totals with taxes and fees:** without breakfast for 2 adults, with breakfast for 2 adults + the child. Xotelo (free, no key, unofficial) finds the cheap nights; the total is then read from the hotel's own Google price page (✅). Until that is done the app shows an estimate (≈), which never counts as in budget.
 - Only well-known booking sites count, and at least 3 sites must ask about the same price (favourites always show). Hotels found in Booking.com's public page list also get a button to their own page
 - Flight links carry the airports, dates, family and the currency picked in the app (AED or INR).
 - Labels (beach hotel, beach resort, desert resort, resort, near the beach, city) come from the name and map position.
@@ -106,7 +106,7 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 
 ---
 
-## 3A. Cloud setup: free web app + 3 scans/day + email + iPhone push (do this once)
+## 3A. Cloud setup: free web app + 5 scans/day + email + iPhone push (do this once)
 
 Everything runs on **GitHub** for free: Actions does the scans, Pages hosts the dashboard app. Your phone and PC do no work.
 
@@ -126,7 +126,7 @@ Everything runs on **GitHub** for free: Actions does the scans, Pages hosts the 
    3. **Send test push**. It arrives in about 1 minute.
 10. Optional: **Actions → Flight deals → Run workflow → mode `email`** sends today's email now, to check it works.
 
-**Schedule (UAE time):** scans at 08:00, 15:00 and 23:00, email at 23:15. GitHub can start a few minutes late; if the 23:00 scan is late, it sends the email itself when it finishes. To change the times, edit the `cron` lines in `.github/workflows/flight-deals.yml` (in UTC, so GST minus 4 h) and `scan_times_gst` in the script.
+**Schedule (UAE time):** scans at 08:00, 12:00, 16:00, 20:00 and 23:00, email at 23:15. GitHub can start a few minutes late; if the 23:00 scan is late, it sends the email itself when it finishes. To change the times, edit the `cron` lines in `.github/workflows/flight-deals.yml` (in UTC, so GST minus 4 h) and `scan_times_gst` in the script.
 
 **Free-tier use:** about 20 Actions minutes a day (unlimited on public repos; private repos get 2,000 a month), about 9,000 Travelpayouts calls a day (limit 600 a minute, no daily cap), at most 7 SerpApi checks a day (≈210 of the free 250 a month), and 1 email a day (Resend allows 100 a day). Run **mode `full`** from Actions to force a 10-month scan.
 
@@ -253,7 +253,7 @@ Everything else is in the `CONFIG` block at the top of `flight_tracker.py`:
 * `budget_family` / `budget_adult`: default budget (AED 2,500 total / AED 900 per person).
 * `alert_drop_pct` (15): DEAL threshold, % below the 30-day average or the previous scan. Also in the dashboard.
 * `serpapi_daily_max` (7), `serpapi_verify_top` (1), `confirm_before_push` (True): live Google Flights checks; at most 7 a day.
-* `light_scan_months` (2): months re-fetched by the 15:00 / 23:00 / Scan now scans.
+* `fresh_days` (1), `max_age_days` (7): push only fares seen today or yesterday; forget fares nobody saw for a week.
 * `school_holidays`, `bag_fee_aed`, `VISA_FEE_USD`: defaults for 🎒 and 💼 (editable in the dashboard).
 * `hacker_fares` (True), `standard_trip_days` [5, 10], `saver_days` [4, 11, 12], `saver_pct` (20): one-way pairing rules.
 * `inr_per_aed` (24.0): fallback rate if both free rate sources are down.
@@ -270,7 +270,7 @@ Everything else is in the `CONFIG` block at the top of `flight_tracker.py`:
 
 * **"~AED 2,650 est."** = cheapest cached fare for one adult × 2.9. Cached fares come from real searches in the last few days. They're very good for spotting cheap dates, but a fare can be gone by the time you look, and coverage thins out 6+ months ahead.
 * **"AED 2,780 LIVE · low"** = re-checked on Google Flights for exactly 2 adults + 1 child, round-trip total with taxes, with each outbound layover 4 h or less. "low" is Google's own price rating. Check the return leg's layover on the booking page.
-* Every card has buttons for **Trip.com, Booking.com, MakeMyTrip, Google, Skyscanner and Aviasales**, with the dates and 2 adults + 1 child filled in (Russia: Trip.com and Aviasales only). The main button is the site the price came from; the others are for comparing. Always confirm the final price there.
+* Every card has buttons for **Trip.com, Booking.com, MakeMyTrip, Google and Skyscanner**, with the dates and 2 adults + 1 child filled in (Russia: Trip.com only). The main button is the site the price came from; the others are for comparing. Always confirm the final price there.
 * **Sellers:** only fares sold by well-known sites or directly by airlines are used (`KNOWN_SELLERS` in `flight_tracker.py`); all others, and Pobeda (`BLOCKED_AIRLINES`), are left out.
 * **Visa notes are a guide, not legal advice.** Rules for Indian passports changed a lot in 2026:
   * Thailand cut visa-free stays to 30 days on 15 Sep 2026.

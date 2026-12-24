@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """UAE hotel deals for the dashboard's Hotels tab. Standard library only.
 
-Prices: Xotelo (free, no key): the lowest rate per booking site for 1 room / 2 adults / 1 night.
-It has no breakfast, child or tax details, so the dashboard links open the booking site with the
-whole family and dates filled in, to confirm.
+Prices come in two steps, and only well-known booking sites count:
+  1. Xotelo (free, no key) finds cheap nights: the rate per site for 1 room / 2 adults, before taxes.
+  2. The hotel's own Google page gives the real total with taxes and fees: without breakfast for
+     2 adults, with breakfast for 2 adults + the child.
+Nights not yet checked in step 2 show an estimate: the rate plus that hotel's own tax share.
 
   python hotel_tracker.py            daily scan: favourites (10 months), value hotels, part of the catalogue
   python hotel_tracker.py --quick    favourites and the current best deals only
   python hotel_tracker.py --full     also price-checks the whole shortlist once
 """
 import argparse
+import base64
 import concurrent.futures as cf
 import datetime as dt
 import html
@@ -44,6 +47,9 @@ CFG = {
     "keep_days": 10,               # forget a price that was not seen again for this long
     "realert_days": 7,
     "max_push": 4,
+    "tax_share": 1.22,             # total / rate before taxes, until the hotel's own share is known
+    "google_pages": 330,           # price pages read per daily scan (90 in a quick one)
+    "google_days": 2,              # a total is read again after this many days
 }
 FAVOURITES = [  # editable in the dashboard; t = target per night (0 = the budget)
     {"k": "g294012-d305257", "n": "BM Beach Hotel", "t": 0},
@@ -237,6 +243,132 @@ def google_pages(st, cat, keys, today, limit):
         log("  Google pages: %d of %d found" % (done, len(todo)))
 
 
+def stay_code(day, child):
+    """Google's ts= value: 1 night from day, 2 adults (+ the child), prices in AED."""
+    def v(n):
+        o = b""
+        while True:
+            o += bytes([n & 127 | (128 if n > 127 else 0)])
+            n >>= 7
+            if not n:
+                return o
+
+    def num(f, n):
+        return v(f << 3) + v(n)
+
+    def sub(f, b):
+        return v(f << 3 | 2) + v(len(b)) + b
+
+    def date(x):
+        return num(1, x.year) + num(2, x.month) + num(3, x.day)
+    who = sub(1, num(1, 3)) * 2 + (b"".join(sub(1, num(1, 2) + num(2, a)) for a in ft.CONFIG["child_ages"]) if child else b"") + num(2, 0)
+    stay = sub(2, sub(1, date(day)) + sub(2, date(day + dt.timedelta(days=1))) + num(3, 1)) + sub(6, num(2, 0))
+    b = num(1, 1) + sub(2, who) + sub(3, sub(1, sub(2, b"")) + sub(2, stay)) + sub(5, sub(1, sub(7, b"AED")) + sub(3, b""))
+    return base64.urlsafe_b64encode(b).decode().rstrip("=")
+
+
+def google_offers(page):
+    """[{"site","base","total","bf","guests"}] from a hotel's Google price page. total = with taxes and fees.
+    Room rows read "before taxes, night with taxes, stay with taxes"; site rows show the first one twice."""
+    a = page.find("All options</h2>")
+    q = page.find("Featured options</h2>")
+    q = q if 0 <= q < a else a
+    if a < 0:
+        return []
+    ends = [x for x in (page.find("Similar hotels", a), page.find("<c-data", a)) if x > 0]
+    out = []
+
+    def add(site, block, group):
+        aed = [int(x.replace(",", "")) for x in re.findall(r">AED\s?([\d,]+)<", block)]
+        if not site or len(aed) < group:
+            return
+        base, total = aed[0], aed[group - 1]  # member-only rates come after the public one
+        txt = html.unescape(re.sub(r"<[^>]+>", " ", block))
+        g = re.search(r"(\d+) guests?\b", txt)
+        fam = re.search(r"(\d+) adults? and (\d+) child", txt)
+        if 0 < base <= total <= base * 2:
+            out.append({"site": site, "base": base, "total": total, "bf": bool(re.search(r"breakfast|half board|all[- ]inclusive", txt, re.I)),
+                        "guests": int(fam.group(1)) + int(fam.group(2)) if fam else int(g.group(1)) if g else 0})
+    for part in re.split(r"<h3\b", page[q:a])[1:]:
+        site = html.unescape(re.sub(r"^[^>]*>", "", part).split("<")[0]).strip()
+        for row in re.split(r"<a\b", part)[1:]:
+            add(site, row, 3)
+    for row in re.split(r"<a\b", page[a:min(ends, default=len(page))])[1:]:
+        m = re.search(r'aria-label="View more on ([^"]+)"', row)
+        add("Official site" if ">Official Site<" in row else html.unescape(m.group(1)) if m else "", row, 4)
+    return out
+
+
+def read_total(gid, day, child):
+    r = urllib.request.urlopen(urllib.request.Request(
+        "https://www.google.com/travel/hotels/entity/%s/prices?hl=en&gl=ae&curr=AED&ts=%s" % (gid, stay_code(day, child)),
+        headers={"User-Agent": PHONE, "Accept-Language": "en"}), timeout=30)
+    if "/sorry/" in r.geturl():
+        raise RuntimeError("Google asks for a pause")
+    return google_offers(r.read().decode("utf-8", "replace"))
+
+
+def best_offer(L, ok):
+    """[AED, site] of the cheapest well-known site among the offers that pass ok."""
+    return min(([o["total"], o["site"]] for o in L if o["site"].lower() in KNOWN_SITES and ok(o)), default=0)
+
+
+def google_totals(st, jobs, today, limit):
+    """Read the real totals of these nights: [(hotel, day)]. st["tot"][hotel][day] = {"s": read on,
+    "r": without breakfast for 2 adults, "l": the same per site, "b": breakfast for the 3 of us,
+    "b2": breakfast for 2 adults, "f": a room for the 3 of us}."""
+    G, T, fresh = st.get("gid") or {}, st.setdefault("tot", {}), str(today - dt.timedelta(days=CFG["google_days"]))
+    todo = [(k, d) for k, d in dict.fromkeys(jobs) if (G.get(k) or [""])[0] and ((T.get(k) or {}).get(d) or {}).get("s", "") <= fresh][:limit // 2]
+    bad, t0, n = [0], time.time(), 0
+
+    def ask(job):
+        k, d = job
+        if bad[0] >= 4:  # Google does not want more now: stop until the next scan
+            return job, None
+        try:
+            day = dt.date.fromisoformat(d)
+            two, three = read_total(G[k][0], day, False), read_total(G[k][0], day, True)
+            bad[0] = 0
+            return job, (two, three)
+        except Exception as e:
+            bad[0] += 1
+            log("  Google total: %s" % str(e)[:80])
+            return job, None
+    with cf.ThreadPoolExecutor(3) as ex:
+        for (k, d), res in ex.map(ask, todo):
+            if not res:
+                continue
+            two, three = res
+            fam = [o for o in three if o["guests"] >= ft.CONFIG["adults"] + ft.n_children()]
+            sites = {}
+            for o in two:
+                if not o["bf"] and o["site"].lower() in KNOWN_SITES:
+                    sites[o["site"]] = min(o["total"], sites.get(o["site"], 10 ** 6))
+            e = {"s": str(today), "r": best_offer(two, lambda o: not o["bf"]), "l": sorted(([a, b] for a, b in sites.items()), key=lambda x: x[1])[:4],
+                 "b": best_offer(fam, lambda o: o["bf"]), "b2": best_offer(two, lambda o: o["bf"]), "f": best_offer(fam, lambda o: not o["bf"])}
+            for x in ("b", "b2", "f"):  # a penthouse is not the price of breakfast
+                if e[x] and e["r"] and e[x][0] > 4 * e["r"][0]:
+                    e[x] = 0
+            share = [o["total"] / o["base"] for o in two if o["site"].lower() in KNOWN_SITES]
+            if share:
+                st.setdefault("share", {})[k] = round(statistics.median(share), 3)
+            T.setdefault(k, {})[d] = e
+            n += bool(e["r"])
+    if todo:
+        log("Google totals: %d nights, %d with a total, %ds" % (len(todo), n, time.time() - t0))
+    return 0 if bad[0] >= 4 else 2 * len(todo)
+
+
+def night_total(st, k, d):
+    """(AED with taxes and fees, site, [[site, AED, 1 if estimated]], 1 if the price is estimated) for 2 adults, no breakfast."""
+    v, t = st["prices"][k][d], ((st.get("tot") or {}).get(k) or {}).get(d) or {}
+    x = (st.get("share") or {}).get(k) or CFG["tax_share"]
+    real = {a.lower().replace(".com", ""): [a, b, 0] for a, b in t.get("l") or []}
+    est = {a.lower().replace(".com", ""): [a, round(b * x), 1] for a, b in v[2]}
+    L = sorted({**est, **real}.values(), key=lambda y: (y[2], y[1]))  # a total that was read beats an estimate
+    return L[0][1], L[0][0], L[:4], L[0][2]
+
+
 def match_pages(cat, slugs):
     def places(w):
         return {e for e in EMIRATES if all(x in w for x in e)}
@@ -280,9 +412,9 @@ def dates_for(today, months, nth, tuesday=False):
 
 
 # Well-known booking sites and hotel chains. Other sites only help to check that a price is real.
-KNOWN_SITES = {"booking.com", "agoda.com", "trip.com", "expedia.com", "hotels.com", "makemytrip.com", "goibibo.com", "official site",
-               "radissonhotels.com", "steigenberger.com", "fourpoints.com", "tributeportfolio", "aloft.com", "sheraton.com",
-               "marriott.com", "hilton.com", "ihg.com", "accor.com", "rotana.com", "wyndham.com", "hyatt.com"}
+KNOWN_SITES = {"booking.com", "agoda.com", "agoda", "trip.com", "expedia.com", "expedia", "hotels.com", "makemytrip.com", "makemytrip",
+               "goibibo.com", "goibibo", "cleartrip.com", "cleartrip", "priceline", "official site", "marriott.com", "hilton.com",
+               "ihg.com", "accor.com", "rotana.com", "wyndham.com", "hyatt.com", "radissonhotels.com"}
 LOOSE = set()  # favourites: a well-known site is enough, without 3 sites agreeing
 
 
@@ -325,8 +457,9 @@ def run_jobs(jobs, st, today, label):
 
 
 def cheapest(st, k):
-    P = st["prices"].get(k) or {}
-    return min(((v[0], d) for d, v in P.items()), default=None)
+    """(AED, day) of the cheapest night; totals that were read come before estimates."""
+    a = min(((night_total(st, k, d)[3], night_total(st, k, d)[0], d) for d in st["prices"].get(k) or {}), default=None)
+    return a and a[1:]
 
 
 def is_friday(d):
@@ -335,8 +468,8 @@ def is_friday(d):
 
 def preferred(st, k, limit=0):
     """The cheapest Friday night; another day only without a Friday price, or when just that one is within the limit."""
-    P = st["prices"].get(k) or {}
-    fri = min(((v[0], d) for d, v in P.items() if is_friday(d)), default=None)
+    fri = min(((night_total(st, k, d)[3], night_total(st, k, d)[0], d) for d in st["prices"].get(k) or {} if is_friday(d)), default=None)
+    fri = fri and fri[1:]
     c = cheapest(st, k)
     return c if not fri or (fri[0] > limit >= c[0]) else fri
 
@@ -378,6 +511,13 @@ def find_alerts(st, cat, S, today):
             continue
         was, target = prev.get(k), (fav.get(k) or {}).get("t") or S["budget"]
         p, d = preferred(st, k, target)
+        meal = min(((v["b"][0], x) for x, v in ((st.get("tot") or {}).get(k) or {}).items() if v.get("b") and x in st["prices"][k]), default=None)
+        if p > target and meal and meal[0] <= S["bf"] and k in fav:  # with breakfast for the 3 of us, within that budget
+            p, d, target = meal[0], meal[1], S["bf"]
+        else:
+            meal = None
+        if not meal and night_total(st, k, d)[3] and (st.get("gid", {}).get(k) or [""])[0]:
+            continue  # only an estimate so far: wait until the real total is read
         if p > target or (k not in fav and not (h["r"] >= 4.2 and was and was > target)):
             continue
         last = sent.get(k) or {}
@@ -385,9 +525,10 @@ def find_alerts(st, cat, S, today):
             continue
         sent[k] = {"p": p, "d": str(today)}
         day = dt.date.fromisoformat(d)
-        out.append((k in fav, p, {"title": "\U0001F3E8 %s AED %d est." % (h["n"], p),
-                                  "body": "%s, 1 night \u00b7 %s%s%s \u00b7 %s \u00b7 check taxes and breakfast" % (
-                                      day.strftime("%a %d %b %y"), h["a"], KINDS.get(h.get("g"), ""), " \u00b7 rated %s" % h["r"] if h["r"] else "",
+        out.append((k in fav, p, {"title": "\U0001F3E8 %s %sAED %d with taxes" % (h["n"], "about " if not meal and night_total(st, k, d)[3] else "", p),
+                                  "body": "%s, 1 night, %s \u00b7 %s \u00b7 %s%s%s \u00b7 %s" % (
+                                      day.strftime("%a %d %b %y"), "3 of you with breakfast" if meal else "2 adults, no breakfast",
+                                      st["tot"][k][d]["b"][1] if meal else night_total(st, k, d)[1], h["a"], KINDS.get(h.get("g"), ""), " \u00b7 rated %s" % h["r"] if h["r"] else "",
                                       "at or under your AED %d target" % target),
                                   "url": "./?tab=hotels", "tag": "hotel:" + k}))
     st["best"] = {**prev, **{k: cheapest(st, k)[0] for k in st["prices"] if cheapest(st, k)}}
@@ -406,10 +547,14 @@ def write_page(st, cat, S, path):
         c, h = cheapest(st, k), cat.get(k)
         if not h or not c or (k not in fav and c[0] > limit_of(h)):
             continue
-        off = sorted(([d, v[0], v[1], v[2], v[3]] for d, v in st["prices"][k].items()), key=lambda x: (x[1], x[0]))
+        off = []
+        for d, v in st["prices"][k].items():  # [day, total, site, per site, seen, estimated, breakfast for 3, breakfast for 2, room for 3]
+            a, t = night_total(st, k, d), ((st.get("tot") or {}).get(k) or {}).get(d) or {}
+            off.append([d, a[0], a[1], a[2], t.get("s") or v[3], a[3], t.get("b") or 0, t.get("b2") or 0, t.get("f") or 0, 1 if t else 0])
+        off.sort(key=lambda x: (x[5], x[1], x[0]))
         fri = [o for o in off if dt.date.fromisoformat(o[0]).weekday() == 4]
         n = 10 if k in fav else 4
-        off = sorted({o[0]: o for o in fri[:n] + [o for o in off if o not in fri][:n]}.values(), key=lambda x: (x[1], x[0]))
+        off = sorted({o[0]: o for o in fri[:n] + [o for o in off if o not in fri][:n]}.values(), key=lambda x: (x[5], x[1], x[0]))
         H[k] = {"o": off, "h": (st["history"].get(k) or [])[-60:]}
     names = [[k, h["n"], h["a"], h["b"], h["r"], h["c"], h["u"].split("Hotel_Review-")[-1], h.get("g") or "c", h.get("bk") or "", (st.get("gid", {}).get(k) or [""])[0]] for k, h in cat.items()
              if k in H or k in fav or (h["r"] >= 3.5 and h["c"] >= 25 and h["t"] not in ("Condominium", "Limited Service Property"))]
@@ -432,8 +577,13 @@ def scan(args):
     if not any("g" in h for h in st["catalogue"].values()) or str(today - dt.timedelta(days=7)) >= st.get("cat_date", ""):
         st["catalogue"], st["cat_date"] = catalogue(st["catalogue"]), str(today)
         st.pop("bk_date", None)
-    if st.get("v") != 2:  # prices saved before the well-known-site rule
-        st.update(v=2, prices={}, best={}, history={}, checked={})
+    if st.get("v") != 3:  # older prices were before taxes: keep the nights found, start best and history again
+        if st.get("v") != 2:
+            st.update(prices={}, checked={})
+        for H in st["prices"].values():
+            for v in H.values():
+                v[2] = [x for x in v[2] if x[0].lower() in KNOWN_SITES] or v[2][:1]
+        st.update(v=3, best={}, history={}, alerted={})
     if str(today - dt.timedelta(days=7)) >= st.get("bk_date", "") and booking_pages(st["catalogue"]):
         st["bk_date"] = str(today)
     for h in st["catalogue"].values():  # older lists called every hotel by the coast a beach hotel
@@ -456,6 +606,8 @@ def scan(args):
         st["prices"][k] = {d: v for d, v in st["prices"][k].items() if d > str(today) and v[3] >= old}
         if not st["prices"][k]:
             del st["prices"][k]
+    for k in list(st.get("tot") or {}):
+        st["tot"][k] = {d: v for d, v in st["tot"][k].items() if d in (st["prices"].get(k) or {}) and v["s"] >= old}
     st["checked"] = {k: v for k, v in st["checked"].items() if v >= str(today - dt.timedelta(days=9))}
     nth = today.toordinal() % 4
     fav = [f["k"] for f in S["fav"] if f["k"]]
@@ -482,6 +634,21 @@ def scan(args):
     val = cheap_first(12 if args.quick else CFG["value_hotels"])
     ds = dates_for(today, 1 if args.quick else 4, nth)
     run_jobs([(k, d) for k in val for d in ds] + [(k, dt.date.fromisoformat(cheapest(st, k)[1])) for k in val], st, today, "Value hotels")
+    shown = fav + sorted((k for k in st["prices"] if k in cat and k not in fav and cheapest(st, k)[0] <= limit_of(cat[k])), key=lambda k: cheapest(st, k)[0])
+    google_pages(st, cat, shown, today, 40 if args.quick else 250)
+    # 4) the real totals with taxes: favourites' cheapest-looking nights, then the best night of each hotel shown.
+    #    A night can turn out dearer than it looked, so the next cheapest ones are read too, up to 3 rounds.
+    def nights(k, n, other=0):
+        P = sorted(st["prices"].get(k) or {}, key=lambda d: (night_total(st, k, d)[0], d))
+        fri = [d for d in P if is_friday(d)][:n]
+        return fri + [d for d in P if not is_friday(d)][:other if fri else n]
+    left = 90 if args.quick else CFG["google_pages"]
+    for r in range(3):
+        used = google_totals(st, [(k, d) for k in fav for d in nights(k, *((4, 1) if args.quick or r else (10, 3)))] +
+                             [(k, d) for k in shown if k not in fav for d in nights(k, 1)], today, left)
+        left -= used
+        if not used or left < 2:
+            break
     for k in list(st["prices"]):
         c = cheapest(st, k)
         if not c:
@@ -492,8 +659,6 @@ def scan(args):
         else:
             L.append([str(today), c[0]])
         st["history"][k] = L[-200:]
-    shown = fav + sorted((k for k in st["prices"] if k in cat and k not in fav and cheapest(st, k)[0] <= limit_of(cat[k])), key=lambda k: cheapest(st, k)[0])
-    google_pages(st, cat, shown, today, 40 if args.quick else 250)
     write_page(st, cat, S, args.out)
     before, prev = json.loads(json.dumps(st.get("alerted") or {})), dict(st.get("best") or {})
     items = find_alerts(st, cat, S, today)
