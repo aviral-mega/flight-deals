@@ -1409,6 +1409,11 @@ def build_email(day, state, settings, secrets):
     return subject, "<!DOCTYPE html><html><body style='margin:0;padding:12px;background:#f3f5f9'>" + body + "</body></html>", "\n".join(lines)
 
 
+def email_ready(secrets):
+    """Sender key and an address are both there."""
+    return bool((secrets.get("RESEND_API_KEY") or secrets.get("SMTP_PASSWORD")) and (secrets.get("EMAIL_TO") or secrets.get("SMTP_USER")))
+
+
 def email_due(state, now=None):
     """Daily email after the 23:00 scan: due once the email time has passed (GST)."""
     now = now or now_gst()
@@ -1651,7 +1656,7 @@ def build_dashboard(results, state, settings, path):
         "deals": day_deals(state), "schedule": CONFIG["scan_times_gst"], "email_time": CONFIG["email_time_gst"],
         "today_runs": (daily.get(max(daily)) or {}).get("runs", []) if daily else [],
         "last_email": state.get("last_email"), "push_server": bool(secrets.get("VAPID_PRIVATE_KEY")),
-        "email_on": bool(secrets.get("RESEND_API_KEY") or secrets.get("SMTP_PASSWORD")),
+        "email_on": email_ready(secrets),
         "cal": results.get("cal", {}), "calib": {k: v["r"] for k, v in (state.get("calib") or {}).items() if v.get("n")},
         "bag_fees": CONFIG["bag_fee_aed"], "bag_default": CONFIG["bag_fee_default_lcc"],
         "areas": AREAS, "visa_links": VISA_LINKS, "visa_high": round(CONFIG["visa_high_usd"] * CONFIG["usd_to_currency"]),
@@ -1778,7 +1783,7 @@ code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);border:1px so
 header{align-items:center;flex-wrap:nowrap;padding:7px 0 3px}h1{font-size:18px}.hbtn .btn{padding:5px 9px;font-size:13px}.hbtn .curt{padding:2px}.curt b{padding:3px 7px}#topbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#upd.on{color:var(--acc);font-weight:600}html,body{overscroll-behavior-y:none}#ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute)}#ptr.sn{transition:height .2s}#ptr.go{color:var(--acc);font-weight:600}
 .pkb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 6px;min-height:40px}.pkb>span{display:contents}.pkb input{flex:1 1 30px;min-width:26px;width:auto;border:0;background:none;padding:5px 2px;outline:none;font-size:16px}.pkb:focus-within{border-color:var(--acc)}.pkb .chip{padding:5px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pkl{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:250px;overflow:auto;margin-top:8px;-webkit-overflow-scrolling:touch}.pkh{grid-column:1/-1;font-size:12.5px;font-weight:600;margin-top:4px}.pkh.off{opacity:.55;background:rgba(120,130,145,.16);border-radius:8px;padding:8px 10px;cursor:not-allowed}.pkh.off span{font-weight:400}.pko{text-align:left;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:9px;padding:9px 8px;font-size:13.5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis}.pko.on{border-color:var(--acc);background:rgba(31,158,137,.12)}.pko.full{grid-column:1/-1}.pkf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px}
-.sg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}.sg:first-of-type{margin-top:6px}.sg>div{min-width:0}.sgb{display:flex;gap:5px;flex-shrink:0}.viab{border:1px dashed var(--acc);border-radius:10px;padding:8px 10px;margin-top:8px}.pline{margin-top:6px;font-size:13px}.pline>div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line)}
+.fnote{margin:0 2px 8px}.nh{margin:12px 0 2px;font-weight:600}.sg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}.sg:first-of-type{margin-top:6px}.sg>div{min-width:0}.sgb{display:flex;gap:5px;flex-shrink:0}.viab{border:1px dashed var(--acc);border-radius:10px;padding:8px 10px;margin-top:8px}.pline{margin-top:6px;font-size:13px}.pline>div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line)}
 .sbar{padding:7px;margin:5px 0}.sbar .btn{padding:8px 11px;flex-shrink:0}.srow .sside:has(.sfull){flex:0 0 auto}.sfull{padding:9px 10px}.swap{width:34px;height:34px;font-size:16px}
 .chips.top{padding:3px 0;align-items:center}.chips.top .seg{width:auto;flex-shrink:0;border-radius:999px}.chips.top .seg button{padding:4px 10px;font-size:13px;white-space:nowrap}
 .panel{padding:8px 11px;margin:5px 0;border-radius:11px}.panel>summary{font-size:14px}.panel>summary .muted{font-weight:400}h2.sec{margin:12px 2px 4px;font-size:15px}.alp .panel{margin-top:10px}
@@ -1797,11 +1802,11 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const BASE=D.currency,FXR={[D.currency]:1,INR:+((D.fx||{}).inr)||24};let CUR=BASE;const M=D.mult,WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],NK=D.child_ages.length,PAX=D.adults+NK,UAE=D.uae,PREF=D.preferred;
 const COL={india:'#e8743b',intl:'#1f9e89',to_uae:'#6c7bea'};
 const mapO=a=>({k:a[0],o:a[1],d:a[2],dep:a[3],ret:a[4],days:a[5],wd:a[6],pp:a[7],fam:a[8],al:a[9]||'',so:a[10],sb:a[11],lp:a[14],ll:a[15],la:a[16],ly:a[17],lu:a[18],lo:a[20]||0,lb:a[21]||0,sv:a[22]||0,pr:a[23]||null,g:a[24]||'',f:a[25]||null,at:a[26]||''});
-const ag=x=>x.at?Math.max(0,Math.round((Date.parse(new Date(Date.now()+4*36e5).toISOString().slice(0,10))-Date.parse(x.at))/864e5)):null,agS=x=>{const n=ag(x);return n===null?'':n===0?'today':n===1?'yesterday':n+' days ago'},agT=x=>{const n=ag(x);return n===null?'':n===0?'seen today':'seen '+n+'d ago'},agC=x=>{const n=ag(x);return n===null?'':' \u00b7 '+(n===0?'today':n+'d ago')};
+const ag=x=>x.at?Math.max(0,Math.round((Date.parse(new Date(Date.now()+4*36e5).toISOString().slice(0,10))-Date.parse(x.at))/864e5)):null,agS=x=>{const n=ag(x);return n===null?'':n===0?'today':n===1?'yesterday':n+' days ago'},agT=x=>{const n=ag(x);return n===null?'':n===0?'found today':n===1?'found yesterday':'found '+n+'d ago'},agC=x=>{const n=ag(x);return n===null?'':' \u00b7 '+(n===0?'today':n+'d ago')};
 const ALLO=D.offers.map(mapO);let CUST=[];
 /* only well-known sellers and airlines */
 const HASG=ALLO.some(x=>x.g),SN={'\u0410\u0432\u0438\u0430\u0441\u0435\u0439\u043b\u0441':'Aviasales','\u0422\u0443\u0442\u0443':'Tutu','\u0422-\u0411\u0430\u043d\u043a':'T-Bank'},sn=g=>SN[g]||g||'unknown',kg=g=>D.sellers.indexOf(String(g||'').toLowerCase())>=0,
- kn=x=>x.al!=='DP'&&!(x.pr&&x.pr[4]==='DP')&&(!HASG||!!x.lp||(kg(x.g)&&(!x.pr||kg(x.pr[6])))),sellers=x=>x.pr&&x.pr[6]!==x.g?sn(x.g)+' + '+sn(x.pr[6]):sn(x.g),byK=(a,b)=>fam(a)-fam(b),/* within a route: a fresh price wins over one a few % cheaper but days old */frK=(a,b)=>frs(a)-frs(b),frs=x=>fam(x)*(1+.03*Math.max(0,(ag(x)||0)-1)),OFF=ALLO.filter(kn);
+ kn=x=>x.al!=='DP'&&!(x.pr&&x.pr[4]==='DP')&&(!HASG||!!x.lp||(kg(x.g)&&(!x.pr||kg(x.pr[6])))),sellers=x=>x.pr&&x.pr[6]!==x.g?sn(x.g)+' + '+sn(x.pr[6]):sn(x.g),byK=(a,b)=>fam(a)-fam(b),/* within a route: prices found today or yesterday first, older ones only when there is nothing newer */frK=(a,b)=>((ag(a)||0)>1)-((ag(b)||0)>1)||frs(a)-frs(b),frs=x=>fam(x)*(1+.03*Math.max(0,(ag(x)||0)-1)),OFF=ALLO.filter(kn);
 const HOL=D.holidays||[],hcc=k=>((D.dests[k]||{}).group==='to_uae'?'IN':'AE');
 function holIn(dep,ret,cc){return HOL.filter(h=>h.cc===cc&&h.from<=ret&&h.to>=dep).map(h=>h.name.replace(' (approx.)',''))}
 function leaveN(dep,ret,cc){let n=0;for(let d=dep;d<=ret;d=addD(d,1)){const wd=(dd(d).getDay()+6)%7;if(wd<5&&!HOL.some(h=>h.cc===cc&&h.from<=d&&h.to>=d))n++}return n}
@@ -1940,7 +1945,7 @@ function lastScan(){const rn=D.runs||[],tr=D.today_runs||[];return[rn.length?rn[
 function updTop(){const el=$('#upd');if(!el)return;const ho=TAB==='hotels',sc=LS.get(ho?'fft-hscan':'fft-scan',0),l=ho?(HD||{}).generated:lastScan();
  if(sc&&Date.now()-sc<30*6e4){el.className='on';el.textContent=' \u00b7 \u27F3 Scanning\u2026 '+Math.max(1,Math.round((Date.now()-sc)/6e4))+' min';return}
  el.className='';if(!l){el.textContent='';return}const old=Date.now()-Date.parse(l)>72e6;
- el.textContent=' \u00b7 Updated '+gst(l,old?{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}:undefined)+' ('+ago(l)+')'}
+ el.textContent=' \u00b7 Checked '+gst(l,old?{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}:undefined)+' ('+ago(l)+')'}
 let CHK=0,HID=0;
 async function checkNew(quiet){if(TAB==='hotels')await loadHotels();if(SRV){if(!quiet)location.reload();return}CHK=Date.now();
  try{const r=await fetch('version.json?t='+CHK,{cache:'no-store'});if(!r.ok)throw 0;const v=(await r.json()).build;
@@ -2000,14 +2005,14 @@ function card(r,w,wi){const b=r.b,k=b.k,m=D.dests[k],h=hit(k,b),lim=limitFam(k),
  const pb=pref?null:r.l.find(x=>PREF.indexOf(x.wd)>=0);
  const ns=b.so+b.sb?r.l.find(x=>!(x.so+x.sb)):null;
  const alts=r.l.slice(1,9).map(a=>'<div class="alt"><span>'+(PREF.indexOf(a.wd)>=0?'\u2b50':'')+WD[a.wd]+' '+fd(a.dep)+' \u2192 '+fd(a.ret)+' \u00b7 '+a.days+'d \u00b7 '+(a.so+a.sb?'1 stop':'direct')+agC(a)+(a.pr?' \u00b7 \u2702\ufe0f':'')+(HASG?' \u00b7 '+esc(sellers(a)):'')+(a.sv?' \u00b7 \u26a1':'')+(w?' \u00b7 '+esc(a.o)+'\u2192'+esc(a.d):'')+'</span><a href="'+esc(goog(a))+'" target="_blank" rel="noopener">'+fmt(val(a))+'</a></div>').join('');
- const hp=hpts(k,1),lp=hpts(k,2);
+ const od=(ag(b)||0)<=1?r.l.filter(a=>ag(a)>1&&fam(a)<fam(b)*.97).sort(byK)[0]:null,hp=hpts(k,1),lp=hpts(k,2);
  const ic=(D.deals&&D.deals[k]?'\uD83D\uDD25':'')+(pref?'\u2b50':'')+(b.pr?'\u2702\ufe0f':'')+(b.sv?'\u26a1':'')+(schoolFit(b.dep,b.ret)?'\uD83C\uDF92':'')+(holIn(b.dep,b.ret,hcc(k)).length?'\uD83C\uDF89':'');
  return'<details class="card rowc'+(h?' hit':isNear(k)&&!w?' dim':'')+'" data-k="c:'+esc(ok)+'"'+(OPEN.has('c:'+ok)?' open':'')+'><summary><div class="l1"><span class="city">'+title+(ic?' <span class="ic">'+ic+'</span>':'')+'</span>'+vTag(k)+'<span class="price">'+fmt(val(b))+'</span></div>'
  +'<div class="l2"><span>'+esc(b.o)+'\u2192'+esc(b.d)+' \u00b7 '+WD[b.wd]+' '+fd(b.dep)+' \u2013 '+fd(b.ret)+' \u00b7 '+b.days+'d \u00b7 '+(b.so+b.sb?(Math.max(b.so,b.sb)>1?Math.max(b.so,b.sb)+' stops':'1 stop'):'direct')+'</span><span class="'+(h?'ok':'')+'">'+(b.lp?'LIVE':(h?'\u2713 ':'')+(agT(b)||(h?'in budget':fmt(dv(fam(b)-lim))+' over')))+'</span></div></summary>'
  +'<div class="cbody"><div class="meta"><b>'+esc(b.o)+' \u2192 '+esc(b.d)+'</b>'+(b.pr&&(b.pr[0]!==b.d||b.pr[1]!==b.o)?' \u00b7 back <b>'+esc(b.pr[0])+' \u2192 '+esc(b.pr[1])+'</b>':'')+' \u00b7 '+WD[b.wd]+' '+fdy(b.dep)+' \u2192 '+WD[wdOf(b.ret)]+' '+fdy(b.ret)+' \u00b7 '+b.days+' days'+(h?'':' \u00b7 '+fmt(dv(fam(b)-lim))+' over your limit')+'</div>'
  +'<div class="meta">'+stopsTxt(b)+(b.la?' \u00b7 '+esc(b.la):(b.al?' \u00b7 '+esc(an(b.al)):''))+(b.ly?' \u00b7 via '+esc(b.ly):'')+' \u00b7 '+(b.lp?'<span class="live">LIVE</span> ':'est. ')+unit()+'</div>'+timesTxt(b)
- +(HASG&&!b.lp?'<div class="meta">Price seen <b>'+(b.at?agS(b)+'</b> at <b>':'at ')+esc(sellers(b))+'</b>'+(ag(b)>2?' (may have changed)':'')+(/^trip\.com$/i.test(b.g)?' \u00b7 on Trip.com tap <b>Cheapest</b>'+(b.pr?'':' and look for '+esc(an(b.al))+(b.f&&b.f[0]?' at '+esc(b.f[0][1]):'')+', about '+fmt(adult(b))+' each')+' (its list usually shows the price per person)':'')+(!S.true_cost&&bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)?' \u00b7 \uD83E\uDDF3 checked bags about '+fmt((S.mode==='adult'?1:PAX)*(bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)))+' extra':'')+'</div>':'')
- +'<div class="badges">'+bd+'</div>'+(D.deals&&D.deals[k]?'<div class="prefalt" style="color:#e11d48">'+esc(D.deals[k])+'</div>':'')
+ +(HASG&&!b.lp?'<div class="meta">Price found <b>'+(b.at?agS(b)+'</b> at <b>':'at ')+esc(sellers(b))+'</b>'+(ag(b)>2?' (may have changed)':'')+(/^trip\.com$/i.test(b.g)?' \u00b7 on Trip.com tap <b>Cheapest</b>'+(b.pr?'':' and look for '+esc(an(b.al))+(b.f&&b.f[0]?' at '+esc(b.f[0][1]):'')+', about '+fmt(adult(b))+' each')+' (its list usually shows the price per person)':'')+(!S.true_cost&&bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)?' \u00b7 \uD83E\uDDF3 checked bags about '+fmt((S.mode==='adult'?1:PAX)*(bagOf(b.al)+bagOf(b.pr?b.pr[4]:b.al)))+' extra':'')+'</div>':'')
+ +(od?'<div class="meta">Older, cheaper price: '+fmt(val(od))+' ('+fd(od.dep)+' \u2013 '+fd(od.ret)+', '+agT(od)+'; may be gone)</div>':'')+'<div class="badges">'+bd+'</div>'+(D.deals&&D.deals[k]?'<div class="prefalt" style="color:#e11d48">'+esc(D.deals[k])+'</div>':'')
  +(pb?'<div class="prefalt">\u2b50 Best on '+PREF.map(i=>WD[i]).join('/')+': <a href="'+esc(goog(pb))+'" target="_blank" rel="noopener">'+fmt(val(pb))+' \u00b7 '+WD[pb.wd]+' '+fd(pb.dep)+' \u2192 '+fd(pb.ret)+'</a> ('+dfm(val(pb)-val(b))+agC(pb)+')</div>':'')
  +(ns?'<div class="prefalt" style="color:var(--acc)">\u2708\ufe0f Nonstop: <a style="color:var(--acc)" href="'+esc(ns.pr?gow(ns.o,ns.d,ns.dep):goog(ns))+'" target="_blank" rel="noopener">'+fmt(val(ns))+' \u00b7 '+WD[ns.wd]+' '+fd(ns.dep)+' \u2192 '+fd(ns.ret)+'</a> ('+dfm(val(ns)-val(b))+agC(ns)+')'+(ns.pr?' \u00b7 \u2702\ufe0f 2 one-ways':'')+'</div>':'')
  +(hp.length>1?chart([{pts:hp,color:COL[m.group]||'#888'}],{mini:true,w:300,h:30}):'')
@@ -2125,17 +2130,20 @@ function renderList(){
  const hits=rows.filter(r=>hit(r.k,r.b)).length+W.filter(r=>r.b&&hit(r.b.k,r.b)).length;
  const hc=$('#hitcount');if(hc)hc.innerHTML='<b style="color:var(--good)">'+hits+' in budget</b>';
  const wc=W.filter(r=>!topW(r.i)).map(r=>r.b?card(r,r.w,r.i):'<div class="card nodata"><div class="row"><div><div class="city">'+esc(place(r.w.from))+' \u2192 '+esc(place(r.w.to))+'</div><div class="meta">'+(OFF.some(x=>inW(x,r.w))?'No fares match your filters: widen them':(D.scanned||[]).some(z=>{const p=z.split('>');return mEnd(r.w.from,p[0],p[0])&&mEnd(r.w.to,p[1],p[1])})?'No ticket found in the last scan; it is checked again every scan':'New route: fares appear after Save and the next scan')+'.</div></div><button class="btn sm danger" data-act="rmw" data-i="'+r.i+'">Remove</button></div>'+(r.w.from==='UAE'?viaHtml('intl:'+r.w.to):'')+'</div>').join('');
- $('#list').innerHTML='<div'+(topR.length?' class="best"':'')+'><h2 class="sec"><span>\uD83C\uDFC6 Best deals now</span><span class="muted small">'+fmt(cap)+' or less for '+PAX+'</span></h2>'+(topR.length?topR.map(r=>card(r,r.w,r.i)).join(''):'<div class="empty">Nothing at this price right now with an easy visa and at most 1 short stop from a well-known seller.</div>')+'</div>'+salesPanel()+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2>'+(wc||'<div class="empty">'+(W.length?'All your priority routes are in Best deals above.':'No routes yet: add one below.')+'</div>')+sugPanel(rest)+alertPanel(rest)
+ $('#list').innerHTML='<div'+(topR.length?' class="best"':'')+'><h2 class="sec"><span>\uD83C\uDFC6 Best deals now</span><span class="muted small">'+fmt(cap)+' or less for '+PAX+'</span></h2>'+(topR.length?topR.map(r=>card(r,r.w,r.i)).join(''):'<div class="empty">Nothing at this price right now with an easy visa and at most 1 short stop from a well-known seller.</div>')+'</div>'+salesPanel()+'<h2 class="sec"><span>\u2b50 Priority watchlist</span><span class="muted small">cheapest first</span></h2><div class="muted small fnote">'+(D.live?'<b>LIVE</b> = checked on Google. ':'')+'Checked for new prices at '+gst(lastScan()||D.generated)+'. \u201cFound\u201d = the last day a traveller got that price, so it can change.</div>'+(wc||'<div class="empty">'+(W.length?'All your priority routes are in Best deals above.':'No routes yet: add one below.')+'</div>')+sugPanel(rest)+alertPanel(rest)
  +'<h2 class="sec"><span>\u2708\ufe0f Section 1 \u00b7 Main deals</span><span class="muted small">'+s1.length+' destinations</span></h2>'+(s1.length?s1v.map(r=>card(r)).join('')+(s1.length>10&&!F.q?'<button class="btn ghost morebtn" data-act="allmain">'+(ALLM?'Show top 10 only':'Show all '+s1.length)+'</button>':''):'<div class="empty">No fares match. Loosen the filters.</div>')
  +(indH?'<h2 class="sec"><span>\uD83C\uDDEE\uD83C\uDDF3 India & Nepal by area</span><span class="muted small">'+ind.length+' airports</span></h2>'+indH:'')
  +(vh.length?'<h2 class="sec"><span>\uD83D\uDEC2 In budget, but hard visa</span><span class="muted small">no alerts for these</span></h2>'+vh.map(r=>card(r)).join(''):'')
  +'<h2 class="sec"><span>\uD83C\uDFDC\ufe0f Section 2 \u00b7 Near / GCC</span><span class="muted small">grey until '+fmt(S.near_target)+' or less for '+PAX+'</span></h2>'+(s2.length?s2.map(r=>card(r)).join(''):'<div class="empty">Nothing more here with the current filters.</div>')+nearManager()
  +'<div class="note"><b>est.</b> = cached fare for 1 adult \u00d7 '+M.toFixed(1)+' (child \u2248 '+Math.round((M-D.adults)/Math.max(NK,1)*100)+'% of adult), corrected per route by what live checks found.'+(S.true_cost?' <b>True cost</b> adds a checked bag each way on low-cost airlines and visa fees (estimates).':'')+' <b>LIVE</b> = checked on Google Flights for exactly '+D.adults+' adults + '+NK+' child. Per person = adult fare. Always confirm on Google Flights / Skyscanner before booking. Visa notes are a guide only.</div>'+credit();
  const nm=$('#nearmgr');if(nm)nm.addEventListener('toggle',()=>LS.set('fft-nopen',nm.open));const ap=$('#alp');if(ap)ap.addEventListener('toggle',()=>LS.set('fft-aopen',ap.open));[['#sugp','fft-gopen'],['#salep','fft-sopen']].forEach(a=>{const e=$(a[0]);if(e)e.addEventListener('toggle',()=>LS.set(a[1],e.open))});fillCals()}
-const saleAge=x=>{const n=Math.max(0,Math.round((Date.parse(new Date(Date.now()+4*36e5).toISOString().slice(0,10))-Date.parse(x.d))/864e5));return n?n+'d ago':'today'};
-function salesPanel(){const l=(D.sales||[]).filter(x=>Date.now()-Date.parse(x.d)<9*864e5).sort((a,b)=>(b.home?1:0)-(a.home?1:0)||(a.d<b.d?1:-1));if(!l.length)return'';
- return'<details class="panel sales" id="salep"'+(l.some(x=>x.home)||LS.get('fft-sopen',false)?' open':'')+'><summary>\uD83C\uDFF7\ufe0f Airline sales in the news <span class="muted">'+l.length+'</span></summary>'+l.slice(0,5).map(x=>{const h=AIRL[low(x.air)];
-  return'<div class="sg"><div><b>'+esc(x.air)+'</b> <span class="muted small">'+saleAge(x)+(x.home?'':' \u00b7 may be for other countries')+'</span><div class="small">'+esc(x.t)+'</div></div><span class="sgb">'+(h?'<a class="bk min" target="_blank" rel="noopener" href="https://www.'+h+'">Airline \u2197</a>':'')+(/^https:\/\//.test(x.u||'')?'<a class="bk min" target="_blank" rel="noopener" href="'+esc(x.u)+'">News \u2197</a>':'')+'</span></div>'}).join('')+'</details>'}
+const salT=x=>{const f=x.fit||{},t=[(f.ind||[])[2],f.ad].filter(Boolean),o=(f.our||[]).map(a=>a[1]);return f.frm?(t.length&&f.hop?Math.min.apply(0,t)+f.hop:0):o.concat(t).length?Math.min.apply(0,o.concat(t)):0};
+function salesPanel(){const day=new Date(Date.now()+4*36e5).toISOString().slice(0,10),l=(D.sales||[]).filter(x=>x.home&&Date.now()-Date.parse(x.d)<9*864e5&&((x.tm||{}).till||'9')>=day);if(!l.length)return'';
+ const lim=+S.alert_max||9e9,inB=x=>{const t=salT(x);return t>0&&t<=lim},n=l.filter(inB).length;l.sort((a,b)=>inB(b)-inB(a)||(a.d<b.d?1:-1));
+ return'<details class="panel sales" id="salep"'+(n||LS.get('fft-sopen',false)?' open':'')+'><summary>\uD83C\uDFF7\ufe0f Airline sales <span class="'+(n?'ok':'muted')+' small">'+l.length+' open \u00b7 '+(n?n+' in your budget':'none in your budget yet')+'</span></summary>'+l.slice(0,5).map(x=>{const h=AIRL[low(x.air)],m=x.tm||{},f=x.fit||{},T=salT(x),t=[(f.ind||[])[2],f.ad].filter(Boolean);
+  const w=[m.pct?'up to '+m.pct+'% off':'',m.till?(m.about?'ends about':'book by')+' <b>'+fd(m.till)+'</b>':'last day not stated',m.t2?'travel '+fdy(m.t1)+' \u2013 '+fdy(m.t2):''].filter(Boolean).join(' \u00b7 ');
+  const v=f.frm?(T?'Starts in India: about '+fmt(dv(Math.min.apply(0,t)))+' for '+PAX+' + UAE \u2194 Delhi '+fmt(dv(f.hop))+' = <b>'+fmt(dv(T))+'</b>':'Starts in India only'):(f.our||[]).length?'Found for '+PAX+': '+f.our.map(a=>esc(a[0])+' <b>'+fmt(dv(a[1]))+'</b> ('+fd(a[2])+')').join(' \u00b7 '):f.ad?'From about <b>'+fmt(dv(f.ad))+'</b> return for '+PAX:x.fit?'No '+esc(x.air)+' fare on your routes in the last scan: check its site':'Being compared with your routes at the next scan';
+  return'<div class="sg"><div><b>'+esc(x.air)+'</b> <span class="muted small">'+w+'</span><div class="small">'+esc(x.t)+'</div><div class="small '+(inB(x)?'ok':'muted')+'">'+(T?(inB(x)?'\u2705 In budget. ':'\u274C Over budget. '):'')+v+'</div></div><span class="sgb">'+(h?'<a class="bk min" target="_blank" rel="noopener" href="https://www.'+h+'">Airline \u2197</a>':'')+(/^https:\/\//.test(m.u||x.u||'')?'<a class="bk min" target="_blank" rel="noopener" href="'+esc(m.u||x.u)+'">News \u2197</a>':'')+'</span></div>'}).join('')+'</details>'}
 /* ideas for the watchlist, each with its reason */
 function sugPanel(rest){const no=LS.get('fft-nosug',{}),off=k=>+no[k]>Date.now(),lim=k=>Math.min(limitFam(k),+S.alert_max||9e9);
  const use=k=>{const h=hist(k).slice(-31,-1).map(e=>e[1]);return h.length>=5?h.reduce((a,b)=>a+b,0)/h.length:0};
@@ -2430,15 +2438,15 @@ const isFri=o=>dd(o[0]).getDay()===5,hOff=k=>((HD.hotels[k]||{}).o||[]).filter(o
 const hIn=(h,o,t)=>o[1]<=t&&(!o[5]||!h.gi);/* an estimate never counts as in budget, unless the hotel has no Google page to check */
 const night=d=>dd(d).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});
 const hB=k=>hOff(k).filter(o=>o[6]).sort((a,b)=>a[6][0]-b[6][0])[0],ap=o=>(o[5]?'\u2248 ':'')+fmt(o[1]);
-function hMeal(b){return'<div class="meta">\uD83C\uDF73 '+(b[6]?'With breakfast for '+PAX+': <b>'+fmt(b[6][0])+'</b> ('+esc(b[6][1])+')':b[7]?'With breakfast: <b>'+fmt(b[7][0])+'</b> for '+D.adults+' adults ('+esc(b[7][1])+'); no price for '+PAX+' shown':b[9]?'No breakfast price shown by the well-known sites':'Breakfast price not checked yet for this night')+(b[8]?'<br>\uD83D\uDC67 If the hotel counts your child: '+fmt(b[8][0])+' for '+PAX+', no breakfast ('+esc(b[8][1])+')':'')+'</div>'}
+function hMeal(b){return'<div class="meta">\uD83C\uDF73 '+(b[6]?'With breakfast for '+PAX+' (child counted as a guest): <b>'+fmt(b[6][0])+'</b> ('+esc(b[6][1])+')':b[7]?'With breakfast: <b>'+fmt(b[7][0])+'</b> for '+D.adults+' adults ('+esc(b[7][1])+'); no price for '+PAX+' shown':b[9]?'No breakfast price shown by the well-known sites':'Breakfast price not checked yet for this night')+(b[8]&&!(b[6]&&b[6][0]<=b[8][0])?'<br>\uD83D\uDC67 If the hotel counts your child: '+fmt(b[8][0])+' for '+PAX+', no breakfast ('+esc(b[8][1])+')':'')+'</div>'}
 function hCard(k,f){const h=HN()[k]||{k:k,n:(f||{}).n||k,a:'',b:0,r:0,c:0,u:''},O=hOff(k),s=HS(),i=f?s.fav.findIndex(x=>x.k===f.k&&x.n===f.n):-1,t=(f&&+f.t)||+s.budget;
  const title=esc(h.n)+' <span class="muted">'+esc(h.a)+'</span>';const kd=HK[h.g];
  if(!O.length)return'<div class="card nodata"><div class="row"><div><div class="city">'+title+'</div><div class="meta">'+(k?'No price found yet: checked at every scan.':'Not in the price list under this name: search for it above and add it again.')+'</div></div><button class="btn sm danger" data-act="hrm" data-i="'+i+'">Remove</button></div></div>';
  const b=O[0],hit=hIn(h,b,t),alt=hit?null:O.find(o=>hIn(h,o,t)),mb=hB(k),mok=!!mb&&mb[6][0]<=s.bf,st=alt?night(alt[0])+': '+ap(alt):hit?(f&&+f.t?'under your target':'in budget'):mok?'\uD83C\uDF73 '+fmt(mb[6][0])+' with breakfast for '+PAX:b[1]<=t?'maybe in budget, checking':fmt(b[1]-t)+' over',id='h:'+k,H=(HD.hotels[k]||{}).h||[];
- return'<details class="card rowc'+(hit?' hit':'')+'" data-k="'+esc(id)+'"'+(OPEN.has(id)?' open':'')+'><summary><div class="l1"><span class="city">'+title+'</span><span class="price">'+ap(b)+'</span></div><div class="l2"><span>'+(kd?kd[0]+' '+kd[1]+' \u00b7 ':'')+(h.r?'\u2605 '+h.r+' \u00b7 ':'')+night(b[0])+'</span><span'+(hit||alt||mok?' class="ok"':'')+'>'+st+'</span></div></summary><div class="cbody"><div class="meta">'+(b[5]?'\u2248 Estimated total with taxes':'\u2705 Total with taxes & fees')+', 1 night, '+D.adults+' adults, no breakfast \u00b7 checked '+fd(b[4])+(h.c?' \u00b7 '+h.c.toLocaleString('en-US')+' reviews':'')+'<br>'+b[3].map(x=>esc(x[0])+' '+(x[2]?'\u2248 ':'')+fmt(x[1])).join(' \u00b7 ')+'</div>'+hMeal(b)
+ return'<details class="card rowc'+(hit?' hit':'')+'" data-k="'+esc(id)+'"'+(OPEN.has(id)?' open':'')+'><summary><div class="l1"><span class="city">'+title+'</span><span class="price">'+ap(b)+'</span></div><div class="l2"><span>'+(kd?kd[0]+' '+kd[1]+' \u00b7 ':'')+(h.r?'\u2605 '+h.r+' \u00b7 ':'')+night(b[0])+'</span><span'+(hit||alt||mok?' class="ok"':'')+'>'+st+'</span></div></summary><div class="cbody"><div class="meta">'+(b[5]?'\u2248 Estimate':'\u2705 Price')+' for <b>'+night(b[0])+'</b> only: 1 night, '+D.adults+' adults, no breakfast, taxes in \u00b7 checked '+fd(b[4])+(h.c?' \u00b7 '+h.c.toLocaleString('en-US')+' reviews':'')+'<br>'+b[3].map(x=>esc(x[0])+' '+(x[2]?'\u2248 ':'')+fmt(x[1])).join(' \u00b7 ')+'</div>'+hMeal(b)
  +'<div class="links"><a class="bk pri" target="_blank" rel="noopener" href="'+esc(hUrl(h,b[0]))+'">'+(h.gi?'No breakfast: '+night(b[0])+', '+D.adults+' adults':'Find on Google Maps')+'</a>'+(h.gi?'<a class="bk" target="_blank" rel="noopener" href="'+esc(hUrl(h,(b[6]||!mb?b:mb)[0],1))+'">With breakfast: '+night((b[6]||!mb?b:mb)[0])+', '+PAX+' of you</a>':'')+(h.bk?'<a class="bk" target="_blank" rel="noopener" href="'+esc(hBk(h,b[0]))+'">Booking.com page</a>':'')+(h.u?'<a class="bk min" target="_blank" rel="noopener" href="https://www.tripadvisor.com/Hotel_Review-'+esc(h.u)+'">Reviews</a>':'')+'</div>'
  +(H.length>1?chart([{pts:H.map(e=>[Date.parse(e[0]+'T12:00:00'),e[1]]),color:'#1f9e89'}],{mini:1}):'')
- +O.slice(1).filter(isFri).slice(0,5).concat(O.slice(1).filter(o=>!isFri(o)).slice(0,3)).map(o=>'<div class="alt"><a target="_blank" rel="noopener" href="'+esc(hUrl(h,o[0]))+'">'+night(o[0])+'</a><span>'+ap(o)+' <span class="muted">'+esc(o[2])+(o[6]?' \u00b7 \uD83C\uDF73 '+fmt(o[6][0]):'')+'</span></span></div>').join('')
+ +[['Other Fridays',O.slice(1).filter(isFri).slice(0,5)],['Other days',O.slice(1).filter(o=>!isFri(o)).slice(0,3)]].map(g=>g[1].length?'<div class="lbl nh">'+g[0]+' <span class="muted">(each night has its own price)</span></div>'+g[1].map(o=>'<div class="alt"><a target="_blank" rel="noopener" href="'+esc(hUrl(h,o[0]))+'">'+night(o[0])+'</a><span>'+ap(o)+' <span class="muted">'+esc(o[2])+(o[6]?' \u00b7 \uD83C\uDF73 '+fmt(o[6][0])+' for '+PAX:'')+'</span></span></div>').join(''):'').join('')
  +(f?'<div class="inl"><label class="lbl">Target per night</label><input type="number" inputmode="numeric" data-act="htgt" data-i="'+i+'" placeholder="'+Math.round(cx(+s.budget))+'" value="'+(+f.t?Math.round(cx(+f.t)):'')+'"><button class="btn sm danger" data-act="hrm" data-i="'+i+'">Remove \u2b50</button></div>':'<div class="inl"><button class="btn sm" data-act="hadd" data-k="'+esc(k)+'">\u2b50 Add to favourites</button></div>')+'</div></details>'}
 function hSearch(){const q=HQ.trim();if(!q)return'';const m=q.match(/(g\d+)-(d\d+)(?:-Reviews-([^-.?]+))?/),N=Object.values(HN());let L;
  if(m){L=N.filter(h=>h.k.endsWith('-'+m[2]));if(!L.length)L=[{k:m[1]+'-'+m[2],n:(m[3]||'Hotel '+m[2]).replace(/_/g,' '),a:'Other',b:0,r:0}]}
@@ -2828,34 +2836,108 @@ def load_sales():
     return (load_json(os.path.join(SCRIPT_DIR, "docs", "sales.json"), {}) or {}).get("items") or []
 
 
-def sales_shown(state):
-    """Sales of the last 10 days for the app."""
+# Airlines that sell from India but don't fly from the UAE: the routes to look up when they have a sale
+SALE_ROUTES = {"VJ": ("DEL", "HAN,SGN"), "VN": ("DEL", "HAN,SGN"), "TR": ("ATQ", "SIN"), "AK": ("ATQ,DEL", "KUL"),
+               "MH": ("ATQ,DEL", "KUL"), "OD": ("ATQ,DEL", "KUL")}
+
+
+def sales_open(state):
+    """Sales that cover the UAE or India and can still be booked (or whose last day isn't known), last 10 days."""
+    day = str(today_gst())
     lo = str(today_gst() - dt.timedelta(days=10))
-    keep = ("id", "al", "air", "t", "src", "u", "d", "home")
-    return [{k: x.get(k) for k in keep} for x in load_sales() if x.get("d", "") >= lo][:8]
+    return [x for x in load_sales() if x.get("home") and x.get("d", "") >= lo and (x.get("tm") or {}).get("till", "9") >= day]
+
+
+def sales_shown(state):
+    """The same for the app, each with its terms and what it means for the family budget."""
+    keep, fits = ("id", "al", "air", "t", "src", "u", "d", "home", "tm"), state.get("sales_fit") or {}
+    return [dict({k: x.get(k) for k in keep}, fit=fits.get(x["id"])) for x in sales_open(state)][:8]
+
+
+def sale_fit(x, by_dest, state, settings, search=None, log=print):
+    """Does this sale bring a trip for the family under the budget? Looks at that airline's fares on our routes, and for
+    airlines that only sell from India at the route itself plus the UAE <-> Delhi ticket. Only trips inside the sale's travel dates."""
+    codes, tm, fit = set(x.get("codes") or []), x.get("tm") or {}, {"day": str(today_gst()), "our": []}
+    t1, t2 = tm.get("t1", ""), tm.get("t2", "9")
+    hidden = set((settings or {}).get("hidden") or [])
+    for k, lst in by_dest.items():
+        c = [o for o in lst if known_offer(o) and short_trip_time(o) and is_fresh(o) and t1 <= str(o["dep"]) and str(o["ret"]) <= t2 and
+             {o["airline"], (o.get("pair") or {}).get("al_in", o["airline"])} <= codes]
+        if c and k not in hidden and not visa_hard(c[0], settings):
+            o = min(c, key=lambda o: cost_for_budget(o, settings))
+            fit["our"].append([o["city"] if o["group"] != "to_uae" else o["origin"] + "\u2192UAE", cost_for_budget(o, settings), str(o["dep"])])
+    fit["our"] = sorted(fit["our"], key=lambda a: a[1])[:3]
+    pax = CONFIG["adults"] + n_children()
+    if tm.get("p") and not tm.get("notax"):  # the "from" price in the news, there and back for everyone
+        aed = tm["p"] if tm.get("cur") == "AED" else tm["p"] / float((state.get("fx") or {}).get("inr") or 25)
+        fit["ad"] = round(aed * (2 if tm.get("ow") else 1) * pax)
+    if not fit["our"] and x["al"] in SALE_ROUTES:
+        frm, to = SALE_ROUTES[x["al"]]
+        fit["frm"] = "India"
+        d = [o for o in by_dest.get("india:DEL") or [] if known_offer(o) and short_trip_time(o)]
+        if d:
+            fit["hop"] = round(min([o for o in d if is_fresh(o)] or d, key=lambda o: cost_for_budget(o, settings))["family_est"])
+        try:
+            r = search(frm, to) if search else {}
+            L = [o for o in r.get("offers") or [] if o[9] in codes and t1 <= o[3] and o[4] <= t2]
+            if L:
+                o = min(L, key=lambda o: o[8])
+                fit["ind"] = [o[1], o[2], o[8], o[3]]
+        except Exception as e:
+            log("  ! sale routes %s\u2192%s: %s" % (frm, to, str(e)[:80]))
+    return fit
+
+
+def sale_total(fit):
+    """(cheapest total for the family or None, hop included)"""
+    a = [v[1] for v in fit.get("our") or []]
+    t = [v for v in ((fit.get("ind") or [0, 0, 0])[2], fit.get("ad")) if v]
+    if fit.get("frm"):
+        return min(t) + fit["hop"] if t and fit.get("hop") else None
+    return min(a + t) if a + t else None
+
+
+def sale_line(x, fit, limit):
+    """One plain sentence for the push: last day, travel dates and whether it fits the budget."""
+    d = lambda v: dt.date.fromisoformat(v).strftime("%d %b").lstrip("0")
+    tm, pax, total = x.get("tm") or {}, CONFIG["adults"] + n_children(), sale_total(fit)
+    out = [w for w in (("Ends about " if tm.get("about") else "Book by ") + d(tm["till"]) if tm.get("till") else "", "travel %s \u2013 %s" % (d(tm["t1"]), d(tm["t2"])) if tm.get("t2") else "") if w]
+    if fit.get("frm") and total:
+        t = [v for v in ((fit.get("ind") or [0, 0, 0])[2], fit.get("ad")) if v]
+        best = "from India only: %s for %d + UAE\u2194Delhi %s = %s" % (money(min(t)), pax, money(fit["hop"]), money(total))
+    elif fit.get("our"):
+        best = "cheapest for %d: %s" % (pax, " \u00b7 ".join("%s %s (%s)" % (a[0], money(a[1]), d(a[2])) for a in fit["our"]))
+    elif fit.get("ad"):
+        best = "from about %s for %d" % (money(fit["ad"]), pax)
+    else:
+        best = "No %s fare on your routes in the scan: check its own site" % x["air"]
+    return "%s%s%s" % (" \u00b7 ".join(out) + ". " if out else "", ("\u2705 In budget: " if total <= limit else "Over budget: ") if total else "", best)
+
+
+def check_sales(by_dest, state, settings, search=None, log=print):
+    """Compares every open sale with the budget, once a day each (at once for a new one)."""
+    fits, live = state.setdefault("sales_fit", {}), sales_open(state)
+    for x in live:
+        f = fits.get(x["id"]) or {}
+        if x["al"] in SALE_ROUTES and f.get("day") == str(today_gst()) and f.get("tm") == x.get("tm"):
+            continue  # needs an extra search: not at every scan
+        fits[x["id"]] = dict(sale_fit(x, by_dest, state, settings, search, log), tm=x.get("tm"))
+        log("Sale %s: %s" % (x["air"], sale_line(x, fits[x["id"]], (settings or {}).get("alert_max") or CONFIG["alert_max_total"])))
+    state["sales_fit"] = {x["id"]: fits[x["id"]] for x in live}
 
 
 def sale_items(by_dest, state, settings, url=None):
-    """One push for each new sale that can matter from the UAE or India: the news plus that airline's best
-    fares for the family right now (easy visa, short wait). Returns [(push item, sale id)]."""
+    """One push for each new sale that can still be booked from the UAE or India, with its terms and whether it brings a
+    trip into the budget. Returns [(push item, sale id)]."""
     sent, lo, out = state.get("sales_sent") or {}, str(today_gst() - dt.timedelta(days=3)), []
-    hidden = set((settings or {}).get("hidden") or [])
-    for x in load_sales():
-        if x.get("id") in sent or not x.get("home") or x.get("d", "") < lo:
+    lim = (settings or {}).get("alert_max") or CONFIG["alert_max_total"]
+    for x in sales_open(state):
+        if x.get("id") in sent or x.get("d", "") < lo:
             continue
-        codes = set(x.get("codes") or [])
-        L = []
-        for k, lst in by_dest.items():
-            c = [o for o in lst if known_offer(o) and short_trip_time(o) and is_fresh(o) and
-                 {o["airline"], (o.get("pair") or {}).get("al_in", o["airline"])} <= codes]
-            if c and k not in hidden and not visa_hard(c[0], settings):
-                L.append(min(c, key=lambda o: cost_for_budget(o, settings)))
-        L.sort(key=lambda o: cost_for_budget(o, settings))
-        now = " \u00b7 ".join("%s %s (%s)" % (o["city"] if o["group"] != "to_uae" else o["origin"] + "\u2192UAE",
-                                             money(cost_for_budget(o, settings)), o["dep"].strftime("%d %b").lstrip("0")) for o in L[:3])
-        out.append(({"title": "\U0001F3F7\ufe0f %s sale" % x["air"],
-                     "body": "%s (%s). %s" % (x["t"][:110], x["src"][:30], "Cheapest now for %d: %s" % (CONFIG["adults"] + n_children(), now) if now else
-                                             "Your routes were just scanned: open the app, and check the airline's site for sale prices"),
+        fit = (state.get("sales_fit") or {}).get(x["id"]) or sale_fit(x, by_dest, state, settings)
+        total = sale_total(fit)
+        out.append(({"title": "\U0001F3F7\ufe0f %s sale%s" % (x["air"], ": in budget" if total and total <= lim else ""),
+                     "body": "%s. %s" % (x["t"][:90].rstrip("."), sale_line(x, fit, lim)),
                      "url": url or "./", "tag": "sale:" + x["al"]}, x["id"]))
     return out[:3]
 
@@ -3270,6 +3352,9 @@ def email_main(args):
     if not args.force and not last_scan_hour_ok(state, day):
         print("The 23:00 scan hasn't finished yet: it will send the email when it is done.")
         return 0
+    if not args.force and not email_ready(secrets):
+        print("Daily email isn't set up (no sender key or address): nothing to send. Push alerts work without it.")
+        return 0
     ok = do_email(state, settings, secrets)
     if ok:
         save_json(state, P["state"])
@@ -3401,6 +3486,11 @@ def run(args, ctx=None):
     elif not alerts:
         log("\nNo new priority-route fares under the alert price this run.")
 
+    if not args.demo and not args.quick:
+        try:
+            check_sales(by_dest, state, settings, lambda a, b: custom_search(a, b, secrets=dict(secrets, SERPAPI_KEY=""), log=lambda *z: None), log)
+        except Exception as e:
+            log("  ! sale check: %s" % str(e)[:120])
     if not args.demo and not args.no_notify:  # new airline sales found by sales.py
         items = sale_items(by_dest, state, settings, click)
         if items and send_webpush(settings, secrets, [x for x, _ in items], log=log, settings_path=P["settings"]):
@@ -3442,7 +3532,7 @@ def run(args, ctx=None):
         record_history(state, by_dest, alerts, len(offers), len(main), errors)
         state["last_run"] = dt.datetime.now().isoformat(timespec="seconds")
         # The 23:00 scan ran late? Send the daily email now instead of the 23:15 job.
-        if not args.no_notify and email_due(state) and (secrets.get("RESEND_API_KEY") or secrets.get("SMTP_PASSWORD")):
+        if not args.no_notify and email_due(state) and email_ready(secrets):
             log("\nDaily email (sent after the late scan):")
             do_email(state, settings, secrets, log=log)
         save_json(state, P["state"])

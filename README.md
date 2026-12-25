@@ -18,7 +18,7 @@ Rules it applies (all editable in the dashboard):
 
 ### How the scan works
 1. **Every scan (5 a day, about 4 min):** for every route (≈280 airport pairs, plus your watchlist) it asks Travelpayouts for the cheapest **round trips** and **one-way fares per day, each direction**, for all 10 months in one request (≈1,400 free calls, paced under the 600-a-minute limit).
-   Each fare carries **the day it was last seen**: the app shows it, prefers fresh fares, drops fares older than 7 days, and **only pushes fares seen today or yesterday**.
+   Each fare carries **the day it was last seen**: the app shows it (“found yesterday”), puts fares found today or yesterday first, drops fares older than 7 days, and **only pushes fares seen today or yesterday**.
    **✂️ Hacker fares:** cheap one-way legs are paired into trips (often two airlines, e.g. out on Air India Express, back on Air Arabia). From the UAE, the return may land at a different UAE airport (out DXB, back SHJ).
    * Trip length **5–10 days** as standard.
    * **⚡ 4, 11 or 12 days** only when **20%+ cheaper** than the best 5–10 day trip around the same dates.
@@ -42,7 +42,7 @@ Rules it applies (all editable in the dashboard):
   * Newest prices come first. "Seen" is the day a traveller last found that price; **LIVE** = checked on Google Flights at that moment (needs a SerpApi key).
   * **+ Add route** (Alerts & routes) uses the same picker and adds all ticked routes together.
 * **💡 Suggestions**: places to add (price, visa, how far below usual) or to remove (over your limit, no fitting flight), each with its reason.
-* **🏷️ Airline sales** (`sales.py`, workflow *Airline sales*): reads the news every hour from 07:27 to 23:27 UAE time. A new sale starts a scan at once and pushes the news with that airline's best fares for your family.
+* **🏷️ Airline sales** (`sales.py`, workflow *Airline sales*): reads the news every hour from 07:27 to 23:27 UAE time. It then reads the article for the last booking day, travel dates and price. A new sale that can still be booked starts a scan at once; the push says whether it brings a trip for your family under the budget. For airlines that only fly from India (Vietjet, Scoot, AirAsia…) it searches the route itself and adds the UAE ↔ Delhi ticket. Finished sales disappear.
 * **🔀 Via Kuala Lumpur**: two separate tickets with a night there each way, shown only when at least 5% cheaper than flying direct to the place. Needs a Malaysian visa from 1 Jan 2027.
 * **✅ I already have this visa** (tap a visa label): kept on that phone only.
   * Results from today's scans show instantly, also offline.

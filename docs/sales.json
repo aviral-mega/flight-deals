@@ -24,7 +24,18 @@
 "src": "Mena FN",
 "u": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPNFdBLVJ0WHItZ3lqZ3hpUDh0UllZMV9nZTRSenZpSG9neHp4aDJ0ZnQtbFBfbFk5cnFvNnNpWG9ib0dDa1Z2QkJaSnJ2UVg5U2YtaDhPS3FQWVFKcWxhMlMzSzV3U3hLY3hVS3lSYk05RzU3allwQUZiZTkwX0M5aURIbHg2WWo0VmpyYXMxNlRwcTczam9UbW9fWXYtWmFaeFNuVlVCaFppYWNoRDhLTA?oc=5",
 "d": "2026-12-24",
-"home": true
+"home": true,
+"tm": {
+"till": "2026-12-25",
+"t1": "2027-01-04",
+"t2": "2027-10-31",
+"p": 8999,
+"cur": "INR",
+"ow": true,
+"notax": false,
+"mk": "India",
+"u": "https://menafn.com/1112160657/Vietjet-Celebrates-15-Years-With-Three-Day-Anniversary-Sale-For-Indian-Travellers"
+}
 }
 ]
 }
