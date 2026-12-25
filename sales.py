@@ -206,6 +206,18 @@ def terms(text, now):
     return r
 
 
+NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "ten": 10}
+
+
+def lasts(title):
+    """Days a sale runs when its headline says so ("Three-Day", "48-hour", "week-long"), else 0."""
+    m = re.search(r"\b(\d{1,2}|%s)[- ](day|hour)s?\b(?!\s+(?:trip|tour|stay|holiday))" % "|".join(NUM), title, re.I)
+    if m:
+        n = int(m.group(1)) if m.group(1).isdigit() else NUM[m.group(1).lower()]
+        return max(1, -(-n // 24)) if m.group(2).lower() == "hour" else n
+    return 7 if re.search(r"\bweek-?long\b|\bone[- ]week\b", title, re.I) else 0
+
+
 def page_text(x):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->|<[^>]+>", " ", x, flags=re.S | re.I))).strip()
 
@@ -254,7 +266,7 @@ def enrich(items, now, links=article_links, fetch_page=get):
     """Reads the terms of recent sales (3 tries). Returns the sales that turn out to cover us after all."""
     day, turned = now.astimezone(GST).date(), []
     for x in items:
-        if (x.get("tm") or {}).get("till") or x.get("tries", 0) >= 3 or x["d"] < str(day - dt.timedelta(days=4)):
+        if ((x.get("tm") or {}).get("till") and not x["tm"].get("about")) or x.get("tries", 0) >= 3 or x["d"] < str(day - dt.timedelta(days=4)):
             continue
         x["tries"], best = x.get("tries", 0) + 1, terms(x["t"], day)
         for u, t in links(x):
@@ -267,6 +279,8 @@ def enrich(items, now, links=article_links, fetch_page=get):
                 best = dict(r, u=u[:400])
             if best.get("till") and (best.get("t2") or best.get("p")):
                 break
+        if not best.get("till") and lasts(x["t"]):  # no article to read: count from the day it was found
+            best = dict(best, till=str(dt.date.fromisoformat(x["d"]) + dt.timedelta(days=lasts(x["t"]) - 1)), about=1)
         x["tm"] = best
         if not x["home"] and best.get("mk") == "all" and x["al"] in FROM_UAE and not OTHER.search(x["t"]):
             x["home"] = True

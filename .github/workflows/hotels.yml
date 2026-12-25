@@ -27,3 +27,5 @@ jobs:
         with:
           ref: ${{ github.ref_name }}   # a queued scan starts from the newest copy
       - run: python3 -u pr5.py
+        env:
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
