@@ -111,9 +111,9 @@
    "seen": "2026-12-24"
   },
   "intl:CAI": {
-   "dep": "2027-04-30",
-   "price": 3162,
-   "ret": "2027-05-06",
+   "dep": "2027-03-27",
+   "price": 2700,
+   "ret": "2027-04-03",
    "seen": "2026-12-25"
   },
   "intl:CMB": {
@@ -147,9 +147,9 @@
    "seen": "2026-12-25"
   },
   "intl:GYD": {
-   "dep": "2027-05-24",
-   "price": 4638,
-   "ret": "2027-05-31",
+   "dep": "2027-01-11",
+   "price": 4518,
+   "ret": "2027-01-18",
    "seen": "2026-12-25"
   },
   "intl:HKT": {
@@ -1842,27 +1842,27 @@
      "url2": null
     },
     "intl:CAI": {
-     "airline": "RJ",
+     "airline": "KU",
      "city": "Cairo",
-     "days": 6,
+     "days": 7,
      "deal": null,
-     "dep": "2027-04-30",
+     "dep": "2027-03-27",
      "dest": "CAI",
      "dest_query": "CAI",
-     "est": 3162,
+     "est": 2700,
      "group": "intl",
      "hol": [],
      "live": false,
-     "origin": "AUH",
-     "origin_query": "AUH",
-     "pair": true,
-     "price": 3162,
-     "ret": "2027-05-06",
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": false,
+     "price": 2700,
+     "ret": "2027-04-03",
      "saver": false,
      "stops": 2,
-     "t": "2026-12-25T04:42:23+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTA0LTMwagcIARIDQVVIcgcIARIDQ0FJQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTA1LTA2agcIARIDQ0FJcgcIARIDRFhCQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2026-12-25T08:43:05+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAzLTI3agcIARIDRFhCcgcIARIDQ0FJGh4SCjIwMjctMDQtMDNqBwgBEgNDQUlyBwgBEgNEWEJAAUABQAJIAXABggELCP___________wGYAQE",
+     "url2": null
     },
     "intl:CMB": {
      "airline": "KU",
@@ -1984,23 +1984,23 @@
      "city": "Baku",
      "days": 7,
      "deal": null,
-     "dep": "2027-05-24",
+     "dep": "2027-01-11",
      "dest": "GYD",
      "dest_query": "GYD",
-     "est": 4638,
+     "est": 4518,
      "group": "intl",
      "hol": [],
      "live": false,
      "origin": "AUH",
      "origin_query": "AUH",
-     "pair": false,
-     "price": 4638,
-     "ret": "2027-05-31",
+     "pair": true,
+     "price": 4518,
+     "ret": "2027-01-18",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-25T04:42:23+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTA1LTI0agcIARIDQVVIcgcIARIDR1lEGh4SCjIwMjctMDUtMzFqBwgBEgNHWURyBwgBEgNBVUhAAUABQAJIAXABggELCP___________wGYAQE",
-     "url2": null
+     "t": "2026-12-25T08:43:05+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTExagcIARIDQVVIcgcIARIDR1lEQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE4agcIARIDR1lEcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "intl:HKT": {
      "airline": "IX",
@@ -2539,7 +2539,8 @@
     }
    },
    "runs": [
-    "2026-12-25T04:42:23+00:00"
+    "2026-12-25T04:42:23+00:00",
+    "2026-12-25T08:43:05+00:00"
    ]
   }
  },
@@ -2819,10 +2820,10 @@
    ],
    [
     "2026-12-25",
-    3162,
+    2700,
     null,
-    "2027-04-30",
-    "2027-05-06"
+    "2027-03-27",
+    "2027-04-03"
    ]
   ],
   "intl:CMB": [
@@ -2915,10 +2916,10 @@
    ],
    [
     "2026-12-25",
-    4638,
+    4518,
     null,
-    "2027-05-24",
-    "2027-05-31"
+    "2027-01-11",
+    "2027-01-18"
    ]
   ],
   "intl:HKT": [
@@ -3319,7 +3320,7 @@
  },
  "last_daily": "2026-12-25",
  "last_full": "2026-12-25",
- "last_run": "2026-12-25T04:42:25",
+ "last_run": "2026-12-25T08:43:06",
  "ow_method": {
   "date": "2026-12-24",
   "days": 51,
@@ -3469,6 +3470,18 @@
    "fares": 12444,
    "matched": 923,
    "t": "2026-12-25T04:42:25+00:00"
+  },
+  {
+   "best": {
+    "india": 2985,
+    "intl": 2202,
+    "to_uae": 4848
+   },
+   "dests": 45,
+   "errors": 0,
+   "fares": 12365,
+   "matched": 920,
+   "t": "2026-12-25T08:43:06+00:00"
   }
  ],
  "sales_sent": {
