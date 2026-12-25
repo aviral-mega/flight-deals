@@ -645,11 +645,11 @@ def detect_ow_method(token, state, log=print, force=False):
 
 def demo_legs(origin, dest, month, rng):
     base = 90 + (sum(map(ord, origin + dest)) % 23) * 11
-    y, m = map(int, (month or dt.date.today().strftime("%Y-%m")).split("-"))
+    y, m = map(int, (month or today_gst().strftime("%Y-%m")).split("-"))
     out = []
     for day in range(1, 29):
         d = dt.date(y, m, day)
-        if d <= dt.date.today() or rng.random() < 0.25:
+        if d <= today_gst() or rng.random() < 0.25:
             continue
         out.append({"from": origin, "to": dest, "date": d, "pp": round(base * rng.uniform(0.6, 1.5) * CONFIG["usd_to_currency"]),
                     "gate": "Trip.com", "airline": rng.choice(["FZ", "G9", "6E", "IX", "EK", "AI"]), "stops": rng.choice([0, 0, 1]),
@@ -729,7 +729,7 @@ def flag_savers(offers):
 
 
 def months_ahead(n):
-    d = dt.date.today().replace(day=1)
+    d = today_gst().replace(day=1)
     out = []
     for _ in range(n):
         out.append(d.strftime("%Y-%m"))
@@ -790,7 +790,7 @@ def make_offer(row, group, origin, dest_info):
 def filter_offers(offers, min_days, max_days):
     """Keep valid fares (horizon, trip length, stops, layover), any weekday.
     Returns one cheapest fare per (origin, dest, dates), sorted cheapest first."""
-    today = dt.date.today()
+    today = today_gst()
     last = today + dt.timedelta(days=CONFIG["horizon_days"])
     keep_lay = CONFIG["dashboard_max_layover_hours"] * 60
     oldest = str(today - dt.timedelta(days=CONFIG["max_age_days"]))
@@ -1475,7 +1475,7 @@ def compact_results(wide, demo=False, generated=None):
 def build_calendar(offers, prev=None, keep_months=None):
     """Cheapest family fare per departure day per destination (for the dashboard price calendar).
     keep_months: {key: set(months)} months not re-scanned this run -> taken from the previous calendar."""
-    start = dt.date.today() + dt.timedelta(days=1)
+    start = today_gst() + dt.timedelta(days=1)
     n = CONFIG["horizon_days"]
     cal = {}
     for o in offers:  # cheapest first
@@ -1514,7 +1514,7 @@ def build_calendar(offers, prev=None, keep_months=None):
 
 def offers_from_results(res):
     """Rebuild the offers saved in results.json."""
-    out, today, mult = [], dt.date.today(), family_multiplier()
+    out, today, mult = [], today_gst(), family_multiplier()
     for a in res.get("offers", []):
         m = (res.get("dests") or {}).get(a[0])
         if not m:
@@ -3084,7 +3084,7 @@ def record_history(state, by_dest, alerts, n_fares, n_matched, errors):
 # =============================================================================
 def demo_rows(origin, dest, rng):
     base = 180 + (sum(map(ord, dest)) % 23) * 22 + rng.randint(0, 60)
-    rows, today = [], dt.date.today()
+    rows, today = [], today_gst()
     for _ in range(70):
         dep = today + dt.timedelta(days=rng.randint(3, 360))
         ret = dep + dt.timedelta(days=rng.randint(3, 15))
@@ -3108,7 +3108,7 @@ def demo_state(by_dest):
     """Fake 45 days of history so the charts have something to show."""
     rng = random.Random(7)
     st = {"history": {}, "runs": [], "alerts_log": []}
-    today = dt.date.today()
+    today = today_gst()
     for k, lst in by_dest.items():
         p = lst[0]["family_est"] * rng.uniform(1.0, 1.35)
         h = []
