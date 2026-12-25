@@ -51,9 +51,9 @@
    "seen": "2026-12-24"
   },
   "india:LKO": {
-   "dep": "2026-12-26",
-   "price": 6621,
-   "ret": "2027-01-01",
+   "dep": "2026-12-30",
+   "price": 5685,
+   "ret": "2027-01-05",
    "seen": "2026-12-25"
   },
   "india:MAA": {
@@ -75,9 +75,9 @@
    "seen": "2026-12-25"
   },
   "intl:ALA": {
-   "dep": "2027-01-12",
-   "price": 5289,
-   "ret": "2027-01-21",
+   "dep": "2027-01-06",
+   "price": 5286,
+   "ret": "2027-01-16",
    "seen": "2026-12-25"
   },
   "intl:AMM": {
@@ -93,7 +93,7 @@
    "seen": "2026-12-25"
   },
   "intl:BKK": {
-   "dep": "2027-01-11",
+   "dep": "2027-01-14",
    "price": 4473,
    "ret": "2027-01-20",
    "seen": "2026-12-25"
@@ -1635,10 +1635,10 @@
      "city": "Lucknow",
      "days": 6,
      "deal": null,
-     "dep": "2026-12-26",
+     "dep": "2026-12-30",
      "dest": "LKO",
      "dest_query": "LKO",
-     "est": 6621,
+     "est": 5685,
      "group": "india",
      "hol": [
       "New Year"
@@ -1647,13 +1647,13 @@
      "origin": "AUH",
      "origin_query": "AUH",
      "pair": true,
-     "price": 6621,
-     "ret": "2027-01-01",
+     "price": 5685,
+     "ret": "2027-01-05",
      "saver": false,
-     "stops": 0,
-     "t": "2026-12-25T04:42:23+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI2LTEyLTI2agcIARIDQVVIcgcIARIDTEtPQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTAxagcIARIDTEtPcgcIARIDU0hKQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "stops": 1,
+     "t": "2026-12-25T19:35:22+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI2LTEyLTMwagcIARIDQVVIcgcIARIDTEtPQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA1agcIARIDTEtPcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "india:MAA": {
      "airline": "6E",
@@ -1729,25 +1729,25 @@
     "intl:ALA": {
      "airline": "3L",
      "city": "Almaty",
-     "days": 9,
+     "days": 10,
      "deal": null,
-     "dep": "2027-01-12",
+     "dep": "2027-01-06",
      "dest": "ALA",
      "dest_query": "ALA",
-     "est": 5289,
+     "est": 5286,
      "group": "intl",
      "hol": [],
      "live": false,
      "origin": "AUH",
      "origin_query": "AUH",
      "pair": true,
-     "price": 5289,
-     "ret": "2027-01-21",
+     "price": 5286,
+     "ret": "2027-01-16",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-25T04:42:23+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTEyagcIARIDQVVIcgcIARIDQUxBQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTIxagcIARIDQUxBcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2026-12-25T19:35:22+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA2agcIARIDQVVIcgcIARIDQUxBQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE2agcIARIDQUxBcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "intl:AMM": {
      "airline": "3L",
@@ -2592,7 +2592,8 @@
     "2026-12-25T04:42:23+00:00",
     "2026-12-25T08:43:05+00:00",
     "2026-12-25T12:28:42+00:00",
-    "2026-12-25T16:30:43+00:00"
+    "2026-12-25T16:30:43+00:00",
+    "2026-12-25T19:35:22+00:00"
    ]
   }
  },
@@ -2726,10 +2727,10 @@
    ],
    [
     "2026-12-25",
-    6621,
+    5685,
     null,
-    "2026-12-26",
-    "2027-01-01"
+    "2026-12-30",
+    "2027-01-05"
    ]
   ],
   "india:MAA": [
@@ -2790,10 +2791,10 @@
    ],
    [
     "2026-12-25",
-    5289,
+    5286,
     null,
-    "2027-01-12",
-    "2027-01-21"
+    "2027-01-06",
+    "2027-01-16"
    ]
   ],
   "intl:AMM": [
@@ -3386,7 +3387,7 @@
  },
  "last_daily": "2026-12-25",
  "last_full": "2026-12-25",
- "last_run": "2026-12-25T16:30:45",
+ "last_run": "2026-12-25T19:35:23",
  "ow_method": {
   "date": "2026-12-24",
   "days": 51,
@@ -3572,6 +3573,18 @@
    "fares": 12375,
    "matched": 943,
    "t": "2026-12-25T16:30:45+00:00"
+  },
+  {
+   "best": {
+    "india": 2985,
+    "intl": 2202,
+    "to_uae": 4848
+   },
+   "dests": 47,
+   "errors": 0,
+   "fares": 12286,
+   "matched": 954,
+   "t": "2026-12-25T19:35:23+00:00"
   }
  ],
  "sales_sent": {
