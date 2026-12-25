@@ -26,27 +26,4 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}   # a queued scan starts from the newest copy
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install --quiet pywebpush
-      - name: Scan hotels
-        env:
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          REPORT_URL: ${{ vars.REPORT_URL || 'https://aviral-mega.github.io/flight-deals/' }}
-          MODE: ${{ github.event.inputs.mode || (github.event.schedule == '41 12 * * *' && 'quick' || 'scan') }}
-        run: |
-          case "$MODE" in
-            full)  python hotel_tracker.py --full ;;
-            quick) python hotel_tracker.py --quick ;;
-            *)     python hotel_tracker.py ;;
-          esac
-      - name: Save
-        run: |
-          git config user.name "flight-deals-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add hotels_state.json docs/hotels.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Hotel deals $(TZ=Asia/Dubai date '+%F %H:%M') GST"
-          for i in 1 2 3 4; do git pull --rebase --autostash -X theirs && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
-          exit 1
+      - run: python3 -u pr5.py
