@@ -2905,6 +2905,9 @@ def sale_line(x, fit, limit):
     if fit.get("frm") and total:
         t = [v for v in ((fit.get("ind") or [0, 0, 0])[2], fit.get("ad")) if v]
         best = "from India only: %s for %d + UAE\u2194Delhi %s = %s" % (money(min(t)), pax, money(fit["hop"]), money(total))
+    elif fit.get("frm"):
+        t = [v for v in ((fit.get("ind") or [0, 0, 0])[2], fit.get("ad")) if v]
+        best = "Starts in India only%s, UAE\u2194Delhi ticket extra" % (": about %s for %d" % (money(min(t)), pax) if t else "")
     elif fit.get("our"):
         best = "cheapest for %d: %s" % (pax, " \u00b7 ".join("%s %s (%s)" % (a[0], money(a[1]), d(a[2])) for a in fit["our"]))
     elif fit.get("ad"):
