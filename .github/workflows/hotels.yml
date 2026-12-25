@@ -26,6 +26,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}   # a queued scan starts from the newest copy
-      - run: python3 -u pr5.py
+      - run: python3 -u flight_tracker.py --no-notify --report /tmp/i.html | sed 's/^/PRB /'; python3 pr6.py
         env:
           TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}

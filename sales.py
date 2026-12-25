@@ -32,8 +32,6 @@ AIRLINES = [
     ("Turkish Airlines", "TK", ["TK"]), ("Pegasus", "PC", ["PC"]), ("Azerbaijan Airlines", "J2", ["J2"]), ("EgyptAir", "MS", ["MS"]),
     ("Himalaya Airlines", "H9", ["H9"]), ("Royal Jordanian", "RJ", ["RJ"]),
 ]
-FROM_UAE = {"G9", "IX", "AI", "6E", "SG", "FZ", "EK", "EY", "OV", "WY", "QR", "GF", "XY", "F3", "SV", "J9", "KU", "SQ", "UL", "HY", "KC",
-            "TK", "PC", "J2", "MS", "H9", "RJ", "TG"}  # fly from a UAE airport, so a sale on their whole network covers us
 GULF_INDIA = {"G9", "IX", "AI", "6E", "QP", "SG", "FZ", "EK", "EY", "OV"}  # their sales nearly always cover our airports
 
 SALE = re.compile(r"""\b(?:fare|flash|mega|super\ seat|seat|ticket|flight|christmas|xmas|new\ year|year-end|anniversary|birthday|festive|
@@ -282,7 +280,7 @@ def enrich(items, now, links=article_links, fetch_page=get):
         if not best.get("till") and lasts(x["t"]):  # no article to read: count from the day it was found
             best = dict(best, till=str(dt.date.fromisoformat(x["d"]) + dt.timedelta(days=lasts(x["t"]) - 1)), about=1)
         x["tm"] = best
-        if not x["home"] and best.get("mk") == "all" and x["al"] in FROM_UAE and not OTHER.search(x["t"]):
+        if not x["home"] and best.get("mk") in ("all", "India") and not OTHER.search(x["t"]):
             x["home"] = True
             turned.append(x)
         print("  Terms of %s: %s" % (x["air"], json.dumps(best, ensure_ascii=False)))
