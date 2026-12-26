@@ -1882,7 +1882,7 @@ nav{padding-top:4px}nav button b{font-size:18px;line-height:22px}#topbar{backgro
 #splash circle{transform-box:fill-box;transform-origin:center;animation:spRing .55s cubic-bezier(.2,.9,.3,1.1) both}#splash rect{animation:spOne .5s .4s cubic-bezier(.25,1.5,.5,1) both}#splash p{margin:2px 0 0;font-size:27px;letter-spacing:-.4px;font-weight:300;animation:spName .35s .72s ease-out both}#splash p b{font-weight:700}
 @keyframes spRing{from{transform:translateX(-420px);opacity:0}}@keyframes spOne{from{transform:translateY(-330px);opacity:0}}@keyframes spName{from{transform:translateY(12px);opacity:0}}@keyframes spOut{to{opacity:0;visibility:hidden}}
 @media (prefers-color-scheme:dark){#splash{background:#0e1116;color:#fff}}@media (prefers-reduced-motion:reduce){#splash *{animation:none}#splash{animation-delay:.5s}}
-.qt{display:flex;margin:10px 0 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.qt button{flex:1;border:0;background:none;color:inherit;padding:10px 4px;font-size:13.5px;cursor:pointer}.qt button.on{background:var(--acc);color:#fff;font-weight:600}.gq{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13.5px}.gq>div:first-child{display:flex;justify-content:space-between;gap:8px}.gq i{display:block;height:6px;border-radius:3px;background:rgba(120,130,145,.2);margin:6px 0;overflow:hidden}.gq u{display:block;height:100%;background:var(--acc)}.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:13.5px;line-height:1.45}.gr>span{min-width:0}.gr .go{flex-shrink:0;color:var(--acc)}.pxb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:7px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font-size:14px;text-align:left;cursor:pointer}.pxb .muted{flex-shrink:0}.pxp{padding:4px 4px 2px}.sdr label[hidden]{display:none}.owr summary{list-style:none;cursor:pointer}.owr summary::-webkit-details-marker{display:none}.sdr{display:flex;gap:10px;margin:6px 0 8px}.sdr label{flex:1;min-width:0;font-size:12.5px;color:var(--mute)}.sdr input{display:block;box-sizing:border-box;width:100%;min-width:0;height:42px;margin-top:3px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);color-scheme:light dark;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}.pxr{display:flex;justify-content:space-between;align-items:center;padding:7px 0}.pxs{display:flex;align-items:center;gap:12px}.pxs b{min-width:16px;text-align:center}.pxs .btn{width:40px;height:36px;font-size:18px;padding:0}.pxs .btn:disabled{opacity:.35}.pxa{display:flex;flex-wrap:wrap;gap:8px 14px;padding:2px 0 8px;font-size:14px}.pxa select{font-size:16px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit}
+.qt{display:flex;margin:10px 0 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.qt button{flex:1;border:0;background:none;color:inherit;padding:10px 4px;font-size:13.5px;cursor:pointer}.qt button.on{background:var(--acc);color:#fff;font-weight:600}.gq{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13.5px}.gq>div:first-child{display:flex;justify-content:space-between;gap:8px}.gq i{display:block;height:6px;border-radius:3px;background:rgba(120,130,145,.2);margin:6px 0;overflow:hidden}.gq u{display:block;height:100%;background:var(--acc)}.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:13.5px;line-height:1.45}.gr>span{min-width:0}.gr .go{flex-shrink:0;color:var(--acc)}.pxb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:7px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font-size:14px;text-align:left;cursor:pointer}.pxb .muted{flex-shrink:0}.pxp{padding:4px 4px 2px}.sdr label[hidden]{display:none}.stk{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.stk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--acc)}.stg{width:100%;margin-top:14px;padding:13px;font-size:16px}.owr summary{list-style:none;cursor:pointer}.owr summary::-webkit-details-marker{display:none}.sdr{display:flex;gap:10px;margin:6px 0 8px}.sdr label{flex:1;min-width:0;font-size:12.5px;color:var(--mute)}.sdr input{display:block;box-sizing:border-box;width:100%;min-width:0;height:42px;margin-top:3px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);color-scheme:light dark;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}.pxr{display:flex;justify-content:space-between;align-items:center;padding:7px 0}.pxs{display:flex;align-items:center;gap:12px}.pxs b{min-width:16px;text-align:center}.pxs .btn{width:40px;height:36px;font-size:18px;padding:0}.pxs .btn:disabled{opacity:.35}.pxa{display:flex;flex-wrap:wrap;gap:8px 14px;padding:2px 0 8px;font-size:14px}.pxa select{font-size:16px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit}
 </style></head><body>
 <noscript>__NOSCRIPT__</noscript>
 <div id="splash"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lgS" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#f0b033"/></linearGradient></defs><circle cx="242" cy="256" r="106" fill="none" stroke="currentColor" stroke-width="52"/><rect x="348" y="124" width="54" height="264" rx="27" fill="url(#lgS)"/></svg><p><b>Aviral</b> One</p></div><script>(function(){var s=document.getElementById('splash'),gone=function(){s.remove()};try{if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||location.search||location.hash||sessionStorage.getItem('fft-splash'))return gone();sessionStorage.setItem('fft-splash','1')}catch(e){return gone()}s.style.display='flex';s.onclick=gone;s.addEventListener('animationend',function(e){if(e.target===s)gone()});setTimeout(gone,4000)})()</script>
@@ -2315,7 +2315,7 @@ function dateSet(t){const g=$('#sdg'),b=$('#sdb'),lo=gToday();if(!g.value){retur
 function asked(q){if(!q.dt||!q.dt.dep)return[];const c=(v,o)=>String(v).split(',').reduce((a,x)=>a.concat(x==='UAE'?['DXB','AUH','SHJ']:[x]),[]),r=[];c(q.from).forEach(o=>c(q.to).forEach(d=>r.push({o:o,d:d,dep:q.dt.dep,ret:q.dt.ret,wd:wdOf(q.dt.dep),days:q.dt.ow?0:gap(q.dt.dep,q.dt.ret)})));return r.slice(0,6)}
 /* one-way fares: [from,to,date,price per adult,airline,stops,wait,minutes,seller,seen,take-off,landing] */
 const owT=q=>(q.owl||[]).map(a=>({o:a[0],d:a[1],dep:a[2],ret:'',wd:wdOf(a[2]),days:0})),xL=x=>x.ret?[[x.o,x.d,x.dep],[x.d,x.o,x.ret]]:[[x.o,x.d,x.dep]];
-function owHtml(q){const l=q.owl||[];if(!l.length)return'<div class="muted small">'+(q.busy?'Looking for one-way prices\u2026':q.live?'No traveller found a one-way price here lately. Open the <b>Google Flights</b> tab.':'Tap <b>Live search</b> to get one-way prices.')+'</div>';
+function owHtml(q){const l=q.owl||[];if(!l.length)return'<div class="muted small">'+(q.busy?'Looking for one-way prices\u2026':q.live?'No traveller found a one-way price here lately. '+(has(q,'gg')?'Open the <b>Google Flights</b> tab.':'Search again with <b>Google Flights</b> ticked.'):'Tap <b>Live search</b> to get one-way prices.')+'</div>';
  return'<div class="muted small">One-way prices travellers found lately, '+unit()+'. Tap one to book.</div>'+l.map(a=>'<details class="owr"><summary class="gr"><span><b>'+esc(a[0])+' \u2192 '+esc(a[1])+'</b> \u00b7 '+WD[wdOf(a[2])]+' '+fd(a[2])+'<br><span class="muted small">'+esc(an(a[4]))+(a[10]?' \u00b7 '+esc(a[10])+' \u2192 '+esc(a[11]):'')+' \u00b7 '+(a[5]?a[5]+' stop'+(a[5]>1?'s':''):'direct')+' \u00b7 '+agT({at:a[9]})+'</span></span><b class="go">~ '+fmt(S.mode==='adult'?a[3]:a[3]*M)+'</b></summary>'+sites([[a[0],a[1],a[2]]],a[8])+'</details>').join('')}
 /* Google searches left this month, as SerpApi counts them: the newest number this phone has seen */
 const gLeft=()=>[D.google_left,LS.get('fft-gleft',null)].filter(x=>x&&x.at).sort((a,b)=>a.at<b.at?1:-1)[0]||null;
@@ -2341,32 +2341,40 @@ function pairLine(q,l){const f=q.from.split(','),t=q.to.split(',');if(f.length*t
  return'<div class="pline">'+o.sort((a,b)=>(a.x?fam(a.x):9e9)-(b.x?fam(b.x):9e9)).map(e=>'<div><span>'+esc(e.n)+'</span><span>'+(e.x?'<b>'+fmt(val(e.x))+'</b> <span class="muted">'+fd(e.x.dep)+(agT(e.x)?' \u00b7 '+agT(e.x):'')+'</span>':'<span class="muted">no fares found</span>')+'</span></div>').join('')+'</div>'}
 function sresHtml(){return withPax(sresIn)}
 function sresIn(){const q=SQ,l=searchRows(q),w={from:q.from,to:q.to};
- let h='<div class="panel sres"><div class="row"><b>\uD83D\uDD0E '+esc(place(q.from))+' \u2192 '+esc(place(q.to))+'</b><button class="btn sm ghost" data-act="sbclose" aria-label="Close">\u2715</button></div>'
- +'<div class="small" style="margin-top:2px">\uD83D\uDC65 '+esc(paxTxt(SP))+'</div><div class="small" style="margin-top:2px">\uD83D\uDCC5 '+dTxt(q.dt)+'</div><div class="muted small" style="margin-top:4px">'+(q.status?esc(q.status)+(q.busy&&l.length?' Until then you see saved prices from the '+gst(lastScan()||D.generated)+' scan.':''):(l.length?l.length+' trips '+(q.live?'from a search just now':'from the '+gst(lastScan()||D.generated)+' scan')+', newest prices first. \u201cSeen\u201d is the day a traveller last found that price'+(D.live?'; <b>LIVE</b> = checked on Google right now':'')+'.':q.dt&&q.dt.ow?(q.owl&&q.owl.length?q.owl.length+' one-way prices from a search just now, cheapest first.':'One-way prices come from a live search.'):q.dt?'No saved Aviasales prices for these dates.':'Not in today\'s scans.'))+'</div>'
- +'<div class="inl">'+(canLive()?'<button class="btn sm'+(l.length?'':' pri')+'" data-act="sblive"'+(q.busy?' disabled':'')+'>'+(q.busy?'\u23F3 Searching\u2026':'\u27F3 Live search (1\u20133 min)')+'</button>':'<span class="muted small">Connect GitHub in \u2699\ufe0f Settings for live searches of any route.</span>')+'</div>'
- +'<div class="qt" role="tablist">'+[['av','Aviasales'],['gg','Google Flights'],['ss','Skyscanner']].map(t=>'<button role="tab" data-act="qt" data-k="'+t[0]+'" aria-selected="'+(QT===t[0])+'"'+(QT===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div>';
+ const only=q.st.join()==='ss'&&!!(q.dt&&q.dt.dep);let h='<div class="panel sres"><div class="row"><b>\uD83D\uDD0E '+esc(place(q.from))+' \u2192 '+esc(place(q.to))+'</b><button class="btn sm ghost" data-act="sbclose" aria-label="Close">\u2715</button></div>'
+ +'<div class="small" style="margin-top:2px">\uD83D\uDC65 '+esc(paxTxt(SP))+'</div><div class="small" style="margin-top:2px">\uD83D\uDCC5 '+dTxt(q.dt)+'</div>'+(only?'':'<div class="muted small" style="margin-top:4px">'+(q.status?esc(q.status)+(q.busy&&l.length?' Until then you see saved prices from the '+gst(lastScan()||D.generated)+' scan.':''):(l.length?l.length+' trips '+(q.live?'from a search just now':'from the '+gst(lastScan()||D.generated)+' scan')+', newest prices first. \u201cSeen\u201d is the day a traveller last found that price'+(D.live?'; <b>LIVE</b> = checked on Google right now':'')+'.':q.dt&&q.dt.ow?(q.owl&&q.owl.length?q.owl.length+' one-way prices from a search just now, cheapest first.':'One-way prices come from a live search.'):q.dt?'No saved Aviasales prices for these dates.':'Not in today\'s scans.'))+'</div>'
+ +'<div class="inl">'+(canLive()?'<button class="btn sm'+(l.length?'':' pri')+'" data-act="sblive"'+(q.busy?' disabled':'')+'>'+(q.busy?'\u23F3 Searching\u2026':'\u27F3 Live search (1\u20133 min)')+'</button>':'<span class="muted small">Connect GitHub in \u2699\ufe0f Settings for live searches of any route.</span>')+'</div>')
+ +'<div class="qt" role="tablist">'+SITES.filter(t=>has(q,t[0])).map(t=>'<button role="tab" data-act="qt" data-k="'+t[0]+'" aria-selected="'+(QT===t[0])+'"'+(QT===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div>';
  if(QT==='gg')h+=ggHtml(q,l);else if(QT==='ss')h+=ssHtml(q,l);
  else if(q.dt&&q.dt.ow)h+=owHtml(q);
- else h+=l.length?pairLine(q,l)+card({b:l[0],l:l,tr:null},w,-1):'<div class="muted small">'+(q.dt?q.busy?'Looking for prices on these dates\u2026':'Aviasales only knows prices that travellers found lately. Open the <b>Google Flights</b> tab for these dates'+(q.dt.fx?'':', or choose <b>\u00b1 3 days</b>')+'.':'No fares here yet: tap <b>Live search</b>.')+'</div>';
+ else h+=l.length?pairLine(q,l)+card({b:l[0],l:l,tr:null},w,-1):'<div class="muted small">'+(q.dt?q.busy?'Looking for prices on these dates\u2026':'Aviasales only knows prices that travellers found lately. '+(has(q,'gg')?'Open the <b>Google Flights</b> tab':'Search again with <b>Google Flights</b> ticked')+' for these dates'+(q.dt.fx?'':', or choose <b>\u00b1 3 days</b>')+'.':'No fares here yet: tap <b>Live search</b>.')+'</div>';
  return h+'</div>'}
 function renderSres(){const el=$('#sres');if(el){el.innerHTML=SQ?sresHtml():'';fillCals()}}
 const LIVE={};
+/* Search asks where to look; the ticks are remembered. Google is the only one that uses up monthly searches */
+const SITES=[['av','Aviasales'],['gg','Google Flights'],['ss','Skyscanner']];let ST=LS.get('fft-sites',['av','gg','ss']);
+function askSites(){if(!pkPairs('sf','st'))return;const d=sdNow(),one=d&&d.dep&&!d.fx,g=gLeft(),w={av:'Prices travellers found lately. Free.',gg:'Live prices. Uses '+(one?'1':'up to '+D.google_per)+(g?' of your '+g.left+' searches left.':' of your monthly searches.'),ss:'Opens its own site with everything filled in. It gives no prices to apps.'};
+ $('#sheet').innerHTML='<div class="shb" role="dialog" aria-modal="true" aria-label="Where to search"><div class="row"><b>Where to search?</b><button class="btn sm ghost" data-act="vclose" aria-label="Close">\u2715</button></div><div class="muted small">'+esc(place(PK.sf.join(',')))+' \u2192 '+esc(place(PK.st.join(',')))+' \u00b7 '+dTxt(d)+' \u00b7 '+esc(paxTxt(SP))+'</div>'
+ +SITES.map(t=>'<label class="stk"><input type="checkbox" data-site="'+t[0]+'"'+(ST.indexOf(t[0])>=0?' checked':'')+'><span><b>'+t[1]+'</b><br><span class="muted small">'+w[t[0]]+'</span></span></label>').join('')+'<button class="btn pri stg" data-act="sbrun">Search</button></div>';
+ $('#sheet').className='on'}
+function runSites(){const l=[...document.querySelectorAll('#sheet [data-site]:checked')].map(e=>e.dataset.site);if(!l.length){toast('Tick at least one');return}ST=l;LS.set('fft-sites',ST);closeVisa();if(ST.indexOf(QT)<0){QT=ST[0];LS.set('fft-qt',QT)}doSearch()}
+const has=(q,k)=>q.st.indexOf(k)>=0;
 function doSearch(){const p=pkPairs('sf','st');if(!p)return;
- SQ={from:PK.sf.join(','),to:PK.st.join(','),dt:sdNow()};OPEN.add('c:w:'+SQ.from+SQ.to);
+ SQ={from:PK.sf.join(','),to:PK.st.join(','),dt:sdNow(),st:ST.slice()};OPEN.add('c:w:'+SQ.from+SQ.to);
  /* saved prices show at once while a live search runs; the same search within 30 minutes reuses its result */
- const old=LIVE[SQ.from+'>'+SQ.to+'>'+sig(SP)+'>'+dKey(SQ.dt)];if(old&&Date.now()-old.t<18e5){mergeCustom(old.res);Object.assign(SQ,old.r)}renderSres();if(!SQ.live&&canLive())liveSearch();
+ const lk=SQ.from+'>'+SQ.to+'>'+sig(SP)+'>'+dKey(SQ.dt),old=LIVE[lk+'>g']||(has(SQ,'gg')?null:LIVE[lk+'>']);if(old&&Date.now()-old.t<18e5){mergeCustom(old.res);Object.assign(SQ,old.r)}renderSres();if(!SQ.live&&canLive()&&(has(SQ,'av')||has(SQ,'gg')||!(SQ.dt&&SQ.dt.dep)))liveSearch();
  const el=$('#sres');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function mergeCustom(res){Object.assign(D.dests,res.dests);D.cal=res.dates?Object.assign({},res.cal,D.cal):Object.assign(D.cal||{},res.cal);CUST=CUST.filter(x=>!res.dests[x.k]).concat(res.offers.map(a=>Object.assign(mapO(a),{ps:res.pax||SIG0})))}
-async function liveSearch(){const q=SQ;if(!q||q.busy)return;const px=[SP.a].concat(SP.c).join('-'),ps=sig(SP);q.busy=true;q.status='Live search started, 1\u20133 minutes.';renderSres();
+async function liveSearch(){const q=SQ;if(!q||q.busy)return;const noG=!has(q,'gg'),px=[SP.a].concat(SP.c).join('-'),ps=sig(SP);q.busy=true;q.status='Live search started, 1\u20133 minutes.';renderSres();
  try{let res=null;
-  if(SRV){const r=await fetch('/api/custom',{method:'POST',headers:{'Content-Type':'application/json','X-Token':SRV.token},body:JSON.stringify({from:q.from,to:q.to,pax:px,dates:dKey(q.dt)})});const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));res=j}
+  if(SRV){const r=await fetch('/api/custom',{method:'POST',headers:{'Content-Type':'application/json','X-Token':SRV.token},body:JSON.stringify({from:q.from,to:q.to,pax:px,dates:dKey(q.dt),google:noG?'no':''})});const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));res=j}
   else{const t0=Date.now();if(dirty)await sync();
-   const r=await gh('/actions/workflows/'+D.workflow+'/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch,inputs:Object.assign({mode:'custom',from:q.from,to:q.to,pax:px},q.dt?{dates:dKey(q.dt)}:{})})});if(r.status!==204)throw new Error('GitHub '+r.status);
+   const r=await gh('/actions/workflows/'+D.workflow+'/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch,inputs:Object.assign({mode:'custom',from:q.from,to:q.to,pax:px},q.dt?{dates:dKey(q.dt)}:{},noG?{google:'no'}:{})})});if(r.status!==204)throw new Error('GitHub '+r.status);
    const f='/contents/docs/custom/'+(q.from+'-'+q.to).replace(/,/g,'_')+'.json?ref='+encodeURIComponent(GH.branch);
    for(let i=0;i<30&&!res;i++){await new Promise(z=>setTimeout(z,i?10000:30000));if(SQ!==q)return;q.status='Searching live\u2026 '+Math.round((Date.now()-t0)/1000)+' s.';renderSres();
-    try{const g=await gh(f+'&t='+Date.now());if(g.ok){const j=await g.json(),data=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));if(Date.parse(data.generated)>=t0-60000&&data.pax===ps&&(data.dates||'')===dKey(q.dt))res=data}}catch(e){}}
+    try{const g=await gh(f+'&t='+Date.now());if(g.ok){const j=await g.json(),data=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));if(Date.parse(data.generated)>=t0-60000&&data.pax===ps&&(data.dates||'')===dKey(q.dt)&&!!data.no_google===noG)res=data}}catch(e){}}
    if(!res)throw new Error('timed out. See GitHub \u2192 Actions')}
-  mergeCustom(res);q.live=true;q.owl=res.ow||null;q.google=res.google||null;q.gsig=ps;q.gon=res.google_on;if(res.google_left)LS.set('fft-gleft',res.google_left);q.gnote=res.google_note||'';LIVE[q.from+'>'+q.to+'>'+ps+'>'+dKey(q.dt)]={t:Date.now(),res:res,r:{live:true,owl:q.owl,google:q.google,gsig:ps,gon:q.gon,gnote:q.gnote}};q.busy=false;q.status='';renderSres();toast('Search done \u2713 '+(res.fares||0)+' trips')}
+  mergeCustom(res);q.live=true;q.owl=res.ow||null;q.google=res.google||null;q.gsig=ps;q.gon=res.google_on;if(res.google_left)LS.set('fft-gleft',res.google_left);q.gnote=res.google_note||'';LIVE[q.from+'>'+q.to+'>'+ps+'>'+dKey(q.dt)+(noG?'>':'>g')]={t:Date.now(),res:res,r:{live:true,owl:q.owl,google:q.google,gsig:ps,gon:q.gon,gnote:q.gnote}};q.busy=false;q.status='';renderSres();toast('Search done \u2713 '+(res.fares||0)+' trips')}
  catch(e){q.busy=false;q.status='Live search failed: '+e.message;renderSres()}}
 function renderDeals(){$('#body').innerHTML=searchBar()+'<div id="controls">'+controls()+'</div><div id="list"></div>';renderList();
  const fp=$('#fpanel');if(fp)fp.addEventListener('toggle',()=>LS.set('fft-fopen',fp.open))}
@@ -2561,7 +2569,7 @@ function act(a,ds,el){const r=R();if(/^h(kind|fri|area|more|run|add|rm|tgt|bud|b
  case'pxo':PXO=!PXO;$('#paxb').innerHTML=paxBox();break;
  case'px':{const o=clone(SP),n=+ds.n;if(ds.k==='a')SP.a+=n;else if(n>0)SP.c.push(U0.c[0]||8);else SP.c.pop();if(SP.a<1||FREE()<0||!paxSet())SP=o;break}
  case'sdo':SDO=!SDO;dateDraw();break;case'sdw':OW=ds.n==='1';LS.set('fft-ow',OW);dateDraw();break;case'sdf':if(SD){SD.fx=+ds.n;LS.set('fft-dates',SD);dateDraw()}break;case'sdx':SD=null;LS.set('fft-dates',null);SDO=false;dateDraw();break;
- case'sbgo':PXO=false;SDO=false;dateDraw();$('#paxb').innerHTML=paxBox();doSearch();break;case'sblive':liveSearch();break;case'sbclose':SQ=null;renderSres();break;
+ case'sbgo':PXO=false;SDO=false;dateDraw();$('#paxb').innerHTML=paxBox();askSites();break;case'sbrun':runSites();break;case'sblive':liveSearch();break;case'sbclose':SQ=null;renderSres();break;
 case'addwq':{let n=0;ds.f.split(',').forEach(f=>ds.t.split(',').forEach(t=>{if(!S.watch.some(x=>x.from===f&&x.to===t)){S.watch.push({from:f,to:t});n++}}));if(n){touch();renderList();renderSres();toast('Added to watchlist \u2b50 Tap Save so the daily scans include it.',5000)}break}
  case'nosug':{const v=LS.get('fft-nosug',{});v[ds.k]=Date.now()+30*864e5;LS.set('fft-nosug',v);renderList();break}
  case'truecost':S.true_cost=!S.true_cost;touch();if(TAB==='deals')renderDeals();else render();break;
@@ -2594,7 +2602,7 @@ document.addEventListener('click',e=>{if(e.target.id==='sheet')closeVisa()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.act==='pxage'){const o=clone(SP);SP.c[+t.dataset.i]=+t.value;if(!paxSet()){SP=o;$('#paxb').innerHTML=paxBox()}}});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.sd)dateSet(e.target)});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.pk&&PO!==t.dataset.pk){PO=t.dataset.pk;pkDraw()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVisa();if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.pk){e.preventDefault();const id=e.target.dataset.pk;if(id==='st')doSearch();else if(id==='wt')act('addw',{},e.target);else if(pkTake(id)){PO='';pkDraw();const n=$('#in-'+id[0]+'t');if(n)n.focus()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVisa();if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.pk){e.preventDefault();const id=e.target.dataset.pk;if(id==='st'){e.target.blur();askSites()}else if(id==='wt')act('addw',{},e.target);else if(pkTake(id)){PO='';pkDraw();const n=$('#in-'+id[0]+'t');if(n)n.focus()}}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.pk){PT[t.dataset.pk]=t.value;PO=t.dataset.pk;pkDraw();return}if(t.dataset.act==='q'){clearTimeout(qT);qT=setTimeout(()=>{F.q=t.value;saveF();renderList()},250)}
  if(t.dataset.act==='lay'){const l=$('#laylbl');if(l)l.textContent='Max layover: '+t.value+' h'}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&(d.classList.contains('more')||d.classList.contains('rowc'))){if(d.open){OPEN.add(d.dataset.k);fillCals()}else OPEN.delete(d.dataset.k)}},true);
@@ -3515,7 +3523,7 @@ def google_results(offers, key, pax, log, first=None):
     return out, ""
 
 
-def custom_search(frm, to, demo=False, log=print, secrets=None, pax="", dates=""):
+def custom_search(frm, to, demo=False, log=print, secrets=None, pax="", dates="", google_ok=True):
     """On-demand search for one route (dashboard search bar). Round trips + hacker fares for all
     10 months, no alert rules except stops/layover. Returns a small results dict (keys 'q:...')."""
     pax, when = parse_pax(pax), parse_dates(dates)
@@ -3576,7 +3584,7 @@ def custom_search(frm, to, demo=False, log=print, secrets=None, pax="", dates=""
         flag_savers(filter_offers(offers, CONFIG["dashboard_min_days"], CONFIG["dashboard_max_days"]))
     key = secrets.get("SERPAPI_KEY")
     google, note = [], ""
-    if key and not demo:  # Google Flights' own results for the best dates, one search each
+    if key and google_ok and not demo:  # Google Flights' own results for the best dates, one search each
         if one_way and not when[0]:
             google, note = google_results(singles, key, pax, log)
         elif when:  # one search for exactly these dates from all chosen airports, then the best nearby dates
@@ -3600,7 +3608,7 @@ def custom_search(frm, to, demo=False, log=print, secrets=None, pax="", dates=""
         a[0] = ren[a[0]]
     res.update({"from": frm, "to": to, "errors": errors, "fares": len(wide),
                 "pax": "%d-%d-%d" % pax, "dates": "%s_%s_%d" % (when[0] or "any", when[1] or "ow", when[2]) if when else "",
-                "google": google, "google_on": bool(key), "google_note": note,
+                "google": google, "google_on": bool(key), "no_google": not google_ok, "google_note": note,
                 "google_left": serp_account(key) if key and not demo else None})  # estimates stay for the usual travellers (the app scales them), live prices are for these
     if one_way:
         res["ow"] = [[g["from"], g["to"], str(g["date"]), g["pp"], g["airline"], g["stops"], g.get("lay", 0), g["dur"],
@@ -3613,7 +3621,7 @@ def custom_search(frm, to, demo=False, log=print, secrets=None, pax="", dates=""
 def custom_main(args):
     frm, to = args.custom
     try:
-        res = custom_search(frm, to, demo=args.demo, pax=args.pax, dates=args.dates)
+        res = custom_search(frm, to, demo=args.demo, pax=args.pax, dates=args.dates, google_ok=args.google != "no")
     except ValueError as e:
         print("! " + str(e))
         return 2
@@ -3918,7 +3926,7 @@ def serve(args, ctx):
             elif p == "/api/custom":
                 try:
                     q = json.loads(body.decode("utf-8") or "{}")
-                    res = custom_search(q.get("from"), q.get("to"), demo=getattr(args, "demo", False), pax=q.get("pax"), dates=q.get("dates"))
+                    res = custom_search(q.get("from"), q.get("to"), demo=getattr(args, "demo", False), pax=q.get("pax"), dates=q.get("dates"), google_ok=q.get("google") != "no")
                     self.send(200, json.dumps(res, separators=(",", ":"), default=str))
                 except ValueError as e:
                     self.send(400, json.dumps({"error": str(e)}))
@@ -3975,6 +3983,7 @@ def main():
     p.add_argument("--custom", nargs=2, metavar=("FROM", "TO"), help="search one route now (UAE, code or city)")
     p.add_argument("--pax", default="", help="with --custom: adults, then each child's age, e.g. 2-8")
     p.add_argument("--dates", default="", help="with --custom: go, come back and days either side, e.g. 2027-01-15_2027-01-21_3")
+    p.add_argument("--google", default="", help="with --custom: 'no' saves the monthly Google searches")
     p.add_argument("--probe-api", action="store_true", help="check which Travelpayouts one-way method works")
     p.add_argument("--full", action="store_true", help="force the full 10-month scan (default: first scan of the day)")
     p.add_argument("--deep", action="store_true", help=argparse.SUPPRESS)  # old name; monthly scan is now the default

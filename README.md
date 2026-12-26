@@ -331,3 +331,5 @@ On the Gold page. Total = (gold + making %) + 5% VAT. An article booked at a sho
 Another phone can be allowed to change alerts and the list: Gold page, "Let another phone change this" (sends the GitHub key in a link after `#`; it is kept as `gold-gh` on that phone, for the Gold page only). `by` in the settings holds who set each alert.
 
 Search dates: go and come back, exact or ± 3 days (`--dates 2027-01-15_2027-01-21_3`), or one way (`2027-01-15_ow_3`, any date `any_ow_0`); one Google search covers all UAE airports. The automatic Google checks only use trips that start in the UAE.
+
+The search button asks where to look: Aviasales (free), Google Flights (uses the monthly searches; `--google no` leaves it out) and Skyscanner (links only).

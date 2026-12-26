@@ -32,6 +32,10 @@ on:
         description: "custom search: go_back_days either side (2027-01-15_2027-01-21_3), empty = any dates"
         required: false
         default: ""
+      google:
+        description: "custom search: no = without Google Flights"
+        required: false
+        default: ""
 
 permissions:
   contents: write            # save state.json, settings.json and the dashboard
@@ -78,12 +82,13 @@ jobs:
           TO_CODE: ${{ github.event.inputs.to }}
           PAX: ${{ github.event.inputs.pax }}
           DATES: ${{ github.event.inputs.dates }}
+          GOOGLE: ${{ github.event.inputs.google }}
         run: |
           case "$MODE" in
             email)      python flight_tracker.py --email --force ;;
             test)       python flight_tracker.py --notify-test ;;
             full)       python flight_tracker.py --full --report docs/index.html --csv docs/deals.csv ;;
-            custom)     python flight_tracker.py --custom "$FROM_CODE" "$TO_CODE" --pax "$PAX" --dates "$DATES" --report docs/index.html ;;
+            custom)     python flight_tracker.py --custom "$FROM_CODE" "$TO_CODE" --pax "$PAX" --dates "$DATES" --google "$GOOGLE" --report docs/index.html ;;
             probe)      python flight_tracker.py --probe-api ;;
             *)          python flight_tracker.py --report docs/index.html --csv docs/deals.csv ;;
           esac
