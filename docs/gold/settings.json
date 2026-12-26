@@ -1,8 +1,13 @@
 {
  "morning": true,
  "move": {
-  "again": 5,
-  "first": 10
+  "first": 10,
+  "again": 5
  },
- "targets": {}
+ "targets": {
+  "22": {
+   "below": 392,
+   "above": 415
+  }
+ }
 }
