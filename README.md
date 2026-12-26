@@ -324,3 +324,6 @@ Everything else is in the `CONFIG` block at the top of `flight_tracker.py`:
 
 ## Search
 Pick the airports and passengers (12+ pays as an adult, under 2 sits on a lap). Results come in three tabs: Aviasales (Travelpayouts fares, scaled to the passengers), Google Flights (live through SerpApi when the `SERPAPI_KEY` secret is set, 3 dates per live search; the scans use at most 3 a day; the tab shows what SerpApi says is left) and Skyscanner (links only: it gives no prices to personal apps). Budgets, alerts and daily scans stay on the travellers in `CONFIG`.
+
+## Booked gold and calculator
+On the Gold page. Total = (gold + making %) + 5% VAT. An article booked at a shop is paid at the lower of the booked rate and that day's; the profit is what this saves against today's price (gold up) or the booked price (gold down). The list is `items` in `docs/gold/settings.json`, which is public: no names of people or bill numbers.
