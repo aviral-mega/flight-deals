@@ -9,6 +9,14 @@
    "stops": 0
   },
   {
+   "dep": "2027-03-13",
+   "hit": false,
+   "place": "Bahrain",
+   "price": 2304,
+   "ret": "2027-03-23",
+   "stops": 0
+  },
+  {
    "dep": "2026-12-28",
    "hit": false,
    "place": "Muscat",
@@ -23,16 +31,8 @@
    "price": 2403,
    "ret": "2027-02-12",
    "stops": 0
-  },
-  {
-   "dep": "2027-02-04",
-   "hit": false,
-   "place": "DEL\u2192Ho Chi Minh City",
-   "price": 2598,
-   "ret": "2027-02-13",
-   "stops": 0
   }
  ],
  "for": 3,
- "generated": "2026-12-26T08:32:41+00:00"
+ "generated": "2026-12-26T12:24:48+00:00"
 }
