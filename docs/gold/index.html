@@ -37,6 +37,7 @@ textarea,select{width:100%;color:var(--ink);font:inherit;font-size:16px;border:1
 dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(340px,90vw);padding:18px;text-align:center}dialog::backdrop{background:rgba(10,15,25,.55)}dialog .btn{display:block;width:100%;margin-top:10px}dialog b{font-size:20px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222c3a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;width:max-content;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none}#toast.show{opacity:1}
 #go{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:#fff;color:#16204a}#go[hidden]{display:none}#go svg{width:132px;height:132px;overflow:visible}#go b{font-size:18px;margin-top:8px}#go span{font-size:15px;opacity:.75;line-height:1.5}#go rect{animation:goUp 1.3s ease-in-out infinite}@keyframes goUp{30%{transform:translateY(-70px)}60%,100%{transform:none}}@media(prefers-color-scheme:dark){#go{background:#0e1116;color:#fff}}@media(prefers-reduced-motion:reduce){#go rect{animation:none}}
+.bk{border-radius:10px;padding:9px 11px;margin-top:8px;background:rgba(120,130,145,.1);font-size:14px;line-height:1.5}.bk>div:nth-child(-n+2){display:flex;justify-content:space-between;gap:8px}.bk .df{flex-shrink:0}.bk.gain{background:rgba(16,160,80,.13)}.bk.loss{background:rgba(210,60,60,.12)}.bk.gain .df{color:var(--good)}.bk.loss .df{color:#b4524f}@media(prefers-color-scheme:dark){.bk.loss .df{color:#e39a97}}
 </style></head><body><div class="wrap">
 <header><a href="../" id="back">‹ Travel</a><h1>Gold · Abu Dhabi</h1><button class="btn rf">⟳ Refresh</button></header>
 <p class="muted" id="pull" style="text-align:center;margin:0 0 6px" hidden></p>
@@ -44,6 +45,7 @@ dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width
 <p class="muted" id="when">Loading…</p>
 <a class="btn mal" data-go href="https://www.malabargoldanddiamonds.com/ae/goldprice">Malabar price for Abu Dhabi ↗</a>
 <p class="muted" style="margin:6px 0 0">There, choose United Arab Emirates, Abu Dhabi, Submit. <a href="scriptable:///run/Gold?open=malabar">Fill it in for me</a> (shows the Scriptable app for a moment)</p>
+<div class="panel" id="booked" hidden></div>
 <div class="panel"><h2 id="ct"></h2><div id="plot"></div><details style="margin-top:8px"><summary>Daily prices</summary><div id="table"></div></details><details style="margin-top:8px"><summary>When the price changed</summary><div id="log"></div></details></div>
 <div class="panel"><h2>Alerts with sound</h2><p class="muted" style="margin:0 0 10px">AED per gram. Leave a box empty for no alert. All phones get the same alerts.</p>
 <form id="form"><div id="targets"></div>
@@ -72,13 +74,21 @@ const time=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',ho
 function chg(a,b){if(b==null)return'';const d=Math.round((a-b)*100)/100;return d?'<span class="'+(d<0?'down':'up')+'">'+(d<0?'▼ ':'▲ ')+n2(Math.abs(d))+'</span>':'no change'}
 async function gh(p,o){const r=await fetch('https://api.github.com/repos/'+GH.repo+p,Object.assign({cache:'no-store',headers:{Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json'}},o));if(!r.ok)throw Error('GitHub '+r.status);return r}
 const getData=async()=>{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json()};
+/* gold booked at a shop, 22K: [shop, grams, booked rate, booked on, collect by]. On the day we pay the lower of the booked rate and
+   that day's. Green: gold is above the booked rate, so the booking saves money; red: it is below. This page is public: no names or bill numbers */
+const BOOKED=[['Kalyan',14.616,410.5,'2026-11-23','2027-02-21'],['Malabar',12,393.25,'2026-11-25','2027-02-23']];
+function booked(){const now=D.prices['22'],b=$('#booked');b.hidden=!now;if(!now)return;const today=new Date(Date.now()+4*36e5).toISOString().slice(0,10),aed=x=>Math.round(x).toLocaleString('en-US');
+ b.innerHTML='<h2>Our booked gold (22K)</h2>'+BOOKED.map(([n,g,r,on,by])=>{const d=Math.round((now-r)*100)/100,left=Math.round((Date.parse(by)-Date.parse(today))/864e5),c=d>0?'gain':d<0?'loss':'';
+  return'<div class="bk '+c+'"><div><b>'+n+' · '+g+' g</b><b class="df">'+(d?(d>0?'+':'−')+'AED '+aed(Math.abs(d*g)):'No change')+'</b></div><div class="muted"><span>Booked '+n2(r)+' ('+day(on)+') → now '+n2(now)+'</span><span class="df">'+(d?(d>0?'+':'−')+n2(Math.abs(d))+'/g':'')+'</span></div>'
+  +'<div class="pay">'+(left<0?'<span class="warn">Booking ended '+day(by)+': ask the shop</span>':'You pay <b>'+n2(Math.min(now,r))+'</b>/g'+(d>0?', the booked rate':d<0?', today’s lower rate':'')+' = AED '+aed(Math.min(now,r)*g)+'</div><div class="'+(left<15?'warn':'muted')+'">Collect by '+day(by)+' · '+(left?left+' day'+(left>1?'s':'')+' left':'last day'))+'</div></div>'}).join('')
+ +'<p class="muted" style="margin:8px 0 0">Gold only, before making charge and VAT; advance not deducted.</p>'}
 function draw(){
  if(!D){$('#when').textContent='No prices yet. The first check has not run.';return}
  const ks=sorted(D.prices);if(!ks.includes(K))K=ks[0];
  $('#cards').innerHTML=ks.map(k=>'<button class="k" data-k="'+k+'" aria-pressed="'+(k===K)+'"><span class="muted">'+k+' karat</span><b>'+n2(D.prices[k])+' <span class="cur">AED/g</span></b><span class="muted">'+(chg(D.prices[k],(D.prev||{})[k])||'first day')+(D.prev&&D.prev[k]?' since yesterday':'')+'</span></button>').join('');
  const late=Date.now()-Date.parse(D.checked)>12*36e5;
  $('#when').innerHTML='Last changed '+time(D.log[D.log.length-1][0])+' · <span class="'+(late?'warn':'')+'">'+(late?'⚠ last ':'')+'checked '+time(D.checked)+'</span>';
- chart();askp();
+ booked();chart();askp();
  const table=(name,rows,f)=>'<table><tr><th>'+name+'</th>'+ks.map(k=>'<th>'+k+'K</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+f(r[0])+'</td>'+ks.map(k=>'<td>'+(r[1][k]?n2(r[1][k]):'–')+'</td>').join('')+'</tr>').join('')+'</table>';
  $('#table').innerHTML=table('Day',D.days.slice(-60).reverse(),day);$('#log').innerHTML=table('Time',D.log.slice(-40).reverse(),time)}
 function chart(){
