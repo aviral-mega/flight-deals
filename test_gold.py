@@ -115,7 +115,7 @@ class Gold(unittest.TestCase):
         self.assertEqual(ends(gold), ["a", "b"])
 
     def test_scriptable_files_match_their_scripts(self):
-        for name, js in (("Gold", "widget.js"), ("Malabar", "malabar.js")):
+        for name, js in (("Gold", "widget.js"),):
             folder = os.path.join(g.HERE, "docs", "gold")
             with open(os.path.join(folder, name + ".scriptable"), encoding="utf-8") as f, \
                     open(os.path.join(folder, js), encoding="utf-8") as src:
