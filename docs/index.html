@@ -521,17 +521,17 @@ function gLeftHtml(){const g=gLeft();if(!g)return'';const old=g.renew&&g.renew<=
  return'<div class="gq"><div><b>Google searches left: '+(old?'renewed':g.left+(g.total?' of '+g.total:''))+'</b>'+(g.renew&&!old?'<span class="muted">resets '+fd(g.renew)+'</span>':'')+'</div>'+(g.total&&!old?'<i><u style="width:'+Math.max(0,Math.min(100,g.left/g.total*100))+'%"></u></i>':'')
  +'<div class="muted small">'+(old?'New month: the exact number shows after the next search.':'Enough for about '+n+' live search'+(n===1?'':'es')+' ('+D.google_per+' each). The app itself uses up to '+D.google_auto+' a day.')+'</div></div>'}
 const trips=l=>{const h={};return l.filter(x=>{const i=x.o+x.d+x.dep+x.ret;return h[i]?false:h[i]=1}).slice(0,8)},tId=x=>[x.o,x.d,x.dep,x.ret].join('-');
-const tRow=(x,u,t)=>'<a class="gr" target="_blank" rel="noopener" href="'+esc(u)+'"><span><b>'+esc(x.o)+' \u21C4 '+esc(x.d)+'</b> \u00b7 '+WD[x.wd]+' '+fd(x.dep)+' \u2013 '+fd(x.ret)+' \u00b7 '+x.days+'d<br><span class="muted small">Aviasales: '+fmt(val(x))+'</span></span><b class="go">'+t+' \u2197</b></a>';
+const tRow=(x,u,t)=>'<a class="gr" target="_blank" rel="noopener" href="'+esc(u)+'"><span><b>'+esc(x.o)+' \u21C4 '+esc(x.d)+'</b> \u00b7 '+WD[x.wd]+' '+fd(x.dep)+' \u2013 '+fd(x.ret)+' \u00b7 '+x.days+' days<br><span class="muted small">Tap to see the price for '+esc(paxTxt(SP))+'</span></span><b class="go">'+t+' \u2197</b></a>';
 const g2=x=>gfl([[x.o,x.d,x.dep],[x.d,x.o,x.ret]]);
 function ggHtml(q,l){const on=q.gon||D.google_on,G=q.google&&q.gsig===sig(SP)?q.google:null,seen={};let h='';
  if(G)G.forEach(g=>{seen[tId(g)]=1;h+='<div class="legt">'+esc(g.o)+' \u21C4 '+esc(g.d)+' \u00b7 '+fd(g.dep)+' \u2013 '+fd(g.ret)+' <span class="live">LIVE</span></div>'
   +(g.list.length?g.list.map(f=>'<a class="gr" target="_blank" rel="noopener" href="'+esc(g.url||g2(g))+'"><span><b>'+esc(f[1]||'Airline not shown')+'</b><br><span class="muted small">Out '+esc(f[3])+' \u2192 '+esc(f[4])+' \u00b7 '+(f[2]?f[2]+' stop'+(f[2]>1?'s':''):'direct')+(f[5]?' \u00b7 '+hm(f[5]):'')+'</span></span><b class="go">'+fmt(S.mode==='adult'?f[0]/M:f[0])+' \u2197</b></a>').join(''):'<div class="muted small">'+esc(g.note||'No flights found for these dates')+'</div>')});
  if(G&&G.length)h='<div class="muted small">Return trips on Google Flights, '+unit()+'.</div>'+h;
  else if(!on)h='<div class="viab"><b class="small">Google prices are not switched on yet</b><div class="muted small" style="margin:4px 0 6px">They need a free key from SerpApi, the service that reads Google Flights. Until then, tap a trip to see its price on Google.</div><div class="links"><a class="bk" target="_blank" rel="noopener" href="https://serpapi.com/users/sign_up">1. Get the free key \u2197</a><a class="bk" target="_blank" rel="noopener" href="https://github.com/'+esc(GH.repo||autoRepo())+'/settings/secrets/actions/new">2. Save it on GitHub \u2197</a></div><div class="muted small">On GitHub: Name <b>SERPAPI_KEY</b>, Secret = the key.</div></div>';
- else h='<div class="muted small">'+(q.gnote?esc(q.gnote):'Tap <b>Live search</b> above to get Google\u2019s prices for '+esc(paxTxt(SP))+'.')+'</div>';
+ else h='<div class="muted small">'+(q.busy?'\u23F3 Getting Google\u2019s prices now\u2026':q.gnote?esc(q.gnote):'Tap <b>Live search</b> above to get Google\u2019s prices for '+esc(paxTxt(SP))+'.')+'</div>';
  const m=trips(l).filter(x=>!seen[tId(x)]);
- return(on?gLeftHtml():'')+h+(m.length?'<div class="legt">'+(G&&G.length?'Other dates':'Best dates')+' on Google Flights</div>'+m.map(x=>tRow(x,x.lu||g2(x),'Google')).join(''):'')+'<div class="inl"><a class="bk min" target="_blank" rel="noopener" href="'+esc(gflex(q))+'">Google Flights date grid \u2197</a></div>'}
-function ssHtml(l){const m=trips(l);return'<div class="muted small">Skyscanner does not give its prices to personal apps, so they show on its own page. Tap a trip: dates and '+esc(paxTxt(SP))+' are filled in.</div>'
+ return(on?gLeftHtml():'')+h+(m.length?'<div class="legt">'+(G&&G.length?'More dates to open on Google Flights':'Dates to open on Google Flights')+'</div>'+m.map(x=>tRow(x,x.lu||g2(x),'Google')).join(''):'')+'<div class="inl"><a class="bk min" target="_blank" rel="noopener" href="'+esc(gflex(q))+'">Google Flights date grid \u2197</a></div>'}
+function ssHtml(l){const m=trips(l);return'<div class="muted small">Skyscanner does not give its prices to personal apps, so they show on its own page, with your dates and passengers filled in.</div>'
  +(m.length?m.map(x=>tRow(x,sky(x),isRU(x)?'Trip.com':'Skyscanner')).join(''):'<div class="muted small" style="margin-top:6px">No dates to compare yet: tap <b>Live search</b> first.</div>')}
 /* several airports: the best price of each one */
 function pairLine(q,l){const f=q.from.split(','),t=q.to.split(',');if(f.length*t.length<2||!l.length)return'';const o=[];
@@ -540,27 +540,30 @@ function pairLine(q,l){const f=q.from.split(','),t=q.to.split(',');if(f.length*t
 function sresHtml(){return withPax(sresIn)}
 function sresIn(){const q=SQ,l=searchRows(q),w={from:q.from,to:q.to};
  let h='<div class="panel sres"><div class="row"><b>\uD83D\uDD0E '+esc(place(q.from))+' \u2192 '+esc(place(q.to))+'</b><button class="btn sm ghost" data-act="sbclose" aria-label="Close">\u2715</button></div>'
- +'<div class="small" style="margin-top:2px">\uD83D\uDC65 '+esc(paxTxt(SP))+'</div><div class="muted small" style="margin-top:4px">'+(q.status?esc(q.status):(l.length?l.length+' trips '+(q.live?'from a search just now':'from the '+gst(lastScan()||D.generated)+' scan')+', newest prices first. \u201cSeen\u201d is the day a traveller last found that price'+(D.live?'; <b>LIVE</b> = checked on Google right now':'')+'.':'Not in today\'s scans.'))+'</div>'
+ +'<div class="small" style="margin-top:2px">\uD83D\uDC65 '+esc(paxTxt(SP))+'</div><div class="muted small" style="margin-top:4px">'+(q.status?esc(q.status)+(q.busy&&l.length?' Until then you see saved prices from the '+gst(lastScan()||D.generated)+' scan.':''):(l.length?l.length+' trips '+(q.live?'from a search just now':'from the '+gst(lastScan()||D.generated)+' scan')+', newest prices first. \u201cSeen\u201d is the day a traveller last found that price'+(D.live?'; <b>LIVE</b> = checked on Google right now':'')+'.':'Not in today\'s scans.'))+'</div>'
  +'<div class="inl">'+(canLive()?'<button class="btn sm'+(l.length?'':' pri')+'" data-act="sblive"'+(q.busy?' disabled':'')+'>'+(q.busy?'\u23F3 Searching\u2026':'\u27F3 Live search (1\u20133 min)')+'</button>':'<span class="muted small">Connect GitHub in \u2699\ufe0f Settings for live searches of any route.</span>')+'</div>'
  +'<div class="qt" role="tablist">'+[['av','Aviasales'],['gg','Google Flights'],['ss','Skyscanner']].map(t=>'<button role="tab" data-act="qt" data-k="'+t[0]+'" aria-selected="'+(QT===t[0])+'"'+(QT===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div>';
  if(QT==='gg')h+=ggHtml(q,l);else if(QT==='ss')h+=ssHtml(l);
  else h+=l.length?pairLine(q,l)+card({b:l[0],l:l,tr:null},w,-1):'<div class="muted small">No fares here yet: tap <b>Live search</b>.</div>';
  return h+'</div>'}
 function renderSres(){const el=$('#sres');if(el){el.innerHTML=SQ?sresHtml():'';fillCals()}}
+const LIVE={};
 function doSearch(){const p=pkPairs('sf','st');if(!p)return;
- SQ={from:PK.sf.join(','),to:PK.st.join(',')};OPEN.add('c:w:'+SQ.from+SQ.to);renderSres();if(!searchRows(SQ).length&&canLive())liveSearch();
+ SQ={from:PK.sf.join(','),to:PK.st.join(',')};OPEN.add('c:w:'+SQ.from+SQ.to);
+ /* saved prices show at once while a live search runs; the same search within 30 minutes reuses its result */
+ const old=LIVE[SQ.from+'>'+SQ.to+'>'+sig(SP)];if(old&&Date.now()-old.t<18e5)Object.assign(SQ,old.r);renderSres();if(!SQ.live&&canLive())liveSearch();
  const el=$('#sres');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function mergeCustom(res){Object.assign(D.dests,res.dests);D.cal=Object.assign(D.cal||{},res.cal);CUST=CUST.filter(x=>!res.dests[x.k]).concat(res.offers.map(a=>Object.assign(mapO(a),{ps:res.pax||SIG0})))}
-async function liveSearch(){const q=SQ;if(!q||q.busy)return;const px=[SP.a].concat(SP.c).join('-'),ps=sig(SP);q.busy=true;q.status='Searching all 10 months: round trips + one-way combos\u2026';renderSres();
+async function liveSearch(){const q=SQ;if(!q||q.busy)return;const px=[SP.a].concat(SP.c).join('-'),ps=sig(SP);q.busy=true;q.status='Live search started, 1\u20133 minutes.';renderSres();
  try{let res=null;
   if(SRV){const r=await fetch('/api/custom',{method:'POST',headers:{'Content-Type':'application/json','X-Token':SRV.token},body:JSON.stringify({from:q.from,to:q.to,pax:px})});const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));res=j}
   else{const t0=Date.now();if(dirty)await sync();
    const r=await gh('/actions/workflows/'+D.workflow+'/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch,inputs:{mode:'custom',from:q.from,to:q.to,pax:px}})});if(r.status!==204)throw new Error('GitHub '+r.status);
    const f='/contents/docs/custom/'+(q.from+'-'+q.to).replace(/,/g,'_')+'.json?ref='+encodeURIComponent(GH.branch);
-   for(let i=0;i<30&&!res;i++){await new Promise(z=>setTimeout(z,i?10000:30000));if(SQ!==q)return;q.status='Searching in the cloud\u2026 '+Math.round((Date.now()-t0)/1000)+' s';renderSres();
+   for(let i=0;i<30&&!res;i++){await new Promise(z=>setTimeout(z,i?10000:30000));if(SQ!==q)return;q.status='Searching live\u2026 '+Math.round((Date.now()-t0)/1000)+' s.';renderSres();
     try{const g=await gh(f+'&t='+Date.now());if(g.ok){const j=await g.json(),data=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));if(Date.parse(data.generated)>=t0-60000&&data.pax===ps)res=data}}catch(e){}}
    if(!res)throw new Error('timed out. See GitHub \u2192 Actions')}
-  mergeCustom(res);q.live=true;q.google=res.google||null;q.gsig=ps;q.gon=res.google_on;if(res.google_left)LS.set('fft-gleft',res.google_left);q.gnote=res.google_note||'';q.busy=false;q.status='';renderSres();toast('Search done \u2713 '+(res.fares||0)+' trips')}
+  mergeCustom(res);q.live=true;q.google=res.google||null;q.gsig=ps;q.gon=res.google_on;if(res.google_left)LS.set('fft-gleft',res.google_left);q.gnote=res.google_note||'';LIVE[q.from+'>'+q.to+'>'+ps]={t:Date.now(),r:{live:true,google:q.google,gsig:ps,gon:q.gon,gnote:q.gnote}};q.busy=false;q.status='';renderSres();toast('Search done \u2713 '+(res.fares||0)+' trips')}
  catch(e){q.busy=false;q.status='Live search failed: '+e.message;renderSres()}}
 function renderDeals(){$('#body').innerHTML=searchBar()+'<div id="controls">'+controls()+'</div><div id="list"></div>';renderList();
  const fp=$('#fpanel');if(fp)fp.addEventListener('toggle',()=>LS.set('fft-fopen',fp.open))}
