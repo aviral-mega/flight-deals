@@ -205,12 +205,12 @@ def morning_item(data, url):
             "url": url, "tag": "gold-morning", "silent": True}
 
 
-def run(data, settings, prices, now, send, url):
+def run(data, settings, prices, now, send, url, save=False):
     """One check. Returns True when data has news worth saving.
     send(items) returns how many pushes went out; what nobody got is tried again next time."""
     check(prices)
     before = data.get("checked")
-    news = record(data, prices, now) or not before or now - dt.datetime.fromisoformat(before) >= HEARTBEAT
+    news = record(data, prices, now) or save or not before or now - dt.datetime.fromisoformat(before) >= HEARTBEAT
     if now.hour < QUIET_BEFORE:
         return news
     was = dict(data.get("fired") or {})
@@ -239,6 +239,7 @@ def recipients(gold, travel):
 def main():
     ap = argparse.ArgumentParser(description="Gold prices, Abu Dhabi")
     ap.add_argument("--no-notify", action="store_true", help="print the notifications instead of sending them")
+    ap.add_argument("--save", action="store_true", help="save also when nothing changed (Refresh in the app waits for it)")
     ap.add_argument("--test", action="store_true", help="send one silent and one normal test push")
     args = ap.parse_args()
     secrets = ft.load_secrets()
@@ -280,7 +281,7 @@ def main():
             old = True
         return 1 if old else 0
     print("Gold", prices)
-    if run(data, settings, prices, now, send, url):
+    if run(data, settings, prices, now, send, url, args.save):
         ft.save_json(data, DATA, indent=None)
     return 0
 

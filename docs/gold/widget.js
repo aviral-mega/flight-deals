@@ -111,16 +111,21 @@ function widget(d, family) {
 
 /* ---- A tap on the widget ---- */
 async function menu(d) {
-  const a = new Alert();
-  a.title = "Gold price, Abu Dhabi";
-  a.message = d ? ["22", "24"].map(k => k + "K  AED " + d.now[k].toFixed(2) + "  " + change(d, k)[0]).join("\n") + "\nUpdated " + clock(d.at) : "No connection";
-  a.addAction("Open Malabar price page");
-  a.addAction("Price history and alerts");
-  a.addCancelAction("Close");
-  const pick = await a.presentSheet();
-  if (pick === 0) await malabar();
-  else if (pick === 1) Safari.open(APP);
-  else App.close();
+  while (true) {
+    const a = new Alert();
+    a.title = "Gold price, Abu Dhabi";
+    a.message = d ? ["22", "24"].map(k => k + "K  AED " + d.now[k].toFixed(2) + "  " + change(d, k)[0]).join("\n") + "\nUpdated " + clock(d.at) : "No connection";
+    a.addAction("Refresh the price");
+    a.addAction("Open Malabar price page");
+    a.addAction("Price history and alerts");
+    a.addCancelAction("Close");
+    const pick = await a.presentSheet();
+    if (pick === 0) { d = await prices(); continue; }
+    if (pick === 1) await malabar();
+    else if (pick === 2) Safari.open(APP);
+    else App.close();
+    return;
+  }
 }
 
 /* ---- Malabar's page, shown at once; the script fills in Abu Dhabi and taps Submit while it loads ---- */

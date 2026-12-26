@@ -3,7 +3,7 @@ name: Gold price
 on:
   schedule:
     - cron: "3,13,23,33,43,53 3-19 * * *"    # every 10 minutes, 07:03 to 23:53 UAE time (the rate changes 2 to 5 times a day, from 08:00)
-  workflow_dispatch:              # app: Gold -> Check now
+  workflow_dispatch:              # app: Gold -> Refresh
     inputs:
       mode:
         type: choice
@@ -35,7 +35,7 @@ jobs:
           REPORT_URL: ${{ vars.REPORT_URL || 'https://aviral-mega.github.io/flight-deals/' }}
           MODE: ${{ github.event.inputs.mode || 'check' }}
         run: |
-          if [ "$MODE" = "test" ]; then python gold_tracker.py --test; else python gold_tracker.py; fi
+          if [ "$MODE" = "test" ]; then python gold_tracker.py --test; elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then python gold_tracker.py --save; else python gold_tracker.py; fi
       - name: Save
         run: |
           git config user.name "flight-deals-bot"

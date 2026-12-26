@@ -37,7 +37,8 @@ textarea,select{width:100%;color:var(--ink);font:inherit;font-size:16px;border:1
 dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(340px,90vw);padding:18px;text-align:center}dialog::backdrop{background:rgba(10,15,25,.55)}dialog .btn{display:block;width:100%;margin-top:10px}dialog b{font-size:20px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222c3a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;width:max-content;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none}#toast.show{opacity:1}
 </style></head><body><div class="wrap">
-<header><a href="../" id="back">‹ Travel</a><h1>Gold · Abu Dhabi</h1><button class="btn" id="now">Check now</button></header>
+<header><a href="../" id="back">‹ Travel</a><h1>Gold · Abu Dhabi</h1><button class="btn rf">⟳ Refresh</button></header>
+<p class="muted" id="pull" style="text-align:center;margin:0 0 6px" hidden></p>
 <div id="cards"></div>
 <p class="muted" id="when">Loading…</p>
 <a class="btn mal" href="scriptable:///run/Gold?open=malabar">Malabar price for Abu Dhabi ↗</a>
@@ -59,7 +60,7 @@ dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width
 <p class="muted">iOS decides how often a widget refreshes, usually a few times an hour.</p></details></div>
 <p class="muted">Retail rate per gram before making charge and VAT, set by the <a href="https://dubaicityofgold.com/">Dubai Jewellery Group</a> and used by shops such as <a href="https://www.malabargoldanddiamonds.com/ae/goldprice">Malabar Gold &amp; Diamonds</a> in Abu Dhabi.</p>
 </div>
-<dialog id="ask"><div id="askp"></div><a class="btn mal" href="scriptable:///run/Gold?open=malabar">Open Malabar page ↗</a><a class="muted" style="display:block;margin-top:12px" href="https://www.malabargoldanddiamonds.com/ae/goldprice" target="_blank" rel="noopener">Open it without Scriptable</a><button class="btn" id="askx">Close</button></dialog>
+<dialog id="ask"><div id="askp"></div><a class="btn mal" href="scriptable:///run/Gold?open=malabar">Open Malabar page ↗</a><a class="muted" style="display:block;margin-top:12px" href="https://www.malabargoldanddiamonds.com/ae/goldprice" target="_blank" rel="noopener">Open it without Scriptable</a><button class="btn rf">⟳ Refresh</button><button class="btn" id="askx">Close</button></dialog>
 <div id="toast" role="status"></div>
 <script>
 const $=q=>document.querySelector(q),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -82,7 +83,7 @@ function draw(){
  $('#cards').innerHTML=ks.map(k=>'<button class="k" data-k="'+k+'" aria-pressed="'+(k===K)+'"><span class="muted">'+k+' karat</span><b>'+n2(D.prices[k])+' <span class="cur">AED/g</span></b><span class="muted">'+(chg(D.prices[k],(D.prev||{})[k])||'first day')+(D.prev&&D.prev[k]?' since yesterday':'')+'</span></button>').join('');
  const late=Date.now()-Date.parse(D.checked)>12*36e5;
  $('#when').innerHTML='Last changed '+time(D.log[D.log.length-1][0])+' · <span class="'+(late?'warn':'')+'">'+(late?'⚠ last ':'')+'checked '+time(D.checked)+'</span>';
- chart();
+ chart();askp();
  const table=(name,rows,f)=>'<table><tr><th>'+name+'</th>'+ks.map(k=>'<th>'+k+'K</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+f(r[0])+'</td>'+ks.map(k=>'<td>'+(r[1][k]?n2(r[1][k]):'–')+'</td>').join('')+'</tr>').join('')+'</table>';
  $('#table').innerHTML=table('Day',D.days.slice(-60).reverse(),day);$('#log').innerHTML=table('Time',D.log.slice(-40).reverse(),time)}
 function chart(){
@@ -159,19 +160,32 @@ $('#app').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;b.
   case'ok':{await travel();const r=unpack('GOLDR',$('#req').value);if(!r||!/^https:\/\//.test(r.endpoint||'')||!r.keys)throw Error('That is not a full request. Copy all of it.');if(r.v!==T.vapid_public.slice(0,16))throw Error('This request is too old. Ask for a new one.');
    await addSub({endpoint:r.endpoint,keys:{p256dh:r.keys.p256dh,auth:r.keys.auth},v:r.v},$('#who2').value);await panel();toast('Approved ✓ Gold alerts now go to the Gold app there.',5000)}}}
  catch(x){toast(x.message,6000)}b.disabled=false};
-function ask(){if(!Q.get('push')||!D)return;history.replaceState(null,'',location.pathname);
- $('#askp').innerHTML=sorted(D.prices).map(k=>'<div>'+k+'K <b>'+n2(D.prices[k])+'</b> AED <span class="muted">'+chg(D.prices[k],(D.prev||{})[k])+'</span></div>').join('');$('#ask').showModal()}
+function ask(){if(!Q.get('push')||!D)return;history.replaceState(null,'',location.pathname);askp();$('#ask').showModal()}
+function askp(){
+ $('#askp').innerHTML=sorted(D.prices).map(k=>'<div>'+k+'K <b>'+n2(D.prices[k])+'</b> AED <span class="muted">'+chg(D.prices[k],(D.prev||{})[k])+'</span></div>').join('')}
 $('#askx').onclick=()=>$('#ask').close();document.querySelectorAll('#ask a').forEach(a=>a.onclick=()=>$('#ask').close());
 if(APP)$('#back').hidden=true;
 if('serviceWorker'in navigator&&APP)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
 
-$('#now').onclick=async()=>{if(!own){load();return}const b=$('#now'),was=D&&D.checked;b.disabled=true;
- try{await gh('/actions/workflows/gold.yml/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch})});toast('Checking… about 2 minutes.',5000);
-  for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,10000));const d=await getData().catch(()=>null);if(d&&d.checked!==was){D=d;draw();toast('Updated ✓');break}}}
- catch(x){toast('Could not start: '+x.message,6000)}b.disabled=false};
+/* Refresh: the newest saved price at once; on the phone connected to GitHub also a new reading of the official rate. */
+let busy=false;
+async function refresh(){if(busy)return;busy=true;const B=document.querySelectorAll('.rf'),say=x=>B.forEach(b=>{b.textContent=x;b.disabled=x!==RF});
+ say('Refreshing…');
+ try{await load();
+  if(!own)toast(D?'Newest price ✓ Checked '+time(D.checked):'No connection');
+  else{const was=D&&D.checked;await gh('/actions/workflows/gold.yml/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch})});toast('Reading the official rate… about 1 minute.',5000);let ok=false;
+   for(let i=0;i<36&&!ok;i++){await new Promise(r=>setTimeout(r,5000));const d=await fresh().catch(()=>null);if(d&&d.checked!==was){D=d;draw();ok=true}}
+   toast(ok?'Updated ✓':'This is taking long. The price updates here when it is done.')}}
+ catch(x){toast('Could not refresh: '+x.message,6000)}say(RF);busy=false}
+const RF='⟳ Refresh',fresh=async()=>JSON.parse(atob((await(await gh('/contents/docs/gold/data.json?ref='+encodeURIComponent(GH.branch))).json()).content));
+document.querySelectorAll('.rf').forEach(b=>b.onclick=refresh);
+(()=>{let y0=null,d=0;const p=$('#pull');
+ addEventListener('touchstart',e=>{y0=scrollY<=0&&e.touches.length===1&&!$('#ask').open&&!e.target.closest('input,textarea,select,#plot')?e.touches[0].clientY:null;d=0},{passive:true});
+ addEventListener('touchmove',e=>{if(y0===null)return;d=e.touches[0].clientY-y0;p.hidden=d<20;p.textContent=d>80?'Release to refresh':'Pull down to refresh'},{passive:true});
+ addEventListener('touchend',()=>{if(y0!==null&&d>80)refresh();y0=null;p.hidden=true})})();
 $('#copy').onclick=async()=>{try{const js=fetch('widget.js',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});
  if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':js.then(t=>new Blob([t],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await js);toast('Copied ✓ Paste it in Scriptable.')}catch(e){toast('Copy failed: '+e.message,5000)}};
-async function load(){D=await getData().catch(()=>D);draw()}
+async function load(){const d=await getData().catch(()=>null);if(d&&(!D||d.checked>=D.checked))D=d;draw()}
 (async()=>{await load();ask();try{S=own?JSON.parse(atob((await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json()).content)):await(await fetch('settings.json',{cache:'no-store'})).json()}catch(e){if(own){form();$('#save').disabled=true;$('#who').textContent='Could not load the targets ('+e.message+'). Reopen to try again.';return}}
  S.targets=S.targets||{};form();draw();panel()})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
