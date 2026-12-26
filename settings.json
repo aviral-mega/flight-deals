@@ -1,6 +1,6 @@
 {
  "version": 3,
- "saved_at": "2026-12-24T18:15:11.297Z",
+ "saved_at": "2026-12-26T12:51:27.259Z",
  "alert_max": 2200,
  "alert_super": true,
  "daily_push": true,
@@ -8,20 +8,20 @@
   "vapid_public": "BHM0G5jyenNT2GXyHgRfII5u3E3qByBgh0kyLsBcQJe5NUfvP23pIYopL5DhNJJGNMM-anYLjbeG1U69JrnJw78",
   "subs": [
    {
-    "endpoint": "https://web.push.apple.com/QJM_F9RpESaGjVvZgMCXnUKix6nzquyXa9b3tw7xPc3Z-Wp0WsvM739_aubOsfOtZ4n-skAAf5uVvL9Tq1dEkyhQessMNukecrraD4qrkL1MwTMt068zpRGBaKvZT63hMN968T-BuCEVtLIpLP92tzFRPRhRfwSQ5_i6jkvrbh4",
-    "keys": {
-     "p256dh": "BKGOb_kfZHrvEsg7GUWXacVpLpWYm_CC-4lnxcoVZ9had4l9tRfNuvbhWokM0ufnAPA5kIaaPv0MVdMrj4Yv1xM",
-     "auth": "hOEZ1w4w2a70Ma-ee2cL6A"
-    },
-    "name": "iPhone"
-   },
-   {
     "endpoint": "https://web.push.apple.com/QPhjIGGsCUoHuRwZTVNZ4eARf-EUkXtDCdd1h1Gf2-v6OSK6MYpxwwpyLScQpHbz_kV0KBrBS0qd1QwxEJwYtyQwGjYl8OiBxoes41ibG66Lm7jDBAW6CtqOyXQR8uYz596YYqTIDSaVhuw8pi3BHimxoi_WnZhQqi9aDf8-Y0c",
     "keys": {
      "p256dh": "BI-INOaOTT-7xlqU_8Qb2OQPWdHoI_z613tqlpFRll1vkghIErVfVputvSVFX4_ECMqO__AV1WUNwpChJrJutDc",
      "auth": "ReRUt3Jl5XAnSKs2XekSYA"
     },
     "name": "iPhone 2"
+   },
+   {
+    "endpoint": "https://web.push.apple.com/QKPh-0QIhVJNAym2-0HH3xtnEhoMea4KzLAx6qFRfF1YPbHEQL5Uepqktl-oFb9ZQRam5Kw0GGKkvrmlJxpLzNQHKH49nFEU4wnoj6V0NOQmfUlODLuXOOenU5geTtdvZD3rEZkSotT2eb5WnttWYsx8rDYsnL0YxCm0vxNLPPY",
+    "keys": {
+     "p256dh": "BKtGBVroTupNxwEdDSusn6xchabrtM7jDCn9lpU9xZEQqHwrg621Sn7Lenpfe7dspzIf6nR21lIHPsxwmhIXwyU",
+     "auth": "CX3gxWO_MBaO_ZYDwD9-3Q"
+    },
+    "name": "iPhone"
    }
   ]
  },
@@ -130,6 +130,8 @@
   "holiday_only": false
  },
  "hotels": {
+  "budget": 150,
+  "bf": 200,
   "fav": [
    {
     "k": "g294012-d305257",
@@ -146,8 +148,6 @@
     "n": "Gevora Hotel",
     "t": 0
    }
-  ],
-  "budget": 150,
-  "bf": 200
+  ]
  }
 }
