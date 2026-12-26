@@ -1,7 +1,6 @@
 // Gold price in Abu Dhabi and the best flight deals in one widget, by Aviral. For the free app Scriptable.
 // Medium size: both, side by side. Small size: takes turns at each refresh. Lock Screen: gold.
-// A tap on gold opens our gold page with its options; the Malabar button their price page, filled in (that needs
-// Scriptable, so it shows for a moment); flights the flight deals.
+// A tap on gold opens our gold page, a tap on flights the flight deals.
 // The script keeps itself up to date from our own page (docs/gold/widget.js).
 const HOME = "https://aviral-mega.github.io/flight-deals/", APP = HOME + "gold/";
 const fm = FileManager.local(), cache = fm.joinPath(fm.documentsDirectory(), "gold-price.json");
@@ -112,19 +111,18 @@ function gradient(a, b) {
 }
 function widget(d, f, both, first) {
   const w = new ListWidget(), GOLD = gradient("#4a3200", "#1d1300"), BLUE = gradient("#0a55c8", "#07285e");
-  const TAP = APP + "?push=1", MALABAR = "scriptable:///run/" + encodeURIComponent(Script.name()) + "?open=malabar";
-  w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
+    w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
   if (!both) {
     w.backgroundGradient = first ? GOLD : BLUE;
     w.setPadding(12, 14, 10, 14);
-    w.url = first ? TAP : HOME;
+    w.url = first ? APP : HOME;
     if (first) goldFace(w, d); else flightFace(w, f);
     return w;
   }
   w.backgroundColor = new Color("#0d1117");
   w.setPadding(0, 0, 0, 0);
   const row = w.addStack();
-  [[GOLD, TAP, c => goldFace(c, d, MALABAR)], [BLUE, HOME, c => flightFace(c, f)]].forEach(([bg, url, draw]) => {
+  [[GOLD, APP, c => goldFace(c, d)], [BLUE, HOME, c => flightFace(c, f)]].forEach(([bg, url, draw]) => {
     const c = row.addStack();
     c.layoutVertically();
     c.backgroundGradient = bg;
@@ -141,40 +139,21 @@ function foot(w, s, color) {
   r.addSpacer();
   text(r, "by Aviral", Font.italicSystemFont(9), color);
 }
-function goldFace(w, d, malabar) { // malabar: its link, in the wide widget, which has room for buttons
+function goldFace(w, d) {
   const mute = new Color("#cbb98a");
   text(w, "GOLD \u00b7 AED per gram", Font.semiboldSystemFont(11), mute);
   w.addSpacer();
   if (!d) text(w, "No connection", Font.systemFont(12), Color.white());
   else ["22", "24"].forEach((k, i) => {
-    const [s, n] = change(d, k), row = w.addStack();
-    const diff = to => text(to, s, Font.semiboldSystemFont(11), n < 0 ? new Color("#6fe0a4") : n > 0 ? new Color("#ff9d78") : mute);
-    row.centerAlignContent();
-    text(row, k + "K", Font.boldSystemFont(13), new Color("#ffd84d"));
-    row.addSpacer(6);
-    if (malabar) {
-      text(row, d.now[k].toFixed(2), Font.boldSystemFont(21), new Color("#fff8e1"));
-      row.addSpacer();
-      if (n) diff(row);
-    } else {
-      diff(row);
-      text(w, d.now[k].toFixed(2), Font.boldSystemFont(25), new Color("#fff8e1"));
-      if (!i) w.addSpacer(6);
-    }
+    const [s, n] = change(d, k);
+    if (i) w.addSpacer(6);
+    const top = w.addStack();
+    top.centerAlignContent();
+    text(top, k + "K", Font.boldSystemFont(13), new Color("#ffd84d"));
+    top.addSpacer(6);
+    text(top, s, Font.semiboldSystemFont(11), n < 0 ? new Color("#6fe0a4") : n > 0 ? new Color("#ff9d78") : mute);
+    text(w, d.now[k].toFixed(2), Font.boldSystemFont(25), new Color("#fff8e1"));
   });
-  if (malabar) {
-    w.addSpacer(7);
-    const row = w.addStack();
-    [["Malabar", malabar], ["History", APP]].forEach(([name, url], i) => {
-      if (i) row.addSpacer(6);
-      const b = row.addStack();
-      b.url = url;
-      b.backgroundColor = new Color("#ffd84d", 0.22);
-      b.cornerRadius = 9;
-      b.setPadding(4, 9, 4, 9);
-      text(b, name, Font.semiboldSystemFont(11), new Color("#ffe9a3"));
-    });
-  }
   foot(w, d ? "Updated " + clock(d.at) : "", d && Date.now() - new Date(d.at) > 6 * 36e5 ? new Color("#ff9d78") : mute);
 }
 function flightFace(w, f) {
@@ -195,7 +174,7 @@ function flightFace(w, f) {
 }
 function lockScreen(d, family) {
   const w = new ListWidget();
-  w.url = APP + "?push=1";
+  w.url = APP;
   w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
   if (!d) text(w, "Gold: no connection", Font.systemFont(12));
   else if (family === "accessoryInline") text(w, "22K " + d.now["22"].toFixed(2) + " " + change(d, "22")[0], Font.systemFont(12));

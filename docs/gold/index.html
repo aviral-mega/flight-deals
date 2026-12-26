@@ -36,13 +36,14 @@ summary{cursor:pointer;font-weight:600}ol{padding-left:20px;margin:10px 0}li{mar
 textarea,select{width:100%;color:var(--ink);font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 10px;margin:4px 0 8px}textarea{min-height:64px}
 dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(340px,90vw);padding:18px;text-align:center}dialog::backdrop{background:rgba(10,15,25,.55)}dialog .btn{display:block;width:100%;margin-top:10px}dialog b{font-size:20px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222c3a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;width:max-content;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none}#toast.show{opacity:1}
+#go{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:#fff;color:#16204a}#go[hidden]{display:none}#go svg{width:132px;height:132px;overflow:visible}#go b{font-size:18px;margin-top:8px}#go span{font-size:15px;opacity:.75;line-height:1.5}#go rect{animation:goUp 1.3s ease-in-out infinite}@keyframes goUp{30%{transform:translateY(-70px)}60%,100%{transform:none}}@media(prefers-color-scheme:dark){#go{background:#0e1116;color:#fff}}@media(prefers-reduced-motion:reduce){#go rect{animation:none}}
 </style></head><body><div class="wrap">
 <header><a href="../" id="back">‹ Travel</a><h1>Gold · Abu Dhabi</h1><button class="btn rf">⟳ Refresh</button></header>
 <p class="muted" id="pull" style="text-align:center;margin:0 0 6px" hidden></p>
 <div id="cards"></div>
 <p class="muted" id="when">Loading…</p>
-<a class="btn mal" href="scriptable:///run/Gold?open=malabar">Malabar price for Abu Dhabi ↗</a>
-<p class="muted" style="margin:6px 0 0">Opens in Scriptable with the form filled in. <a href="https://www.malabargoldanddiamonds.com/ae/goldprice" target="_blank" rel="noopener">Open the page without it</a></p>
+<a class="btn mal" data-go href="https://www.malabargoldanddiamonds.com/ae/goldprice">Malabar price for Abu Dhabi ↗</a>
+<p class="muted" style="margin:6px 0 0">There, choose United Arab Emirates, Abu Dhabi, Submit. <a href="scriptable:///run/Gold?open=malabar">Fill it in for me</a> (shows the Scriptable app for a moment)</p>
 <div class="panel"><h2 id="ct"></h2><div id="plot"></div><details style="margin-top:8px"><summary>Daily prices</summary><div id="table"></div></details><details style="margin-top:8px"><summary>When the price changed</summary><div id="log"></div></details></div>
 <div class="panel"><h2>Alerts with sound</h2><p class="muted" style="margin:0 0 10px">AED per gram. Leave a box empty for no alert. All phones get the same alerts.</p>
 <form id="form"><div id="targets"></div>
@@ -53,7 +54,8 @@ dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width
 <div class="panel"><h2>Widget: gold and flight deals</h2><div class="row"><a class="btn" href="setup.html">Set up this phone</a><button class="btn" id="share">Send the setup to another phone</button></div></div>
 <p class="muted">Retail rate per gram before making charge and VAT, set by the <a href="https://dubaicityofgold.com/">Dubai Jewellery Group</a> and used by shops such as <a href="https://www.malabargoldanddiamonds.com/ae/goldprice">Malabar Gold &amp; Diamonds</a> in Abu Dhabi.</p>
 </div>
-<dialog id="ask"><div id="askp"></div><a class="btn mal" href="scriptable:///run/Gold?open=malabar">Open Malabar page ↗</a><a class="muted" style="display:block;margin-top:12px" href="https://www.malabargoldanddiamonds.com/ae/goldprice" target="_blank" rel="noopener">Open it without Scriptable</a><button class="btn rf">⟳ Refresh</button><button class="btn" id="askx">Close</button></dialog>
+<div id="go" hidden><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="242" cy="256" r="106" fill="none" stroke="currentColor" stroke-width="52"/><rect x="348" y="124" width="54" height="264" rx="27" fill="#f5c04a"/></svg><b>Opening Malabar</b><span>Choose United Arab Emirates,<br>then Abu Dhabi, then Submit</span></div>
+<dialog id="ask"><div id="askp"></div><a class="btn mal" data-go href="https://www.malabargoldanddiamonds.com/ae/goldprice">Open Malabar page ↗</a><button class="btn rf">⟳ Refresh</button><button class="btn" id="askx">Close</button></dialog>
 <div id="toast" role="status"></div>
 <script>
 const $=q=>document.querySelector(q),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -156,6 +158,8 @@ $('#app').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;b.
 function ask(){if(!Q.get('push')||!D)return;history.replaceState(null,'',location.pathname);askp();$('#ask').showModal()}
 function askp(){
  $('#askp').innerHTML=sorted(D.prices).map(k=>'<div>'+k+'K <b>'+n2(D.prices[k])+'</b> AED <span class="muted">'+chg(D.prices[k],(D.prev||{})[k])+'</span></div>').join('')}
+/* our logo stays up while Malabar's page loads in this tab: the browser keeps it until theirs is ready */
+{const g=$('#go'),off=()=>{g.hidden=true};document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>{g.hidden=false;setTimeout(off,8000)}));g.onclick=off;addEventListener('pageshow',off);document.addEventListener('visibilitychange',()=>{if(!document.hidden)off()})}
 $('#askx').onclick=()=>$('#ask').close();document.querySelectorAll('#ask a').forEach(a=>a.onclick=()=>$('#ask').close());
 if(APP)$('#back').hidden=true;
 if('serviceWorker'in navigator&&APP)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});

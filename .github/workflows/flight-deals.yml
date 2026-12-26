@@ -24,6 +24,10 @@ on:
         description: "custom search: to (UAE, airport code or city)"
         required: false
         default: ""
+      pax:
+        description: "custom search: adults, then each child's age (2-8)"
+        required: false
+        default: ""
 
 permissions:
   contents: write            # save state.json, settings.json and the dashboard
@@ -68,12 +72,13 @@ jobs:
           MODE: ${{ github.event.inputs.mode || 'scan' }}
           FROM_CODE: ${{ github.event.inputs.from }}
           TO_CODE: ${{ github.event.inputs.to }}
+          PAX: ${{ github.event.inputs.pax }}
         run: |
           case "$MODE" in
             email)      python flight_tracker.py --email --force ;;
             test)       python flight_tracker.py --notify-test ;;
             full)       python flight_tracker.py --full --report docs/index.html --csv docs/deals.csv ;;
-            custom)     python flight_tracker.py --custom "$FROM_CODE" "$TO_CODE" --report docs/index.html ;;
+            custom)     python flight_tracker.py --custom "$FROM_CODE" "$TO_CODE" --pax "$PAX" --report docs/index.html ;;
             probe)      python flight_tracker.py --probe-api ;;
             *)          python flight_tracker.py --report docs/index.html --csv docs/deals.csv ;;
           esac

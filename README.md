@@ -109,7 +109,7 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 - **Source:** the retail rate of the Dubai Jewellery Group (dubaicityofgold.com), the rate Malabar Gold & Diamonds showed for Abu Dhabi when this was built. Malabar's own page refuses automated readers. Khaleej Times is the backup, and must confirm any jump of over 8%.
 - **Silent push** each morning (08:00 to 09:00) with the change since yesterday. **Push with sound** when a price reaches a target, and a silent one when 22K moves AED 10 within 24 hours, then for every further AED 5. Change these on the Gold page (`docs/gold/settings.json`). No pushes from 00:00 to 07:00. Only target prices (gold, and flights at or under the alert price) make a sound: `send_webpush` sends everything without `"sound": True` silently.
 - **Gold app with its own icon:** iPhones always show a web app's own icon on its pushes, so `docs/gold/` can be added to the Home Screen as a separate app (steps on the Gold page). A phone that has it gets gold pushes there instead of in the main app (Aviral One) (`subs` in `docs/gold/settings.json`). Tapping a push offers Malabar's price page.
-- **Home Screen / Lock Screen price:** `docs/gold/widget.js` runs in the free app Scriptable; the steps are in `docs/gold/setup.html`. Medium size shows gold and the best deals from `docs/deals.json` (written by each flight scan) side by side; small takes turns. The script updates itself from `docs/gold/widget.js` on `main`. It reads the official rate itself at each refresh; a tap offers Malabar's page with Abu Dhabi filled in (on the phone only). `Gold.scriptable` is the same script, ready to import: rebuild it after changing `widget.js` (a test checks this).
+- **Home Screen / Lock Screen price:** `docs/gold/widget.js` runs in the free app Scriptable; the steps are in `docs/gold/setup.html`. Medium size shows gold and the best deals from `docs/deals.json` (written by each flight scan) side by side; small takes turns. The script updates itself from `docs/gold/widget.js` on `main`. It reads the official rate itself at each refresh; a tap opens the Gold page. `Gold.scriptable` is the same script, ready to import: rebuild it after changing `widget.js` (a test checks this).
 - Actions → *Gold price* → mode `test` sends one silent and one normal push. Tests: `python3 -m unittest test_gold`.
 
 ## 2. Get your free keys (10 min)
@@ -321,3 +321,6 @@ Everything else is in the `CONFIG` block at the top of `flight_tracker.py`:
 ---
 
 *Program created by Aviral.*
+
+## Search
+Pick the airports and passengers (12+ pays as an adult, under 2 sits on a lap). Results come in three tabs: Aviasales (Travelpayouts fares, scaled to the passengers), Google Flights (live through SerpApi when the `SERPAPI_KEY` secret is set, 3 dates per live search) and Skyscanner (links only: it gives no prices to personal apps). Budgets, alerts and daily scans stay on the travellers in `CONFIG`.
