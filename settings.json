@@ -1,20 +1,12 @@
 {
  "version": 3,
- "saved_at": "2026-12-26T13:05:23.995Z",
+ "saved_at": "2026-12-26T13:06:48.182Z",
  "alert_max": 2200,
  "alert_super": true,
  "daily_push": true,
  "push": {
   "vapid_public": "BHM0G5jyenNT2GXyHgRfII5u3E3qByBgh0kyLsBcQJe5NUfvP23pIYopL5DhNJJGNMM-anYLjbeG1U69JrnJw78",
   "subs": [
-   {
-    "endpoint": "https://web.push.apple.com/QPhjIGGsCUoHuRwZTVNZ4eARf-EUkXtDCdd1h1Gf2-v6OSK6MYpxwwpyLScQpHbz_kV0KBrBS0qd1QwxEJwYtyQwGjYl8OiBxoes41ibG66Lm7jDBAW6CtqOyXQR8uYz596YYqTIDSaVhuw8pi3BHimxoi_WnZhQqi9aDf8-Y0c",
-    "keys": {
-     "p256dh": "BI-INOaOTT-7xlqU_8Qb2OQPWdHoI_z613tqlpFRll1vkghIErVfVputvSVFX4_ECMqO__AV1WUNwpChJrJutDc",
-     "auth": "ReRUt3Jl5XAnSKs2XekSYA"
-    },
-    "name": "iPhone 2"
-   },
    {
     "endpoint": "https://web.push.apple.com/QKPh-0QIhVJNAym2-0HH3xtnEhoMea4KzLAx6qFRfF1YPbHEQL5Uepqktl-oFb9ZQRam5Kw0GGKkvrmlJxpLzNQHKH49nFEU4wnoj6V0NOQmfUlODLuXOOenU5geTtdvZD3rEZkSotT2eb5WnttWYsx8rDYsnL0YxCm0vxNLPPY",
     "keys": {
