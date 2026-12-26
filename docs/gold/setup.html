@@ -6,19 +6,20 @@
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
 main{max-width:520px;margin:auto;padding:18px 16px 40px}h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}p{margin:6px 0}.m{color:var(--mute);font-size:14px}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}ol{margin:6px 0;padding-left:22px}li{margin:5px 0}
-a.b{display:block;text-align:center;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;border-radius:11px;padding:13px;margin:10px 0 4px}@media (prefers-color-scheme:dark){a.b{color:#0e1116}}a{color:var(--acc)}
+a.b,button.b{display:block;text-align:center;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;border-radius:11px;padding:13px;margin:10px 0 4px}@media (prefers-color-scheme:dark){a.b,button.b{color:#0e1116}}a{color:var(--acc)}button.b{width:100%;border:0;font:600 16px/1.45 inherit;font-family:inherit}textarea{width:100%;font:13px/1.45 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px;resize:none}
 code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
 </style></head><body><main>
 <h1>Set up Aviral One</h1><p class="m">Flights, hotels and gold on your Home Screen in about 5 minutes. Open this page in <b>Safari</b>.</p>
 <section><h2>1. Add the app Aviral One</h2><a class="b" href="../">Open Aviral One</a><ol><li>In Safari: <b>Share → Add to Home Screen → Add</b>.</li><li>Open <b>Aviral One</b> from the Home Screen → <b>Settings → Notifications → Allow</b> → <b>Send request</b> to Aviral, who approves it.</li><li>Had the old <b>Aviral Travel</b> app? Remove it once the new one works.</li></ol><p class="m">Then come back to this page for the widget.</p></section>
 <section><h2>2. Get the free app Scriptable</h2><a class="b" href="https://apps.apple.com/app/scriptable/id1405459188">Open the App Store</a><p class="m">Install it, open it once, then come back here.</p></section>
-<section><h2>3. Add the widget to Scriptable</h2><a class="b" id="copy" role="button" href="#">Copy the widget code</a><p class="m" id="said" role="status"></p>
+<section><h2>3. Add the widget to Scriptable</h2><textarea id="code" readonly rows="8" spellcheck="false" aria-label="Widget code">const u = "https://aviral-mega.github.io/flight-deals/gold/widget.js";
+const c = await new Request(u).loadString();
+await eval("(async () =&gt; {" + c + "\n})()");</textarea><button class="b" id="copy">Copy the code</button><p class="m" id="said" role="status">Not copying? Hold on the code → Select All → Copy.</p>
 <ol><li>Open <b>Scriptable</b> and tap <b>+</b>.</li><li>Hold on the empty page → <b>Paste</b> (tap <b>Allow Paste</b> if asked).</li><li>Tap the name at the top (<b>Untitled Script</b>) and change it to <b>Gold</b>.</li><li>Tap <b>▶</b>: the gold price menu opens. Then tap <b>Close</b> and <b>Done</b>.</li></ol><p class="m">Updating? Delete the old <b>Gold</b> in Scriptable first. The name must be exactly Gold.</p></section>
 <section><h2>4. Put it on the Home Screen</h2><ol><li>Hold an empty spot → <b>Edit → Add Widget → Scriptable</b>.</li><li>Swipe to the <b>medium</b> size (wide) → <b>Add Widget</b>.</li><li>Hold the new widget → <b>Edit Widget</b> → Script: <b>Gold</b>. Leave Parameter empty.</li></ol>
 <p class="m">Medium shows gold and flights side by side. The small size takes turns: gold, then flights. Tap gold for Malabar's page, tap flights for the deals. The widget updates itself, so you only do this once.</p></section>
 <section><h2>5. Optional: gold alerts with a gold icon</h2><ol><li>Open the <a href="./">Gold page</a> in Safari → <b>Share → Add to Home Screen → Add</b>.</li><li>Open <b>Gold</b> from the Home Screen, scroll down → <b>Allow notifications</b> → <b>Send request</b> to Aviral, who approves it.</li></ol></section>
 </main><script>
-let code='';const said=document.getElementById('said'),get=()=>fetch('widget.js?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{code=t});
-get().catch(()=>{});
-document.getElementById('copy').onclick=async e=>{e.preventDefault();try{if(!code)await get();await navigator.clipboard.writeText(code);said.textContent='Copied ✓ Now open Scriptable.'}catch(x){said.textContent='Could not copy. Check the internet connection and tap again.'}};
+document.getElementById('copy').onclick=()=>{const t=document.getElementById('code');t.focus();t.setSelectionRange(0,t.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+const say=m=>{document.getElementById('said').textContent=m},done='Copied ✓ Now open Scriptable.';if(ok)say(done);else if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>say(done),()=>say('Hold on the code → Select All → Copy.'));else say('Hold on the code → Select All → Copy.')};
 </script></body></html>
