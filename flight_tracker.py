@@ -135,9 +135,9 @@ CONFIG = {
     "daily_keep_days": 40,
 
     # Live verification with SerpApi (free plan = 250 searches/month).
-    # Budget: at most serpapi_daily_max a day (~210/month). Pushes are confirmed live first.
+    # Budget: the scans use at most serpapi_daily_max a day (~90/month); the rest is for searches from the app.
     "serpapi_verify_top": 1,        # best watchlist/budget fare re-checked each scan (cached 20 h)
-    "serpapi_daily_max": 7,
+    "serpapi_daily_max": 3,
     "serpapi_custom": 3,            # dates looked up on Google Flights for a search from the app
     "confirm_before_push": True,    # live-check a budget hit / DEAL on Google Flights before pushing it
     "serpapi_keep_reserve": 20,     # stop verifying when fewer searches than this are left
@@ -994,10 +994,13 @@ def effective_price(o):
 SERP_URL = "https://serpapi.com/search.json"
 
 
-def serp_searches_left(key):
+def serp_account(key):
+    """What SerpApi says is left this month: {"left", "total", "renew", "at"}, or None. The app shows it."""
     try:
         acc = http_json("https://serpapi.com/account.json", {"api_key": key}, retries=0)
-        return int(acc.get("total_searches_left", acc.get("plan_searches_left", 999)))
+        return {"left": int(acc.get("total_searches_left", acc.get("plan_searches_left"))), "total": acc.get("searches_per_month"),
+                "renew": str(acc.get("plan_renewal_date") or "")[:10],
+                "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
     except Exception:
         return None
 
@@ -1068,8 +1071,10 @@ def verify_top(candidates, key, state, log):
     now = time.time()
     for k in [k for k, v in cache.items() if now - v.get("ts", 0) > 20 * 3600]:
         del cache[k]
-    left = serp_searches_left(key)
-    if left is not None:
+    acc = serp_account(key)
+    left = acc["left"] if acc else None
+    if acc:
+        state["serp_left"] = acc
         log("  SerpApi searches left this month: %s" % left)
     used = 0
     day = str(today_gst())
@@ -1093,7 +1098,9 @@ def verify_top(candidates, key, state, log):
             o["verified"] = serp_verify(o, key)
             cache[ck] = {"ts": now, "result": o["verified"]}
             learn_calib(state, o)
-            used += 1
+            used += 2 if o.get("pair") else 1
+            if acc:
+                acc["left"] = left - used
             v = o["verified"]
             log("  live %s\u2192%s %s: %s" % (o["origin"], o["dest"], o["dep"],
                                              "%s %s" % (CONFIG["currency"], v["price"]) if v.get("price") else v.get("note")))
@@ -1712,6 +1719,7 @@ def build_dashboard(results, state, settings, path):
         "currency": CONFIG["currency"], "mult": round(family_multiplier(), 4),
         "fx": state.get("fx") or {"inr": CONFIG["inr_per_aed"], "date": None},
         "adults": CONFIG["adults"], "child_ages": CONFIG["child_ages"], "google_on": bool(load_secrets().get("SERPAPI_KEY")),
+        "google_left": state.get("serp_left"), "google_per": CONFIG["serpapi_custom"], "google_auto": CONFIG["serpapi_daily_max"],
         "defaults": {"rules": DEFAULT_RULES, "dash_min": CONFIG["dashboard_min_days"],
                      "dash_max": CONFIG["dashboard_max_days"], "dash_lay": CONFIG["dashboard_max_layover_hours"],
                      "budget": {"family": CONFIG["budget_family"], "adult": CONFIG["budget_adult"]},
@@ -1870,7 +1878,7 @@ nav{padding-top:4px}nav button b{font-size:18px;line-height:22px}#topbar{backgro
 #splash circle{transform-box:fill-box;transform-origin:center;animation:spRing .55s cubic-bezier(.2,.9,.3,1.1) both}#splash rect{animation:spOne .5s .4s cubic-bezier(.25,1.5,.5,1) both}#splash p{margin:2px 0 0;font-size:27px;letter-spacing:-.4px;font-weight:300;animation:spName .35s .72s ease-out both}#splash p b{font-weight:700}
 @keyframes spRing{from{transform:translateX(-420px);opacity:0}}@keyframes spOne{from{transform:translateY(-330px);opacity:0}}@keyframes spName{from{transform:translateY(12px);opacity:0}}@keyframes spOut{to{opacity:0;visibility:hidden}}
 @media (prefers-color-scheme:dark){#splash{background:#0e1116;color:#fff}}@media (prefers-reduced-motion:reduce){#splash *{animation:none}#splash{animation-delay:.5s}}
-.qt{display:flex;margin:10px 0 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.qt button{flex:1;border:0;background:none;color:inherit;padding:10px 4px;font-size:13.5px;cursor:pointer}.qt button.on{background:var(--acc);color:#fff;font-weight:600}.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:13.5px;line-height:1.45}.gr>span{min-width:0}.gr .go{flex-shrink:0;color:var(--acc)}.pxb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:7px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font-size:14px;text-align:left;cursor:pointer}.pxb .muted{flex-shrink:0}.pxp{padding:4px 4px 2px}.pxr{display:flex;justify-content:space-between;align-items:center;padding:7px 0}.pxs{display:flex;align-items:center;gap:12px}.pxs b{min-width:16px;text-align:center}.pxs .btn{width:40px;height:36px;font-size:18px;padding:0}.pxs .btn:disabled{opacity:.35}.pxa{display:flex;flex-wrap:wrap;gap:8px 14px;padding:2px 0 8px;font-size:14px}.pxa select{font-size:16px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit}
+.qt{display:flex;margin:10px 0 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.qt button{flex:1;border:0;background:none;color:inherit;padding:10px 4px;font-size:13.5px;cursor:pointer}.qt button.on{background:var(--acc);color:#fff;font-weight:600}.gq{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13.5px}.gq>div:first-child{display:flex;justify-content:space-between;gap:8px}.gq i{display:block;height:6px;border-radius:3px;background:rgba(120,130,145,.2);margin:6px 0;overflow:hidden}.gq u{display:block;height:100%;background:var(--acc)}.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:13.5px;line-height:1.45}.gr>span{min-width:0}.gr .go{flex-shrink:0;color:var(--acc)}.pxb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:7px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font-size:14px;text-align:left;cursor:pointer}.pxb .muted{flex-shrink:0}.pxp{padding:4px 4px 2px}.pxr{display:flex;justify-content:space-between;align-items:center;padding:7px 0}.pxs{display:flex;align-items:center;gap:12px}.pxs b{min-width:16px;text-align:center}.pxs .btn{width:40px;height:36px;font-size:18px;padding:0}.pxs .btn:disabled{opacity:.35}.pxa{display:flex;flex-wrap:wrap;gap:8px 14px;padding:2px 0 8px;font-size:14px}.pxa select{font-size:16px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit}
 </style></head><body>
 <noscript>__NOSCRIPT__</noscript>
 <div id="splash"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lgS" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#f0b033"/></linearGradient></defs><circle cx="242" cy="256" r="106" fill="none" stroke="currentColor" stroke-width="52"/><rect x="348" y="124" width="54" height="264" rx="27" fill="url(#lgS)"/></svg><p><b>Aviral</b> One</p></div><script>(function(){var s=document.getElementById('splash'),gone=function(){s.remove()};try{if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||location.search||location.hash||sessionStorage.getItem('fft-splash'))return gone();sessionStorage.setItem('fft-splash','1')}catch(e){return gone()}s.style.display='flex';s.onclick=gone;s.addEventListener('animationend',function(e){if(e.target===s)gone()});setTimeout(gone,4000)})()</script>
@@ -2286,6 +2294,11 @@ function gflex(q){const c=v=>v==='UAE'?'Dubai':v.split(',')[0]==='UAE'?'Dubai':v
 /* search results by site. Aviasales: our list. Google Flights: read live when its key is set. Skyscanner gives no prices to
    personal apps, so its page opens with everything filled in */
 let QT=LS.get('fft-qt','av');
+/* Google searches left this month, as SerpApi counts them: the newest number this phone has seen */
+const gLeft=()=>[D.google_left,LS.get('fft-gleft',null)].filter(x=>x&&x.at).sort((a,b)=>a.at<b.at?1:-1)[0]||null;
+function gLeftHtml(){const g=gLeft();if(!g)return'';const old=g.renew&&g.renew<=new Date().toISOString().slice(0,10),n=Math.floor(g.left/D.google_per);
+ return'<div class="gq"><div><b>Google searches left: '+(old?'renewed':g.left+(g.total?' of '+g.total:''))+'</b>'+(g.renew&&!old?'<span class="muted">resets '+fd(g.renew)+'</span>':'')+'</div>'+(g.total&&!old?'<i><u style="width:'+Math.max(0,Math.min(100,g.left/g.total*100))+'%"></u></i>':'')
+ +'<div class="muted small">'+(old?'New month: the exact number shows after the next search.':'Enough for about '+n+' live search'+(n===1?'':'es')+' ('+D.google_per+' each). The app itself uses up to '+D.google_auto+' a day.')+'</div></div>'}
 const trips=l=>{const h={};return l.filter(x=>{const i=x.o+x.d+x.dep+x.ret;return h[i]?false:h[i]=1}).slice(0,8)},tId=x=>[x.o,x.d,x.dep,x.ret].join('-');
 const tRow=(x,u,t)=>'<a class="gr" target="_blank" rel="noopener" href="'+esc(u)+'"><span><b>'+esc(x.o)+' \u21C4 '+esc(x.d)+'</b> \u00b7 '+WD[x.wd]+' '+fd(x.dep)+' \u2013 '+fd(x.ret)+' \u00b7 '+x.days+'d<br><span class="muted small">Aviasales: '+fmt(val(x))+'</span></span><b class="go">'+t+' \u2197</b></a>';
 const g2=x=>gfl([[x.o,x.d,x.dep],[x.d,x.o,x.ret]]);
@@ -2296,7 +2309,7 @@ function ggHtml(q,l){const on=q.gon||D.google_on,G=q.google&&q.gsig===sig(SP)?q.
  else if(!on)h='<div class="viab"><b class="small">Google prices are not switched on yet</b><div class="muted small" style="margin:4px 0 6px">They need a free key from SerpApi, the service that reads Google Flights. Until then, tap a trip to see its price on Google.</div><div class="links"><a class="bk" target="_blank" rel="noopener" href="https://serpapi.com/users/sign_up">1. Get the free key \u2197</a><a class="bk" target="_blank" rel="noopener" href="https://github.com/'+esc(GH.repo||autoRepo())+'/settings/secrets/actions/new">2. Save it on GitHub \u2197</a></div><div class="muted small">On GitHub: Name <b>SERPAPI_KEY</b>, Secret = the key.</div></div>';
  else h='<div class="muted small">'+(q.gnote?esc(q.gnote):'Tap <b>Live search</b> above to get Google\u2019s prices for '+esc(paxTxt(SP))+'.')+'</div>';
  const m=trips(l).filter(x=>!seen[tId(x)]);
- return h+(m.length?'<div class="legt">'+(G&&G.length?'Other dates':'Best dates')+' on Google Flights</div>'+m.map(x=>tRow(x,x.lu||g2(x),'Google')).join(''):'')+'<div class="inl"><a class="bk min" target="_blank" rel="noopener" href="'+esc(gflex(q))+'">Google Flights date grid \u2197</a></div>'}
+ return(on?gLeftHtml():'')+h+(m.length?'<div class="legt">'+(G&&G.length?'Other dates':'Best dates')+' on Google Flights</div>'+m.map(x=>tRow(x,x.lu||g2(x),'Google')).join(''):'')+'<div class="inl"><a class="bk min" target="_blank" rel="noopener" href="'+esc(gflex(q))+'">Google Flights date grid \u2197</a></div>'}
 function ssHtml(l){const m=trips(l);return'<div class="muted small">Skyscanner does not give its prices to personal apps, so they show on its own page. Tap a trip: dates and '+esc(paxTxt(SP))+' are filled in.</div>'
  +(m.length?m.map(x=>tRow(x,sky(x),isRU(x)?'Trip.com':'Skyscanner')).join(''):'<div class="muted small" style="margin-top:6px">No dates to compare yet: tap <b>Live search</b> first.</div>')}
 /* several airports: the best price of each one */
@@ -2326,7 +2339,7 @@ async function liveSearch(){const q=SQ;if(!q||q.busy)return;const px=[SP.a].conc
    for(let i=0;i<30&&!res;i++){await new Promise(z=>setTimeout(z,i?10000:30000));if(SQ!==q)return;q.status='Searching in the cloud\u2026 '+Math.round((Date.now()-t0)/1000)+' s';renderSres();
     try{const g=await gh(f+'&t='+Date.now());if(g.ok){const j=await g.json(),data=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));if(Date.parse(data.generated)>=t0-60000&&data.pax===ps)res=data}}catch(e){}}
    if(!res)throw new Error('timed out. See GitHub \u2192 Actions')}
-  mergeCustom(res);q.live=true;q.google=res.google||null;q.gsig=ps;q.gon=res.google_on;q.gnote=res.google_note||'';q.busy=false;q.status='';renderSres();toast('Search done \u2713 '+(res.fares||0)+' trips')}
+  mergeCustom(res);q.live=true;q.google=res.google||null;q.gsig=ps;q.gon=res.google_on;if(res.google_left)LS.set('fft-gleft',res.google_left);q.gnote=res.google_note||'';q.busy=false;q.status='';renderSres();toast('Search done \u2713 '+(res.fares||0)+' trips')}
  catch(e){q.busy=false;q.status='Live search failed: '+e.message;renderSres()}}
 function renderDeals(){$('#body').innerHTML=searchBar()+'<div id="controls">'+controls()+'</div><div id="list"></div>';renderList();
  const fp=$('#fpanel');if(fp)fp.addEventListener('toggle',()=>LS.set('fft-fopen',fp.open))}
@@ -3409,14 +3422,15 @@ def parse_pax(text):
 def google_results(offers, key, pax, log):
     """Return trips on Google Flights for the best dates of a search: (list for the app, note if it stopped early)."""
     out, seen = [], set()
-    left = serp_searches_left(key)
+    acc = serp_account(key)
+    left = acc["left"] if acc else None
     for o in sorted(offers, key=lambda o: (not is_fresh(o), o["family_est"])):
         t = (o["origin"], o["dest"], o["dep"], o["ret"])
         if t in seen:
             continue
         if len(seen) >= CONFIG["serpapi_custom"]:
             break
-        if left is not None and left - len(seen) <= CONFIG["serpapi_keep_reserve"]:
+        if left is not None and left - len(seen) <= 0:  # searches of your own may use the last one
             return out, "This month's free Google searches are used up."
         seen.add(t)
         try:
@@ -3483,7 +3497,8 @@ def custom_search(frm, to, demo=False, log=print, secrets=None, pax=""):
         a[0] = ren[a[0]]
     res.update({"from": frm, "to": to, "errors": errors, "fares": len(wide),
                 "pax": "%d-%d-%d" % pax,
-                "google": google, "google_on": bool(key), "google_note": note})  # estimates stay for the usual travellers (the app scales them), live prices are for these
+                "google": google, "google_on": bool(key), "google_note": note,
+                "google_left": serp_account(key) if key and not demo else None})  # estimates stay for the usual travellers (the app scales them), live prices are for these
     log("  %d trips found (%d hacker-fare pairs)" % (len(wide), sum(1 for o in wide if o.get("pair"))))
     return res
 
