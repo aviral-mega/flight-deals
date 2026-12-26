@@ -1264,9 +1264,10 @@ def send_webpush(settings, secrets, items, log=print, state_path=None, settings_
                     log("  ! Web Push failed (%s): %s" % (code, str(e)[:160]))
             except Exception as e:
                 log("  ! Web Push failed: %s" % str(e)[:160])
-    if dead and settings_path:
+    if dead:
         settings["push"]["subs"] = [x for x in settings["push"]["subs"] if x["endpoint"] not in dead]
-        save_json(settings, settings_path)
+        if settings_path:
+            save_json(settings, settings_path)
     if sent:
         log("  Web Push sent: %d notification%s." % (sent, "" if sent == 1 else "s"))
     return sent
