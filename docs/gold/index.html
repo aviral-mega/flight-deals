@@ -59,7 +59,7 @@ const GH=Object.assign({repo:host?host[1]+'/'+location.pathname.split('/')[1]:''
 const own=!!(GH.repo&&GH.token),FILE='/contents/docs/gold/settings.json';
 let D=null,S={targets:{},morning:true},K='22',tt;
 function toast(m,ms){const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(tt);tt=setTimeout(()=>t.className='',ms||3500)}
-const n2=x=>Number(x).toFixed(2),ORD=['22','24','18','14'],sorted=o=>Object.keys(o).sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b));
+const n2=x=>Number(x).toFixed(2),ORD=['22','24'],sorted=o=>Object.keys(o).sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b));
 const day=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 const time=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dubai'});
 function chg(a,b){if(b==null)return'';const d=Math.round((a-b)*100)/100;return d?'<span class="'+(d<0?'down':'up')+'">'+(d<0?'▼ ':'▲ ')+n2(Math.abs(d))+'</span>':'no change'}

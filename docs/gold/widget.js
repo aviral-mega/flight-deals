@@ -40,7 +40,7 @@ function change(k) {
 if (!d) {
   text(w, "Gold: no connection", Font.systemFont(12), mute);
 } else {
-  const ks = ["22", "24", "18", "14"].filter(k => d.prices[k]);
+  const ks = ["22", "24"].filter(k => d.prices[k]);
   const f = new DateFormatter();
   f.locale = "en_GB";
   f.dateFormat = "d MMM HH:mm";
@@ -57,17 +57,17 @@ if (!d) {
     text(w, "Gold · Abu Dhabi", Font.semiboldSystemFont(12), mute);
     w.addSpacer(6);
     const row = w.addStack();
-    ks.slice(0, 3).forEach((k, i) => {
+    ks.forEach((k, i) => {
       if (family === "small" && i) return;
       if (i) row.addSpacer();
       const c = row.addStack();
       c.layoutVertically();
       text(c, k + "K  AED/g", Font.systemFont(12), mute);
-      text(c, d.prices[k].toFixed(2), Font.boldSystemFont(family === "small" ? 30 : 23), ink);
+      text(c, d.prices[k].toFixed(2), Font.boldSystemFont(family === "small" ? 30 : 28), ink);
       text(c, change(k)[0] || " ", Font.semiboldSystemFont(13), change(k)[1]);
     });
     w.addSpacer(6);
-    if (family === "small" && ks[2]) text(w, ks[1] + "K " + d.prices[ks[1]].toFixed(2) + " · " + ks[2] + "K " + d.prices[ks[2]].toFixed(2), Font.systemFont(12), ink);
+    if (family === "small" && ks[1]) text(w, ks[1] + "K " + d.prices[ks[1]].toFixed(2) + "  " + change(ks[1])[0], Font.systemFont(12), ink);
     text(w, "Checked " + checked, Font.systemFont(10), Date.now() - new Date(d.checked) > 12 * 36e5 ? bad : mute);
   }
 }

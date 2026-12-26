@@ -105,7 +105,7 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 
 ## Gold tab
 
-- `gold_tracker.py` (workflow `gold.yml`, every 10 minutes from 07:03 to 23:53 UAE time; GitHub can start a run late) saves the price per gram of 22K, 24K, 18K and 14K gold to `docs/gold/data.json`.
+- `gold_tracker.py` (workflow `gold.yml`, every 10 minutes from 07:03 to 23:53 UAE time; GitHub can start a run late) saves the price per gram of 22K and 24K gold to `docs/gold/data.json`.
 - **Source:** the retail rate of the Dubai Jewellery Group (dubaicityofgold.com), the rate Malabar Gold & Diamonds showed for Abu Dhabi when this was built. Malabar's own page refuses automated readers. Khaleej Times is the backup, and must confirm any jump of over 8%.
 - **Silent push** each morning (08:00 to 09:00) with the change since yesterday. **Push with sound** when a price reaches a target, and when 22K moves AED 10 within 24 hours, then for every further AED 5. Change these on the Gold page (`docs/gold/settings.json`). No pushes from 00:00 to 07:00.
 - **Home Screen / Lock Screen price:** `docs/gold/widget.js` runs in the free app Scriptable; the steps are on the Gold page.

@@ -10,7 +10,7 @@ OFFICIAL = "".join('<span class="djg-ratecard__karat">%s</span>\n <strong data-r
 BACKUP = '&quot;goldRates&quot;:{&quot;date&quot;:&quot;December 26, 2026 12:45:01&quot;' + "".join(
     ',{"type":"%s","morning":"%s","afternoon":"%s","evening":"","yesterday":"1.00"}' % x for x in
     (("24K", "430.00", "438.25"), ("22K", "400.00", "405.75"), ("18K", "330.00", "333.50"), ("14K", "258.00", "260.25")))
-NOW = {"22": 405.75, "24": 438.25, "18": 333.5, "14": 260.25}
+NOW = {"22": 405.75, "24": 438.25}
 
 
 def at(day, hour, minute=0):
@@ -19,7 +19,7 @@ def at(day, hour, minute=0):
 
 def rates(p22):
     p24 = p22 * 1.0801
-    return {"22": p22, "24": round(p24, 2), "18": round(p24 * .761, 2), "14": round(p24 * .594, 2)}
+    return {"22": p22, "24": round(p24, 2)}
 
 
 class Gold(unittest.TestCase):
