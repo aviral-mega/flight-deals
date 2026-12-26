@@ -332,4 +332,4 @@ Another phone can be allowed to change alerts and the list: Gold page, "Let anot
 
 Search dates: go and come back, exact or ± 3 days (`--dates 2027-01-15_2027-01-21_3`), or one way (`2027-01-15_ow_3`, any date `any_ow_0`); one Google search covers all UAE airports. The automatic Google checks only use trips that start in the UAE.
 
-The search button asks where to look: Aviasales (free), Google Flights (uses the monthly searches; `--google no` leaves it out) and Skyscanner (links only).
+The search button asks where to look: Aviasales (free) and Google Flights (uses the monthly searches; `--google no` leaves it out). Skyscanner has its own button, which opens its site with the trip filled in.

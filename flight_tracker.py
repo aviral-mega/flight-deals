@@ -138,7 +138,7 @@ CONFIG = {
     # Budget: the scans use at most serpapi_daily_max a day (~90/month); the rest is for searches from the app.
     "serpapi_verify_top": 1,        # best watchlist/budget fare re-checked each scan (cached 20 h)
     "serpapi_daily_max": 3,
-    "serpapi_custom": 3,            # dates looked up on Google Flights for a search from the app
+    "serpapi_custom": 1,            # dates looked up on Google Flights for a search from the app
     "confirm_before_push": True,    # live-check a budget hit / DEAL on Google Flights before pushing it
     "serpapi_keep_reserve": 20,     # stop verifying when fewer searches than this are left
 
@@ -1882,7 +1882,7 @@ nav{padding-top:4px}nav button b{font-size:18px;line-height:22px}#topbar{backgro
 #splash circle{transform-box:fill-box;transform-origin:center;animation:spRing .55s cubic-bezier(.2,.9,.3,1.1) both}#splash rect{animation:spOne .5s .4s cubic-bezier(.25,1.5,.5,1) both}#splash p{margin:2px 0 0;font-size:27px;letter-spacing:-.4px;font-weight:300;animation:spName .35s .72s ease-out both}#splash p b{font-weight:700}
 @keyframes spRing{from{transform:translateX(-420px);opacity:0}}@keyframes spOne{from{transform:translateY(-330px);opacity:0}}@keyframes spName{from{transform:translateY(12px);opacity:0}}@keyframes spOut{to{opacity:0;visibility:hidden}}
 @media (prefers-color-scheme:dark){#splash{background:#0e1116;color:#fff}}@media (prefers-reduced-motion:reduce){#splash *{animation:none}#splash{animation-delay:.5s}}
-.qt{display:flex;margin:10px 0 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.qt button{flex:1;border:0;background:none;color:inherit;padding:10px 4px;font-size:13.5px;cursor:pointer}.qt button.on{background:var(--acc);color:#fff;font-weight:600}.gq{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13.5px}.gq>div:first-child{display:flex;justify-content:space-between;gap:8px}.gq i{display:block;height:6px;border-radius:3px;background:rgba(120,130,145,.2);margin:6px 0;overflow:hidden}.gq u{display:block;height:100%;background:var(--acc)}.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:13.5px;line-height:1.45}.gr>span{min-width:0}.gr .go{flex-shrink:0;color:var(--acc)}.pxb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:7px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font-size:14px;text-align:left;cursor:pointer}.pxb .muted{flex-shrink:0}.pxp{padding:4px 4px 2px}.sdr label[hidden]{display:none}.stk{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.stk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--acc)}.stg{width:100%;margin-top:14px;padding:13px;font-size:16px}.owr summary{list-style:none;cursor:pointer}.owr summary::-webkit-details-marker{display:none}.sdr{display:flex;gap:10px;margin:6px 0 8px}.sdr label{flex:1;min-width:0;font-size:12.5px;color:var(--mute)}.sdr input{display:block;box-sizing:border-box;width:100%;min-width:0;height:42px;margin-top:3px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);color-scheme:light dark;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}.pxr{display:flex;justify-content:space-between;align-items:center;padding:7px 0}.pxs{display:flex;align-items:center;gap:12px}.pxs b{min-width:16px;text-align:center}.pxs .btn{width:40px;height:36px;font-size:18px;padding:0}.pxs .btn:disabled{opacity:.35}.pxa{display:flex;flex-wrap:wrap;gap:8px 14px;padding:2px 0 8px;font-size:14px}.pxa select{font-size:16px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit}
+.qt{display:flex;margin:10px 0 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.qt button{flex:1;border:0;background:none;color:inherit;padding:10px 4px;font-size:13.5px;cursor:pointer}.qt button.on{background:var(--acc);color:#fff;font-weight:600}.gq{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13.5px}.gq>div:first-child{display:flex;justify-content:space-between;gap:8px}.gq i{display:block;height:6px;border-radius:3px;background:rgba(120,130,145,.2);margin:6px 0;overflow:hidden}.gq u{display:block;height:100%;background:var(--acc)}.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:13.5px;line-height:1.45}.gr>span{min-width:0}.gr .go{flex-shrink:0;color:var(--acc)}.pxb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:7px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font-size:14px;text-align:left;cursor:pointer}.pxb .muted{flex-shrink:0}.pxp{padding:4px 4px 2px}.sdr label[hidden]{display:none}.skb{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:10px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer}.stk{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.stk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--acc)}.stg{width:100%;margin-top:14px;padding:13px;font-size:16px}.owr summary{list-style:none;cursor:pointer}.owr summary::-webkit-details-marker{display:none}.sdr{display:flex;gap:10px;margin:6px 0 8px}.sdr label{flex:1;min-width:0;font-size:12.5px;color:var(--mute)}.sdr input{display:block;box-sizing:border-box;width:100%;min-width:0;height:42px;margin-top:3px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);color-scheme:light dark;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}.pxr{display:flex;justify-content:space-between;align-items:center;padding:7px 0}.pxs{display:flex;align-items:center;gap:12px}.pxs b{min-width:16px;text-align:center}.pxs .btn{width:40px;height:36px;font-size:18px;padding:0}.pxs .btn:disabled{opacity:.35}.pxa{display:flex;flex-wrap:wrap;gap:8px 14px;padding:2px 0 8px;font-size:14px}.pxa select{font-size:16px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit}
 </style></head><body>
 <noscript>__NOSCRIPT__</noscript>
 <div id="splash"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lgS" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#f0b033"/></linearGradient></defs><circle cx="242" cy="256" r="106" fill="none" stroke="currentColor" stroke-width="52"/><rect x="348" y="124" width="54" height="264" rx="27" fill="url(#lgS)"/></svg><p><b>Aviral</b> One</p></div><script>(function(){var s=document.getElementById('splash'),gone=function(){s.remove()};try{if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||location.search||location.hash||sessionStorage.getItem('fft-splash'))return gone();sessionStorage.setItem('fft-splash','1')}catch(e){return gone()}s.style.display='flex';s.onclick=gone;s.addEventListener('animationend',function(e){if(e.target===s)gone()});setTimeout(gone,4000)})()</script>
@@ -2286,7 +2286,7 @@ function paxBox(){const st=(l,s,k,n,lo,hi)=>'<div class="pxr"><span>'+l+' <span 
  +'<div class="muted small">Age on the day you travel. From 12, airlines charge the adult fare; under 2 sits on a lap.</div></div>':'')}
 function paxSet(){const n=cnt(SP);if(n.i>n.a){toast('Each baby under 2 needs an adult');return false}LS.set('fft-pax',SP);const b=$('#paxb');if(b)b.innerHTML=paxBox();renderSres();return true}
 function searchBar(){return'<div class="panel sbar"><div class="srow"><div class="sside">'+pkBox('sf','From\u2026')+'</div><button class="swap" data-act="sbswap" title="Swap direction" aria-label="Swap direction">\u21C4</button><div class="sside">'+pkBox('st','To: India, Kochi\u2026')+'</div><button class="btn pri" data-act="sbgo">Search</button></div><div id="dtb">'+dateBox()+'</div><div id="paxb">'+paxBox()+'</div>'
- +'<div id="pl-s">'+(PO[0]==='s'?pkList(PO):'')+'</div></div><div id="sres">'+(SQ?sresHtml():'')+'</div>'}
+ +'<div id="pl-s">'+(PO[0]==='s'?pkList(PO):'')+'</div><button class="skb" data-act="sky"><span><b>Search on Skyscanner</b><br><span class="muted small">Opens its site with your trip filled in</span></span><b class="go">\u2197</b></button></div><div id="sres">'+(SQ?sresHtml():'')+'</div>'}
 /* newest prices first (seen today or yesterday), then cheapest */
 const newer=(a,b)=>(ag(a)>1&&!a.lp?1:0)-(ag(b)>1&&!b.lp?1:0)||fam(a)-fam(b);
 function searchRows(q){const seen={},w={from:q.from,to:q.to};
@@ -2319,9 +2319,9 @@ function owHtml(q){const l=q.owl||[];if(!l.length)return'<div class="muted small
  return'<div class="muted small">One-way prices travellers found lately, '+unit()+'. Tap one to book.</div>'+l.map(a=>'<details class="owr"><summary class="gr"><span><b>'+esc(a[0])+' \u2192 '+esc(a[1])+'</b> \u00b7 '+WD[wdOf(a[2])]+' '+fd(a[2])+'<br><span class="muted small">'+esc(an(a[4]))+(a[10]?' \u00b7 '+esc(a[10])+' \u2192 '+esc(a[11]):'')+' \u00b7 '+(a[5]?a[5]+' stop'+(a[5]>1?'s':''):'direct')+' \u00b7 '+agT({at:a[9]})+'</span></span><b class="go">~ '+fmt(S.mode==='adult'?a[3]:a[3]*M)+'</b></summary>'+sites([[a[0],a[1],a[2]]],a[8])+'</details>').join('')}
 /* Google searches left this month, as SerpApi counts them: the newest number this phone has seen */
 const gLeft=()=>[D.google_left,LS.get('fft-gleft',null)].filter(x=>x&&x.at).sort((a,b)=>a.at<b.at?1:-1)[0]||null;
-function gLeftHtml(){const g=gLeft();if(!g)return'';const old=g.renew&&g.renew<=new Date().toISOString().slice(0,10),n=Math.floor(g.left/D.google_per);
+function gLeftHtml(){const g=gLeft();if(!g)return'';const old=g.renew&&g.renew<=new Date().toISOString().slice(0,10);
  return'<div class="gq"><div><b>Google searches left: '+(old?'renewed':g.left+(g.total?' of '+g.total:''))+'</b>'+(g.renew&&!old?'<span class="muted">resets '+fd(g.renew)+'</span>':'')+'</div>'+(g.total&&!old?'<i><u style="width:'+Math.max(0,Math.min(100,g.left/g.total*100))+'%"></u></i>':'')
- +'<div class="muted small">'+(old?'New month: the exact number shows after the next search.':'Enough for about '+n+' live search'+(n===1?'':'es')+' ('+D.google_per+' at most each). The app itself uses up to '+D.google_auto+' a day.')+'</div></div>'}
+ +'<div class="muted small">'+(old?'New month: the exact number shows after the next search.':'Each search uses 1. The app itself uses up to '+D.google_auto+' a day.')+'</div></div>'}
 const trips=l=>{const h={};return l.filter(x=>{const i=x.o+x.d+x.dep+x.ret;return h[i]?false:h[i]=1}).slice(0,8)},tId=x=>[x.o,x.d,x.dep,x.ret].join('-');
 const tRow=(x,u,t)=>'<a class="gr" target="_blank" rel="noopener" href="'+esc(u)+'"><span><b>'+esc(x.o)+(x.ret?' \u21C4 ':' \u2192 ')+esc(x.d)+'</b> \u00b7 '+WD[x.wd]+' '+fd(x.dep)+(x.ret?' \u2013 '+fd(x.ret)+' \u00b7 '+x.days+' days':' \u00b7 one way')+'<br><span class="muted small">Tap to see the price for '+esc(paxTxt(SP))+'</span></span><b class="go">'+t+' \u2197</b></a>';
 const g2=x=>gfl(xL(x));
@@ -2331,29 +2331,32 @@ function ggHtml(q,l){const on=q.gon||D.google_on,G=q.google&&q.gsig===sig(SP)?q.
  if(G&&G.length)h='<div class="muted small">'+(q.dt&&q.dt.ow?'One-way flights':'Return trips')+' on Google Flights, '+unit()+'.</div>'+h;
  else if(!on)h='<div class="viab"><b class="small">Google prices are not switched on yet</b><div class="muted small" style="margin:4px 0 6px">They need a free key from SerpApi, the service that reads Google Flights. Until then, tap a trip to see its price on Google.</div><div class="links"><a class="bk" target="_blank" rel="noopener" href="https://serpapi.com/users/sign_up">1. Get the free key \u2197</a><a class="bk" target="_blank" rel="noopener" href="https://github.com/'+esc(GH.repo||autoRepo())+'/settings/secrets/actions/new">2. Save it on GitHub \u2197</a></div><div class="muted small">On GitHub: Name <b>SERPAPI_KEY</b>, Secret = the key.</div></div>';
  else h='<div class="muted small">'+(q.busy?'\u23F3 Getting Google\u2019s prices now\u2026':q.gnote?esc(q.gnote):'Tap <b>Live search</b> above to get Google\u2019s prices for '+esc(paxTxt(SP))+'.')+'</div>';
- const m=trips(asked(q).concat(l,owT(q))).filter(x=>!seen[tId(x)]&&!(q.dt&&G&&G.length&&x.dep===q.dt.dep&&x.ret===q.dt.ret));
+ const m=trips(asked(q).concat(l,owT(q))).filter(x=>!seen[tId(x)]&&!(G&&G.some(g=>g.any&&g.dep===x.dep&&(g.ret||'')===(x.ret||''))));
  return(on?gLeftHtml():'')+h+(m.length?'<div class="legt">'+(G&&G.length?'More dates to open on Google Flights':'Dates to open on Google Flights')+'</div>'+m.map(x=>tRow(x,x.lu||g2(x),'Google')).join(''):'')+'<div class="inl"><a class="bk min" target="_blank" rel="noopener" href="'+esc(gflex(q))+'">Google Flights date grid \u2197</a></div>'}
-function ssHtml(q,l){const m=trips(asked(q).concat(l,owT(q)));return'<div class="muted small">Skyscanner does not give its prices to personal apps, so they show on its own page, with your dates and passengers filled in.</div>'
- +(m.length?m.map(x=>tRow(x,x.ret?sky(x):skyow(x.o,x.d,x.dep),isRU(x)?'Trip.com':'Skyscanner')).join(''):'<div class="muted small" style="margin-top:6px">No dates to compare yet: tap <b>Live search</b> first.</div>')}
 /* several airports: the best price of each one */
 function pairLine(q,l){const f=q.from.split(','),t=q.to.split(',');if(f.length*t.length<2||!l.length)return'';const o=[];
  f.forEach(a=>t.forEach(b=>{const x=l.find(x=>mEnd(a,x.o,x.o)&&mEnd(b,x.d,x.d));o.push({n:pn(a)+' \u2192 '+pn(b),x:x})}));
  return'<div class="pline">'+o.sort((a,b)=>(a.x?fam(a.x):9e9)-(b.x?fam(b.x):9e9)).map(e=>'<div><span>'+esc(e.n)+'</span><span>'+(e.x?'<b>'+fmt(val(e.x))+'</b> <span class="muted">'+fd(e.x.dep)+(agT(e.x)?' \u00b7 '+agT(e.x):'')+'</span>':'<span class="muted">no fares found</span>')+'</span></div>').join('')+'</div>'}
 function sresHtml(){return withPax(sresIn)}
 function sresIn(){const q=SQ,l=searchRows(q),w={from:q.from,to:q.to};
- const only=q.st.join()==='ss'&&!!(q.dt&&q.dt.dep);let h='<div class="panel sres"><div class="row"><b>\uD83D\uDD0E '+esc(place(q.from))+' \u2192 '+esc(place(q.to))+'</b><button class="btn sm ghost" data-act="sbclose" aria-label="Close">\u2715</button></div>'
- +'<div class="small" style="margin-top:2px">\uD83D\uDC65 '+esc(paxTxt(SP))+'</div><div class="small" style="margin-top:2px">\uD83D\uDCC5 '+dTxt(q.dt)+'</div>'+(only?'':'<div class="muted small" style="margin-top:4px">'+(q.status?esc(q.status)+(q.busy&&l.length?' Until then you see saved prices from the '+gst(lastScan()||D.generated)+' scan.':''):(l.length?l.length+' trips '+(q.live?'from a search just now':'from the '+gst(lastScan()||D.generated)+' scan')+', newest prices first. \u201cSeen\u201d is the day a traveller last found that price'+(D.live?'; <b>LIVE</b> = checked on Google right now':'')+'.':q.dt&&q.dt.ow?(q.owl&&q.owl.length?q.owl.length+' one-way prices from a search just now, cheapest first.':'One-way prices come from a live search.'):q.dt?'No saved Aviasales prices for these dates.':'Not in today\'s scans.'))+'</div>'
+ let h='<div class="panel sres"><div class="row"><b>\uD83D\uDD0E '+esc(place(q.from))+' \u2192 '+esc(place(q.to))+'</b><button class="btn sm ghost" data-act="sbclose" aria-label="Close">\u2715</button></div>'
+ +'<div class="small" style="margin-top:2px">\uD83D\uDC65 '+esc(paxTxt(SP))+'</div><div class="small" style="margin-top:2px">\uD83D\uDCC5 '+dTxt(q.dt)+'</div>'+('<div class="muted small" style="margin-top:4px">'+(q.status?esc(q.status)+(q.busy&&l.length?' Until then you see saved prices from the '+gst(lastScan()||D.generated)+' scan.':''):(l.length?l.length+' trips '+(q.live?'from a search just now':'from the '+gst(lastScan()||D.generated)+' scan')+', newest prices first. \u201cSeen\u201d is the day a traveller last found that price'+(D.live?'; <b>LIVE</b> = checked on Google right now':'')+'.':q.dt&&q.dt.ow?(q.owl&&q.owl.length?q.owl.length+' one-way prices from a search just now, cheapest first.':'One-way prices come from a live search.'):q.dt?'No saved Aviasales prices for these dates.':'Not in today\'s scans.'))+'</div>'
  +'<div class="inl">'+(canLive()?'<button class="btn sm'+(l.length?'':' pri')+'" data-act="sblive"'+(q.busy?' disabled':'')+'>'+(q.busy?'\u23F3 Searching\u2026':'\u27F3 Live search (1\u20133 min)')+'</button>':'<span class="muted small">Connect GitHub in \u2699\ufe0f Settings for live searches of any route.</span>')+'</div>')
  +'<div class="qt" role="tablist">'+SITES.filter(t=>has(q,t[0])).map(t=>'<button role="tab" data-act="qt" data-k="'+t[0]+'" aria-selected="'+(QT===t[0])+'"'+(QT===t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div>';
- if(QT==='gg')h+=ggHtml(q,l);else if(QT==='ss')h+=ssHtml(q,l);
+ if(QT==='gg')h+=ggHtml(q,l);
  else if(q.dt&&q.dt.ow)h+=owHtml(q);
  else h+=l.length?pairLine(q,l)+card({b:l[0],l:l,tr:null},w,-1):'<div class="muted small">'+(q.dt?q.busy?'Looking for prices on these dates\u2026':'Aviasales only knows prices that travellers found lately. '+(has(q,'gg')?'Open the <b>Google Flights</b> tab':'Search again with <b>Google Flights</b> ticked')+' for these dates'+(q.dt.fx?'':', or choose <b>\u00b1 3 days</b>')+'.':'No fares here yet: tap <b>Live search</b>.')+'</div>';
  return h+'</div>'}
 function renderSres(){const el=$('#sres');if(el){el.innerHTML=SQ?sresHtml():'';fillCals()}}
 const LIVE={};
 /* Search asks where to look; the ticks are remembered. Google is the only one that uses up monthly searches */
-const SITES=[['av','Aviasales'],['gg','Google Flights'],['ss','Skyscanner']];let ST=LS.get('fft-sites',['av','gg','ss']);
-function askSites(){if(!pkPairs('sf','st'))return;const d=sdNow(),one=d&&d.dep&&!d.fx,g=gLeft(),w={av:'Prices travellers found lately. Free.',gg:'Live prices. Uses '+(one?'1':'up to '+D.google_per)+(g?' of your '+g.left+' searches left.':' of your monthly searches.'),ss:'Opens its own site with everything filled in. It gives no prices to apps.'};
+const SITES=[['av','Aviasales'],['gg','Google Flights']];let ST=LS.get('fft-sites',['av','gg']).filter(k=>k!=='ss');if(!ST.length)ST=['av','gg'];if(QT==='ss')QT='av';
+/* Skyscanner has its own button: it opens its site with the route, dates and people of the search box. A city code opens its main airport */
+const MAINA={LON:'LHR',PAR:'CDG',ROM:'FCO',MIL:'MXP',TYO:'NRT',OSA:'KIX',BUH:'OTP',NYC:'JFK',WAS:'IAD',CHI:'ORD',ORL:'MCO',YTO:'YYZ',YMQ:'YUL',SAO:'GRU',RIO:'GIG'},skyU=x=>{const o=MAINA[x.o]||x.o,d=MAINA[x.d]||x.d;return withPax(()=>x.ret?sky({o:o,d:d,dep:x.dep,ret:x.ret}):skyow(o,d,x.dep))};
+function goSky(){if(!pkPairs('sf','st'))return;const d=sdNow();if(!d||!d.dep){SDO=true;dateDraw();toast('Choose your dates first');const b=$('#dtb');if(b)b.scrollIntoView({behavior:'smooth',block:'center'});return}
+ const l=asked({from:PK.sf.join(','),to:PK.st.join(','),dt:d}),nm=x=>isRU(x)?'Trip.com':'Skyscanner';if(l.length===1){const a=document.createElement('a');a.href=skyU(l[0]);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();return}
+ $('#sheet').innerHTML='<div class="shb" role="dialog" aria-modal="true" aria-label="Skyscanner"><div class="row"><b>Skyscanner: which airports?</b><button class="btn sm ghost" data-act="vclose" aria-label="Close">\u2715</button></div><div class="muted small">'+dTxt(d)+' \u00b7 '+esc(paxTxt(SP))+', already filled in.</div>'+l.map(x=>'<a class="gr" style="padding:15px 2px;font-size:15px" target="_blank" rel="noopener" href="'+esc(skyU(x))+'"><b>'+esc(pn(x.o))+' '+(x.ret?'\u21C4':'\u2192')+' '+esc(pn(x.d))+'</b><b class="go">'+nm(x)+' \u2197</b></a>').join('')+'</div>';$('#sheet').className='on'}
+function askSites(){if(!pkPairs('sf','st'))return;const d=sdNow(),g=gLeft(),w={av:'Prices travellers found lately. Free.',gg:'Live prices.'+(g?' '+g.left+' searches left this month.':'')};
  $('#sheet').innerHTML='<div class="shb" role="dialog" aria-modal="true" aria-label="Where to search"><div class="row"><b>Where to search?</b><button class="btn sm ghost" data-act="vclose" aria-label="Close">\u2715</button></div><div class="muted small">'+esc(place(PK.sf.join(',')))+' \u2192 '+esc(place(PK.st.join(',')))+' \u00b7 '+dTxt(d)+' \u00b7 '+esc(paxTxt(SP))+'</div>'
  +SITES.map(t=>'<label class="stk"><input type="checkbox" data-site="'+t[0]+'"'+(ST.indexOf(t[0])>=0?' checked':'')+'><span><b>'+t[1]+'</b><br><span class="muted small">'+w[t[0]]+'</span></span></label>').join('')+'<button class="btn pri stg" data-act="sbrun">Search</button></div>';
  $('#sheet').className='on'}
@@ -2362,7 +2365,7 @@ const has=(q,k)=>q.st.indexOf(k)>=0;
 function doSearch(){const p=pkPairs('sf','st');if(!p)return;
  SQ={from:PK.sf.join(','),to:PK.st.join(','),dt:sdNow(),st:ST.slice()};OPEN.add('c:w:'+SQ.from+SQ.to);
  /* saved prices show at once while a live search runs; the same search within 30 minutes reuses its result */
- const lk=SQ.from+'>'+SQ.to+'>'+sig(SP)+'>'+dKey(SQ.dt),old=LIVE[lk+'>g']||(has(SQ,'gg')?null:LIVE[lk+'>']);if(old&&Date.now()-old.t<18e5){mergeCustom(old.res);Object.assign(SQ,old.r)}renderSres();if(!SQ.live&&canLive()&&(has(SQ,'av')||has(SQ,'gg')||!(SQ.dt&&SQ.dt.dep)))liveSearch();
+ const lk=SQ.from+'>'+SQ.to+'>'+sig(SP)+'>'+dKey(SQ.dt),old=LIVE[lk+'>g']||(has(SQ,'gg')?null:LIVE[lk+'>']);if(old&&Date.now()-old.t<18e5){mergeCustom(old.res);Object.assign(SQ,old.r)}renderSres();if(!SQ.live&&canLive())liveSearch();
  const el=$('#sres');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function mergeCustom(res){Object.assign(D.dests,res.dests);D.cal=res.dates?Object.assign({},res.cal,D.cal):Object.assign(D.cal||{},res.cal);CUST=CUST.filter(x=>!res.dests[x.k]).concat(res.offers.map(a=>Object.assign(mapO(a),{ps:res.pax||SIG0})))}
 async function liveSearch(){const q=SQ;if(!q||q.busy)return;const noG=!has(q,'gg'),px=[SP.a].concat(SP.c).join('-'),ps=sig(SP);q.busy=true;q.status='Live search started, 1\u20133 minutes.';renderSres();
@@ -2569,7 +2572,7 @@ function act(a,ds,el){const r=R();if(/^h(kind|fri|area|more|run|add|rm|tgt|bud|b
  case'pxo':PXO=!PXO;$('#paxb').innerHTML=paxBox();break;
  case'px':{const o=clone(SP),n=+ds.n;if(ds.k==='a')SP.a+=n;else if(n>0)SP.c.push(U0.c[0]||8);else SP.c.pop();if(SP.a<1||FREE()<0||!paxSet())SP=o;break}
  case'sdo':SDO=!SDO;dateDraw();break;case'sdw':OW=ds.n==='1';LS.set('fft-ow',OW);dateDraw();break;case'sdf':if(SD){SD.fx=+ds.n;LS.set('fft-dates',SD);dateDraw()}break;case'sdx':SD=null;LS.set('fft-dates',null);SDO=false;dateDraw();break;
- case'sbgo':PXO=false;SDO=false;dateDraw();$('#paxb').innerHTML=paxBox();askSites();break;case'sbrun':runSites();break;case'sblive':liveSearch();break;case'sbclose':SQ=null;renderSres();break;
+ case'sbgo':PXO=false;SDO=false;dateDraw();$('#paxb').innerHTML=paxBox();askSites();break;case'sbrun':runSites();break;case'sky':goSky();break;case'sblive':liveSearch();break;case'sbclose':SQ=null;renderSres();break;
 case'addwq':{let n=0;ds.f.split(',').forEach(f=>ds.t.split(',').forEach(t=>{if(!S.watch.some(x=>x.from===f&&x.to===t)){S.watch.push({from:f,to:t});n++}}));if(n){touch();renderList();renderSres();toast('Added to watchlist \u2b50 Tap Save so the daily scans include it.',5000)}break}
  case'nosug':{const v=LS.get('fft-nosug',{});v[ds.k]=Date.now()+30*864e5;LS.set('fft-nosug',v);renderList();break}
  case'truecost':S.true_cost=!S.true_cost;touch();if(TAB==='deals')renderDeals();else render();break;
@@ -3443,6 +3446,10 @@ def resolve_codes(v):
     return (["UAE"] + [c for c in out if c not in UAE_CODES and c != "UAE"] if "UAE" in out else out)[:MAX_SIDE]
 
 
+# main airport of a city code, for sites that only know airports
+CITY_MAIN = dict(x.split(":") for x in "LON:LHR PAR:CDG ROM:FCO MIL:MXP TYO:NRT OSA:KIX BUH:OTP NYC:JFK WAS:IAD CHI:ORD ORL:MCO YTO:YYZ YMQ:YUL SAO:GRU RIO:GIG".split())
+
+
 def one_way_fares(legs, when):
     """Cheapest one-way fare per day, airports and airline, on (or near) the chosen date; same seller and wait rules as trips."""
     today, best = today_gst(), {}
@@ -3569,12 +3576,14 @@ def custom_search(frm, to, demo=False, log=print, secrets=None, pax="", dates=""
                 ports[q][a] += 1
         singles = one_way_fares([g for g, _, _ in legs], when)
         offers = []
+    for o in offers:  # Google wants airports, not city codes such as LON: those that sell this route
+        for q, a in ((o["origin_query"], o["origin"]), (o["dest_query"], o["dest"])):
+            ports.setdefault(q, {}).setdefault(a, 0)
+            ports[q][a] += 1
+    if one_way:
+        pass
     elif when:  # only trips on (or near) the chosen dates, of any length
         fits = lambda o: abs((o["dep"] - when[0]).days) <= when[2] and abs((o["ret"] - when[1]).days) <= when[2]
-        for o in offers:  # Google wants airports, not city codes such as LON: those that sell this route
-            for q, a in ((o["origin_query"], o["origin"]), (o["dest_query"], o["dest"])):
-                ports.setdefault(q, {}).setdefault(a, 0)
-                ports[q][a] += 1
         n = (when[1] - when[0]).days
         offers = [o for o in offers + build_pairs(legs, (max(1, n - 2 * when[2]), n + 2 * when[2])) if fits(o)]
     else:
@@ -3586,19 +3595,20 @@ def custom_search(frm, to, demo=False, log=print, secrets=None, pax="", dates=""
     google, note = [], ""
     if key and google_ok and not demo:  # Google Flights' own results for the best dates, one search each
         if one_way and not when[0]:
-            google, note = google_results(singles, key, pax, log)
-        elif when:  # one search for exactly these dates from all chosen airports, then the best nearby dates
+            pick = singles
+        else:
+            pick = [o for o in wide if matches_rules(o, ignore_weekday=True)] or wide
+        best = min(pick, key=lambda o: (not is_fresh(o), o["family_est"]), default=None)
+        day = when if when and when[0] else (best["dep"], best["ret"]) if best else None
+        if day:  # one search: the chosen dates, or the cheapest ones found, from all chosen airports
             def codes(side):
                 out = []
                 for c in side:
                     got = ports.get(c, {})
-                    out += CONFIG["uae_airports"] if c == "UAE" else sorted(got, key=lambda a: -got[a])[:3] or [c]
+                    out += CONFIG["uae_airports"] if c == "UAE" else sorted(got, key=lambda a: -got[a])[:3] or [CITY_MAIN.get(c, c)]
                 return ",".join(dict.fromkeys(out))
-            near = [o for o in singles or wide if (o["dep"], o["ret"]) != when[:2]]
-            ask = {"origin": codes(frms), "dest": codes(tos), "dep": when[0], "ret": when[1], "family_est": 0, "any": True}
-            google, note = google_results(near, key, pax, log, first=ask)
-        else:
-            google, note = google_results([o for o in wide if matches_rules(o, ignore_weekday=True)] or wide, key, pax, log)
+            google, note = google_results([], key, pax, log, first={
+                "origin": codes(frms), "dest": codes(tos), "dep": day[0], "ret": day[1], "family_est": 0, "any": True})
     res = compact_results(wide, demo=demo)
     res["cal"] = build_calendar(wide)
     ren = {k: "q:" + k for k in res["dests"]}
