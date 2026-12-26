@@ -2,7 +2,10 @@
 import datetime as dt
 import json
 import os
+import sys
+import types
 import unittest
+from unittest import mock
 
 import flight_tracker as ft
 import gold_tracker as g
@@ -60,7 +63,7 @@ class Gold(unittest.TestCase):
         t = {"targets": {"22": {"below": 400, "above": 410}}, "move": {"first": 0}}
         self.assertEqual(self.step(at(26, 9), 405, **t), [])
         self.assertEqual(self.step(at(26, 10), 400, **t), ["gold-22-below"])
-        self.assertNotIn("silent", self.sent[0])
+        self.assertTrue(self.sent[0]["sound"])
         self.assertEqual(self.step(at(26, 11), 399, **t), [])
         self.assertEqual(self.step(at(26, 12), 401, **t), [])
         self.assertEqual(self.step(at(26, 13), 399, **t), ["gold-22-below"])
@@ -81,6 +84,7 @@ class Gold(unittest.TestCase):
         self.assertEqual(self.step(at(26, 12), 400.5), [])
         self.assertEqual(self.step(at(26, 14), 400), ["gold-move"])
         self.assertIn("fell 10.00", self.sent[0]["title"])
+        self.assertNotIn("sound", self.sent[0])
         self.assertEqual(self.step(at(26, 15), 396), [])
         self.assertEqual(self.step(at(26, 16), 395), ["gold-move"])   # 5 more
         self.assertEqual(self.step(at(26, 18), 400), ["gold-move"])   # 5 back up
@@ -98,12 +102,20 @@ class Gold(unittest.TestCase):
         self.step(at(25, 9), 405, **m)
         self.assertEqual(self.step(at(26, 8, 3), 405, **m), [])
         self.assertEqual(self.step(at(26, 8, 13), 403, **m), ["gold-morning"])
-        self.assertTrue(self.sent[0]["silent"])
+        self.assertNotIn("sound", self.sent[0])
         self.assertIn("\u25bc 2.00", self.sent[0]["title"])
         self.assertEqual(self.step(at(26, 9, 3), 402, **m), [])
         self.assertEqual(self.step(at(27, 8, 3), 402, **m), [])
         self.assertEqual(self.step(at(27, 9, 3), 402, **m), ["gold-morning"])
         self.assertIn("no change", self.sent[0]["title"])
+
+    def test_only_targets_make_a_sound(self):
+        got, mod = [], types.ModuleType("pywebpush")
+        mod.webpush, mod.WebPushException = lambda data, **k: got.append(json.loads(data)), OSError
+        with mock.patch.dict(sys.modules, pywebpush=mod):
+            ft.send_webpush({"push": {"subs": [{"endpoint": "a"}]}}, {"VAPID_PRIVATE_KEY": "k"},
+                            [{"title": "summary"}, {"title": "target", "sound": True}], log=lambda *a: None)
+        self.assertEqual(got, [{"title": "summary", "silent": True}, {"title": "target", "silent": False}])
 
     def test_recipients(self):
         travel = {"vapid_public": "K" * 80, "subs": [{"endpoint": "a"}, {"endpoint": "b"}]}

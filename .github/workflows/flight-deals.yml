@@ -9,7 +9,6 @@ on:
     - cron: "57 11 * * *"   # ~16:00 GST
     - cron: "57 15 * * *"   # ~20:00 GST
     - cron: "57 18 * * *"   # ~23:00 GST
-    - cron: "15 19 * * *"   # 23:15 GST daily email
   workflow_dispatch:         # dashboard "Scan now" / "Send test push", or Actions -> Run workflow
     inputs:
       mode:
@@ -67,13 +66,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           REPORT_URL: ${{ vars.REPORT_URL || 'https://aviral-mega.github.io/flight-deals/' }}
           MODE: ${{ github.event.inputs.mode || 'scan' }}
-          SCHEDULE: ${{ github.event.schedule }}
           FROM_CODE: ${{ github.event.inputs.from }}
           TO_CODE: ${{ github.event.inputs.to }}
         run: |
-          if [ "$SCHEDULE" = "15 19 * * *" ]; then MODE=email-auto; fi
           case "$MODE" in
-            email-auto) python flight_tracker.py --email ;;
             email)      python flight_tracker.py --email --force ;;
             test)       python flight_tracker.py --notify-test ;;
             full)       python flight_tracker.py --full --report docs/index.html --csv docs/deals.csv ;;

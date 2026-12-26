@@ -33,7 +33,7 @@ Rules it applies (all editable in the dashboard):
    * A nonstop fare is chosen when it costs at most 10% more. The same fare is not pushed again for 7 days unless it gets 3%+ cheaper.
    * Places with a hard visa or a high visa fee are never pushed unless you add them to your priority routes.
    * With a SerpApi key, the fare is first confirmed live on Google Flights; without one, the alert is an estimate.
-7. **One email at 23:15** with the day's best prices (Watchlist / Section 1 / Section 2), new drops highlighted, and an **Open Live Dashboard** button.
+7. **Daily email: switched off** (Actions → Flight deals → mode `email` still sends one by hand), with the day's best prices (Watchlist / Section 1 / Section 2), new drops highlighted, and an **Open Live Dashboard** button.
 
 **Extras in the dashboard:**
 * **🔎 Search bar** (top of Deals): **From** and **To** work the same way. Type a country, city or code and tick up to 6 airports a side (12 routes a search):
@@ -107,7 +107,7 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 
 - `gold_tracker.py` (workflow `gold.yml` from 07:03 to 23:43 UAE time; GitHub often starts runs 40 to 90 minutes late, so each one checks every 10 minutes for 50 minutes) saves the price per gram of 22K and 24K gold to `docs/gold/data.json`.
 - **Source:** the retail rate of the Dubai Jewellery Group (dubaicityofgold.com), the rate Malabar Gold & Diamonds showed for Abu Dhabi when this was built. Malabar's own page refuses automated readers. Khaleej Times is the backup, and must confirm any jump of over 8%.
-- **Silent push** each morning (08:00 to 09:00) with the change since yesterday. **Push with sound** when a price reaches a target, and when 22K moves AED 10 within 24 hours, then for every further AED 5. Change these on the Gold page (`docs/gold/settings.json`). No pushes from 00:00 to 07:00.
+- **Silent push** each morning (08:00 to 09:00) with the change since yesterday. **Push with sound** when a price reaches a target, and a silent one when 22K moves AED 10 within 24 hours, then for every further AED 5. Change these on the Gold page (`docs/gold/settings.json`). No pushes from 00:00 to 07:00. Only target prices (gold, and flights at or under the alert price) make a sound: `send_webpush` sends everything without `"sound": True` silently.
 - **Gold app with its own icon:** iPhones always show a web app's own icon on its pushes, so `docs/gold/` can be added to the Home Screen as a separate app (steps on the Gold page). A phone that has it gets gold pushes there instead of in the main app (Aviral One) (`subs` in `docs/gold/settings.json`). Tapping a push offers Malabar's price page.
 - **Home Screen / Lock Screen price:** `docs/gold/widget.js` runs in the free app Scriptable; the steps are in `docs/gold/setup.html`. Medium size shows gold and the best deals from `docs/deals.json` (written by each flight scan) side by side; small takes turns. The script updates itself from `docs/gold/widget.js` on `main`. It reads the official rate itself at each refresh; a tap offers Malabar's page with Abu Dhabi filled in (on the phone only). `Gold.scriptable` is the same script, ready to import: rebuild it after changing `widget.js` (a test checks this).
 - Actions → *Gold price* → mode `test` sends one silent and one normal push. Tests: `python3 -m unittest test_gold`.
@@ -144,7 +144,7 @@ Everything runs on **GitHub** for free: Actions does the scans, Pages hosts the 
    3. **Send test push**. It arrives in about 1 minute.
 10. Optional: **Actions → Flight deals → Run workflow → mode `email`** sends today's email now, to check it works.
 
-**Schedule (UAE time):** scans at 08:00, 12:00, 16:00, 20:00 and 23:00, email at 23:15. GitHub can start a few minutes late; if the 23:00 scan is late, it sends the email itself when it finishes. To change the times, edit the `cron` lines in `.github/workflows/flight-deals.yml` (in UTC, so GST minus 4 h) and `scan_times_gst` in the script.
+**Schedule (UAE time):** scans at 08:00, 12:00, 16:00, 20:00 and 23:00. The daily email is switched off. GitHub can start a few minutes late. To change the times, edit the `cron` lines in `.github/workflows/flight-deals.yml` (in UTC, so GST minus 4 h) and `scan_times_gst` in the script.
 
 **Free-tier use:** about 20 Actions minutes a day (unlimited on public repos; private repos get 2,000 a month), about 9,000 Travelpayouts calls a day (limit 600 a minute, no daily cap), at most 7 SerpApi checks a day (≈210 of the free 250 a month), and 1 email a day (Resend allows 100 a day). Run **mode `full`** from Actions to force a 10-month scan.
 

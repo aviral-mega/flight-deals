@@ -1223,7 +1223,8 @@ def watch_label(w):
 
 # ---- iPhone Web Push (free, no app: dashboard added to the Home Screen, iOS 16.4+) ----
 def send_webpush(settings, secrets, items, log=print, state_path=None, settings_path=None):
-    """items: [{"title", "body", "url", "tag"}]. Returns number of notifications delivered."""
+    """items: [{"title", "body", "url", "tag"}]. Returns number of notifications delivered.
+    Every push is silent, except items with "sound": a flight or gold price that reached its target."""
     priv = (secrets.get("VAPID_PRIVATE_KEY") or "").strip()
     subs = ((settings or {}).get("push") or {}).get("subs") or []
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
@@ -1247,7 +1248,7 @@ def send_webpush(settings, secrets, items, log=print, state_path=None, settings_
         subject = "https://" + urllib.parse.urlsplit(subject).netloc  # VAPID wants the bare origin
     sent, dead = 0, set()
     for it in items:
-        payload = json.dumps(it)[:3500]
+        payload = json.dumps(dict({k: v for k, v in it.items() if k != "sound"}, silent=not it.get("sound")))[:3500]
         for sub in subs:
             if sub["endpoint"] in dead:
                 continue
@@ -1292,7 +1293,7 @@ def push_item(o, reason, url):
                 WEEKDAYS[o["weekday"]], o["dep"].strftime("%d %b"), WEEKDAYS[o["ret"].weekday()],
                 o["ret"].strftime("%d %b %y"), o["days"], ("all %d of you: %s" % (CONFIG["adults"] + n_children(), money(effective_price(o)))) if o.get("two") else
                 "total %d pax" % (CONFIG["adults"] + n_children()), extra, reason),
-            "url": url or link_google(o), "tag": dest_key(o)}
+            "url": url or link_google(o), "tag": dest_key(o), "sound": not o.get("two")}
 
 
 # ---- Daily HTML email (Resend or Gmail SMTP) ----
@@ -2326,12 +2327,12 @@ function schoolPanel(){return'<h2>\uD83C\uDF92 School holidays</h2><div class="p
  +S.school.map((h,i)=>'<div class="inl"><input type="text" data-act="schn" data-i="'+i+'" value="'+esc(h.name)+'" style="max-width:140px"><input type="date" data-act="schf" data-i="'+i+'" value="'+esc(h.from)+'" style="max-width:150px"><input type="date" data-act="scht" data-i="'+i+'" value="'+esc(h.to)+'" style="max-width:150px"><button class="btn sm danger" data-act="schrm" data-i="'+i+'">\u2715</button></div>').join('')
  +'<div class="inl"><button class="btn sm" data-act="schadd">+ Add a break</button><button class="btn sm ghost" data-act="schreset">Reset to UAE 2026\u201327</button></div></div>'}
 function pushPanel(){const P=S.push,sup=!!SWREG&&'PushManager'in window&&'Notification'in window,mine=LS.get('fft-mysub',''),on=!!mine&&P.subs.some(x=>x.endpoint===mine),priv=LS.get('fft-vapid-priv',''),gh=GH.repo&&GH.token;
- let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> when a round trip for '+PAX+' is '+fmt(S.alert_max)+' or less, nonstop or 1 short stop: your \u2b50 priority routes'+(S.alert_super!==false?' and \uD83D\uDD25 super deals to easy-visa places':'')+'. Hotels follow your targets on the Hotels tab.'+(S.daily_push!==false?' Plus one \u2600\ufe0f summary each morning with the best flights and hotels.':'')+'</div>';
+ let h='<h2>\uD83D\uDD14 Notifications</h2><div class="panel"><div class="small">Instant push to this device during the '+(D.schedule||[]).join(' / ')+' GST scans, <b>only</b> when a round trip for '+PAX+' is '+fmt(S.alert_max)+' or less, nonstop or 1 short stop: your \u2b50 priority routes'+(S.alert_super!==false?' and \uD83D\uDD25 super deals to easy-visa places':'')+'. Hotels follow your targets on the Hotels tab. <b>Only a flight or gold price that reaches your target makes a sound</b>; everything else arrives silently.'+(S.daily_push!==false?' Plus one \u2600\ufe0f summary each morning with the best flights and hotels.':'')+'</div>';
  if(!sup){h+='<div class="note" style="margin:10px 0 0">'+(IOS&&!STANDALONE?'<b>iPhone:</b> open this page in <b>Safari</b> \u2192 Share \u2192 <b>Add to Home Screen</b>. Then open <b>Aviral One</b> from the Home Screen and come back here (iOS 16.4+).':(location.protocol!=='https:'?'Push needs the GitHub Pages (https) link of this dashboard.':'This browser does not support Web Push.'))+'</div></div>';return h}
  h+='<table style="margin-top:8px"><tr><td>This device</td><td class="n">'+(on?'<span class="ok">\u2713 on</span>':'<span class="muted">off</span>')+'</td></tr>'
  +'<tr><td>Devices signed up</td><td class="n">'+P.subs.length+'</td></tr>'
  +'<tr><td>Server key (GitHub secret)</td><td class="n">'+(D.push_server?'<span class="ok">\u2713 set</span>':'<span class="no">\u2717 not set</span>')+'</td></tr>'
- +'<tr><td>Daily email '+esc(D.email_time||'')+' GST</td><td class="n">'+(D.email_on?'<span class="ok">\u2713 on</span>'+(D.last_email?' <span class="muted small">last '+esc(D.last_email)+'</span>':''):'<span class="no">\u2717 not set</span>')+'</td></tr></table>';
+ +(D.email_on?'<tr><td>Daily email '+esc(D.email_time||'')+' GST</td><td class="n">'+(D.email_on?'<span class="ok">\u2713 on</span>'+(D.last_email?' <span class="muted small">last '+esc(D.last_email)+'</span>':''):'<span class="no">\u2717 not set</span>')+'</td></tr>':'')+'</table>';
  if(!gh&&GP&&GP.vapid_public)return h+'</table>'+guestPanel(mine)+'</div>';
  if(!gh)h+='<div class="note" style="margin:10px 0 0">First connect GitHub below'+(STANDALONE?' (the Home Screen app has its own storage: enter the repo and token again here)':'')+', so the cloud scan knows about this device.</div>';
  if(!P.vapid_public)h+='<div class="inl"><button class="btn pri" data-act="vkeys">1. Create push keys (one time)</button></div>';
@@ -3454,7 +3455,7 @@ def run(args, ctx=None):
     if args.notify_test:
         url = secrets.get("REPORT_URL") or "./"
         n = send_webpush(settings, secrets, [{"title": "\u2708\ufe0f Flight Deals test", "url": url, "tag": "test",
-                                              "body": "Push works! Deals and budget hits will appear like this."}],
+                                              "body": "Push works! Silent, like the summaries. Only a price that reaches your target makes a sound."}],
                          log=log, settings_path=P["settings"])
         ok = notify("Flight tracker test", ["If you can read this, alerts work."], secrets, click=url, log=log) \
             if (secrets.get("NTFY_TOPIC") or secrets.get("TELEGRAM_BOT_TOKEN")) else False
@@ -3614,10 +3615,6 @@ def run(args, ctx=None):
         fx_inr(state, log)
         record_history(state, by_dest, alerts, len(offers), len(main), errors)
         state["last_run"] = dt.datetime.now().isoformat(timespec="seconds")
-        # The 23:00 scan ran late? Send the daily email now instead of the 23:15 job.
-        if not args.no_notify and email_due(state) and email_ready(secrets):
-            log("\nDaily email (sent after the late scan):")
-            do_email(state, settings, secrets, log=log)
         save_json(state, P["state"])
         save_json(results, P["results"], indent=None)
     build_dashboard(results, state, settings, P["report"])

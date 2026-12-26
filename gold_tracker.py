@@ -5,7 +5,7 @@ Gold & Diamonds use in Abu Dhabi too (workflow gold.yml). Malabar's own page ref
 Saves docs/gold/data.json (read by the app and the Home Screen widget) and pushes to every signed-up phone:
   * one silent summary each morning,
   * an alert with sound when a price reaches a target from docs/gold/settings.json (edited in the app),
-  * an alert with sound when 22K moves a lot within 24 hours, and again when it keeps moving.
+  * a silent alert when 22K moves a lot within 24 hours, and again when it keeps moving.
 """
 import argparse
 import datetime as dt
@@ -145,7 +145,7 @@ def target_items(data, settings, url):
                 word = "dropped to" if side == "below" else "rose to"
                 out.append(({"title": "%s %sK gold %s %s" % (COIN, k, word, aed(p)),
                              "body": "Your target: %s %s. %s" % (side, aed(t), since_yesterday(data, k)),
-                             "url": url, "tag": "gold-" + key}, key, t))
+                             "url": url, "tag": "gold-" + key, "sound": True}, key, t))
     return out
 
 
@@ -202,7 +202,7 @@ def morning_item(data, url):
     return {"title": "%s Gold %sK %s%s" % (COIN, ks[0], aed(data["prices"][ks[0]]), "  " + c if c else ""),
             "body": "\n".join("%sK %s  %s" % (k, aed(data["prices"][k]), change(data["prices"][k], (data.get("prev") or {}).get(k)))
                               for k in ks[1:]).rstrip(),
-            "url": url, "tag": "gold-morning", "silent": True}
+            "url": url, "tag": "gold-morning"}
 
 
 def run(data, settings, prices, now, send, url, save=False):
@@ -250,7 +250,7 @@ def main():
 
     def send(items):
         for i in items:
-            print("  PUSH%s %s | %s" % (" (silent)" if i.get("silent") else "", i["title"], i["body"]))
+            print("  PUSH%s %s | %s" % ("" if i.get("sound") else " (silent)", i["title"], i["body"]))
         if args.no_notify:
             return 0
         n = ft.send_webpush(phones, secrets, items)
@@ -267,7 +267,7 @@ def main():
         if not data.get("prices"):
             sys.exit("No prices saved yet: run a normal check first.")
         quiet = dict(morning_item(data, url), tag="gold-test-1")
-        loud = {"title": COIN + " Gold alert test", "body": "A target alert arrives like this, with sound.", "url": url, "tag": "gold-test-2"}
+        loud = {"title": COIN + " Gold alert test", "body": "A target alert arrives like this, with sound.", "url": url, "tag": "gold-test-2", "sound": True}
         return 0 if send([quiet, loud]) else 1
     now = dt.datetime.now(ft.GST)
     try:
