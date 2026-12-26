@@ -3058,7 +3058,7 @@ def daily_summary(by_dest, settings, hotels, url=None):
             lines.append(icon + " " + " \u00b7 ".join("%s %s%s (%s)" % (n[:26].strip(), "~" if e else "", n0(p), day(d)) for p, n, d, _, e in L))
     if not lines or (not top and not ind and not prio and not best):
         return None
-    return {"title": "\u2600\ufe0f Today's best prices (%s)" % CONFIG["currency"], "body": "\n".join(lines),
+    return {"title": "\u2708\ufe0f Best flights and hotels today (%s)" % CONFIG["currency"], "body": "\n".join(lines),
             "url": url or "./", "tag": "daily"}
 
 
