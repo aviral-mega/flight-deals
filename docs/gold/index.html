@@ -40,7 +40,7 @@ dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width
 <header><a href="../" id="back">‹ Travel</a><h1>Gold · Abu Dhabi</h1><button class="btn" id="now">Check now</button></header>
 <div id="cards"></div>
 <p class="muted" id="when">Loading…</p>
-<a class="btn mal" href="scriptable:///run/Malabar">Malabar price for Abu Dhabi ↗</a>
+<a class="btn mal" href="scriptable:///run/Gold?open=malabar">Malabar price for Abu Dhabi ↗</a>
 <p class="muted" style="margin:6px 0 0">Opens in Scriptable with the form filled in. <a href="https://www.malabargoldanddiamonds.com/ae/goldprice" target="_blank" rel="noopener">Open the page without it</a></p>
 <div class="panel"><h2 id="ct"></h2><div id="plot"></div><details style="margin-top:8px"><summary>Daily prices</summary><div id="table"></div></details><details style="margin-top:8px"><summary>When the price changed</summary><div id="log"></div></details></div>
 <div class="panel"><h2>Alerts with sound</h2><p class="muted" style="margin:0 0 10px">AED per gram. Leave a box empty for no alert. All phones get the same alerts.</p>
@@ -52,14 +52,14 @@ dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width
 <div class="panel"><details id="wd"><summary>Set up Scriptable on this phone</summary>
 <p class="muted">For the price on the Home Screen, and for the Malabar button.</p>
 <ol><li>Install the free app <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a>.</li>
-<li>Open this page in Safari and download <a href="Gold.scriptable" download>Gold</a> and <a href="Malabar.scriptable" download>Malabar</a>.</li>
-<li>Open each file → <b>Share → Scriptable → Add to My Scripts</b>. Keep the names.</li>
+<li>Open this page in Safari and download <a href="Gold.scriptable" download>the Gold file</a>.</li>
+<li>Open the file → <b>Share → Scriptable → Add to My Scripts</b>. Keep the name <b>Gold</b>.</li>
 <li>Price on the Home Screen: hold an empty spot → <b>Edit → Add Widget → Scriptable</b> → small or medium. Then hold the widget → <b>Edit Widget</b> → Script: <b>Gold</b>. The Lock Screen works too.</li></ol>
 <button class="btn" id="copy" type="button">Files do not open? Copy the widget code</button>
 <p class="muted">iOS decides how often a widget refreshes, usually a few times an hour.</p></details></div>
 <p class="muted">Retail rate per gram before making charge and VAT, set by the <a href="https://dubaicityofgold.com/">Dubai Jewellery Group</a> and used by shops such as <a href="https://www.malabargoldanddiamonds.com/ae/goldprice">Malabar Gold &amp; Diamonds</a> in Abu Dhabi.</p>
 </div>
-<dialog id="ask"><div id="askp"></div><a class="btn mal" href="scriptable:///run/Malabar">Open Malabar page ↗</a><a class="muted" style="display:block;margin-top:12px" href="https://www.malabargoldanddiamonds.com/ae/goldprice" target="_blank" rel="noopener">Open it without Scriptable</a><button class="btn" id="askx">Close</button></dialog>
+<dialog id="ask"><div id="askp"></div><a class="btn mal" href="scriptable:///run/Gold?open=malabar">Open Malabar page ↗</a><a class="muted" style="display:block;margin-top:12px" href="https://www.malabargoldanddiamonds.com/ae/goldprice" target="_blank" rel="noopener">Open it without Scriptable</a><button class="btn" id="askx">Close</button></dialog>
 <div id="toast" role="status"></div>
 <script>
 const $=q=>document.querySelector(q),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
