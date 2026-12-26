@@ -1,6 +1,6 @@
 {
  "version": 3,
- "saved_at": "2026-12-26T12:51:27.259Z",
+ "saved_at": "2026-12-26T13:05:23.995Z",
  "alert_max": 2200,
  "alert_super": true,
  "daily_push": true,
@@ -22,6 +22,22 @@
      "auth": "CX3gxWO_MBaO_ZYDwD9-3Q"
     },
     "name": "iPhone"
+   },
+   {
+    "endpoint": "https://web.push.apple.com/QJM_F9RpESaGjVvZgMCXnUKix6nzquyXa9b3tw7xPc3Z-Wp0WsvM739_aubOsfOtZ4n-skAAf5uVvL9Tq1dEkyhQessMNukecrraD4qrkL1MwTMt068zpRGBaKvZT63hMN968T-BuCEVtLIpLP92tzFRPRhRfwSQ5_i6jkvrbh4",
+    "keys": {
+     "p256dh": "BKGOb_kfZHrvEsg7GUWXacVpLpWYm_CC-4lnxcoVZ9had4l9tRfNuvbhWokM0ufnAPA5kIaaPv0MVdMrj4Yv1xM",
+     "auth": "hOEZ1w4w2a70Ma-ee2cL6A"
+    },
+    "name": "iPhone"
+   },
+   {
+    "endpoint": "https://web.push.apple.com/QNfg3FLYhH-7x2Yhw35b3AIPl25TAD9RInN5RQ5K81TBdNHD51fSEwt65tGaAi34vuol67iAYRLGUIJRoofh5PyXwIaHddbHVq5F5J-ij1sippx1ow1yZMgBsau_YgeY15SwLG4QyxQort2hBseCiZ2lLO6R9Dx4wxpzgawMLCE",
+    "keys": {
+     "p256dh": "BIfVH9d1RbvHVVXoZgchnivn4w1lc0Ik2O5P7C2sOH3fjh9kBMziXjqWhblOExcWOaPRmoxE7FvIfYZbgs17m1U",
+     "auth": "x9FUsXYTszg1pZjU77KsEA"
+    },
+    "name": "iPhone 4"
    }
   ]
  },
