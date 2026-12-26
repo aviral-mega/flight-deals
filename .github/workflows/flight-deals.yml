@@ -60,6 +60,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Web Push library
+        if: github.event.inputs.mode != 'custom'   # a search from the app sends no push, so it starts faster
         run: pip install --quiet pywebpush
 
       - name: Scan / email / test
