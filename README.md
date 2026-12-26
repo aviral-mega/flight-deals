@@ -59,6 +59,10 @@ Rules it applies (all editable in the dashboard):
 * **📅 Price calendar** (open *More dates* on any card): the cheapest trip for each departure day, colour-coded green to red, with ⭐ Thu/Fri, 🎒 school breaks and a green ring when under budget. Swipe between months; tap a day to open Google Flights.
 * **🎒 School holidays only:** shows (and alerts) only trips inside your child's school breaks. The UAE 2026–27 calendar is preloaded; edit it in ⚙️ Settings.
 * **💼 True cost:** adds a checked bag each way on low-cost airlines (flydubai, Air Arabia, IndiGo…) and visa fees, so the cheapest fares compare fairly. Edit the visa fee per destination in 🎯 Budget.
+* **💼 Finance** (`docs/finance.js`): reads an Excel workbook from the owner's Google Drive (FDs, policies, cometis, shared accounts), shows what is due, and writes changes back to the same file.
+  * **No figures are in this repository or on the website.** They stay in Google Drive and on the phone. Never commit the workbook or an export of it.
+  * The link is a small Google Apps Script in the owner's own account (steps in Finance → Sync). It answers only to a secret key and also emails the reminders.
+  * Only the changed cells are written. If the same cell was changed in both places, the app asks which one to keep. Every change is listed on a `HISTORY` tab.
 
 `--full` forces the 10-month scan. `--quick` makes 1 call per route instead (≈200 calls, under a minute), but finds fewer dates.
 
