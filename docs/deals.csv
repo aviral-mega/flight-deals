@@ -392,10 +392,10 @@ intl,DXB,CMB,Colombo,Sri Lanka,2027-02-11,Thu,2027-02-16,5,3945,,1315,1,0,KU,voa
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-09,Tue,2027-02-16,7,3945,,1315,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,SHJ,SAW,Istanbul,Turkey,2027-01-07,Thu,2027-01-12,5,3954,,1318,0,0,PC,hard,Reported: e-visa only with a valid US / UK / Schengen / Irish visa or permit; otherwise a sticker visa from the UAE
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-08,Mon,2027-02-14,6,3954,,1318,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
-intl,DXB,CMB,Colombo,Sri Lanka,2027-02-14,Sun,2027-02-21,7,3957,,1319,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
-intl,DXB,CMB,Colombo,Sri Lanka,2027-02-11,Thu,2027-02-21,10,3957,,1319,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
-intl,DXB,CMB,Colombo,Sri Lanka,2027-02-16,Tue,2027-02-21,5,3957,,1319,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-12,Fri,2027-02-21,9,3957,,1319,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
+intl,DXB,CMB,Colombo,Sri Lanka,2027-02-11,Thu,2027-02-21,10,3957,,1319,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
+intl,DXB,CMB,Colombo,Sri Lanka,2027-02-14,Sun,2027-02-21,7,3957,,1319,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
+intl,DXB,CMB,Colombo,Sri Lanka,2027-02-16,Tue,2027-02-21,5,3957,,1319,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-13,Sat,2027-02-21,8,3957,,1319,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-09,Tue,2027-02-14,5,3966,,1322,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-23,Tue,2027-02-28,5,3966,,1322,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
@@ -469,8 +469,8 @@ india,DXB,BOM,Mumbai,India,2027-01-15,Fri,2027-01-22,7,4197,,1399,0,0,6E,home,Ho
 india,DXB,BOM,Mumbai,India,2027-01-13,Wed,2027-01-22,9,4197,,1399,0,0,6E,home,Home country
 india,DXB,BOM,Mumbai,India,2027-01-16,Sat,2027-01-22,6,4197,,1399,0,0,6E,home,Home country
 intl,DXB,CAI,Cairo,Egypt,2027-03-06,Sat,2027-03-13,7,4209,,1403,1,0,KU,check,e-visa / VoA rules for Indians vary; confirm
-intl,AUH,CMB,Colombo,Sri Lanka,2027-02-21,Sun,2027-02-28,7,4218,,1406,0,0,3L,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,SHJ,CMB,Colombo,Sri Lanka,2027-02-05,Fri,2027-02-14,9,4218,,1406,1,0,OV,voa,ETA required (often free for Indians); check eta.gov.lk
+intl,AUH,CMB,Colombo,Sri Lanka,2027-02-21,Sun,2027-02-28,7,4218,,1406,0,0,3L,voa,ETA required (often free for Indians); check eta.gov.lk
 from_in,DEL,SGN,Ho Chi Minh City,Vietnam,2027-01-25,Mon,2027-01-30,5,4218,,1406,1,0,6E,evisa,e-visa ~USD 25 pp (up to 90 days)
 india,DXB,GOI,Goa,India,2027-01-22,Fri,2027-01-28,6,4221,,1407,1,1,6E,home,Home country
 from_in,DEL,DMK,Bangkok,Thailand,2026-12-31,Thu,2027-01-08,8,4221,,1407,0,1,XJ,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
@@ -894,6 +894,7 @@ intl,AUH,MLE,Male,Maldives,2027-02-11,Thu,2027-02-18,7,5565,,1855,1,1,6E,free,Fr
 intl,AUH,MLE,Male,Maldives,2027-02-11,Thu,2027-02-19,8,5565,,1855,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,AUH,MLE,Male,Maldives,2027-02-12,Fri,2027-02-18,6,5565,,1855,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,AUH,MLE,Male,Maldives,2027-02-12,Fri,2027-02-19,7,5565,,1855,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
+from_in,DEL,ALA,Almaty,Kazakhstan,2027-01-03,Sun,2027-01-13,10,5574,,1858,0,0,KC,free,Visa-free up to 14 days per visit
 intl,DXB,BKK,Bangkok,Thailand,2027-01-03,Sun,2027-01-10,7,5598,,1866,1,1,BG,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,BKK,Bangkok,Thailand,2027-01-03,Sun,2027-01-13,10,5598,,1866,1,1,BG,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 india,DXB,TRV,Thiruvananthapuram,India,2026-12-31,Thu,2027-01-09,9,5607,,1869,1,1,AI,home,Home country
@@ -903,6 +904,7 @@ intl,DXB,ZNZ,Zanzibar,Tanzania,2027-03-01,Mon,2027-03-06,5,5619,,1873,0,1,FZ,evi
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-03-01,Mon,2027-03-10,9,5619,,1873,0,1,FZ,evisa,e-visa ~USD 50 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-02-27,Sat,2027-03-06,7,5619,,1873,0,1,FZ,evisa,e-visa ~USD 50 pp
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-01-17,Sun,2027-01-26,9,5619,,1873,0,0,FZ,evisa,e-visa ~USD 50 pp
+from_in,DEL,ALA,Almaty,Kazakhstan,2027-01-03,Sun,2027-01-12,9,5628,,1876,0,0,KC,free,Visa-free up to 14 days per visit
 intl,AUH,HKT,Phuket,Thailand,2027-01-05,Tue,2027-01-14,9,5631,,1877,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 intl,DXB,MLE,Male,Maldives,2027-01-19,Tue,2027-01-28,9,5631,,1877,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,DXB,MLE,Male,Maldives,2027-01-17,Sun,2027-01-22,5,5631,,1877,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
@@ -1206,6 +1208,7 @@ intl,AUH,SEZ,Mahe,Seychelles,2027-02-28,Sun,2027-03-07,7,6942,,2314,1,0,QR,free,
 intl,AUH,MLE,Male,Maldives,2027-04-08,Thu,2027-04-16,8,6951,,2317,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
 intl,DXB,SIN,Singapore,Singapore,2026-12-30,Wed,2027-01-06,7,6963,,2321,1,1,AI,evisa,"Visa needed before you travel (through an authorised visa agent), plus the free SG Arrival Card online within 3 days before landing"
 intl,AUH,MLE,Male,Maldives,2026-12-29,Tue,2027-01-08,10,6975,,2325,1,1,6E,free,Free 30-day visa on arrival (hotel booking + IMUGA form)
+intl,AUH,SIN,Singapore,Singapore,2027-01-07,Thu,2027-01-12,5,7041,,2347,1,1,GF,evisa,"Visa needed before you travel (through an authorised visa agent), plus the free SG Arrival Card online within 3 days before landing"
 intl,AUH,KTM,Kathmandu,Nepal,2026-12-27,Sun,2027-01-01,5,7053,,2351,0,0,3L,free,"No visa needed for Indian citizens; carry passports (or voter ID), and the UAE residence for the trip back"
 intl,DXB,NQZ,Astana,Kazakhstan,2026-12-30,Wed,2027-01-04,5,7062,,2354,0,0,FZ,free,Visa-free up to 14 days per visit
 intl,DXB,MNL,Manila,Philippines,2027-01-08,Fri,2027-01-15,7,7074,,2358,1,1,AI,check,Visa-free 14 days for Indians since 2025; confirm before booking
