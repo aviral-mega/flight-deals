@@ -4,6 +4,11 @@
    "date": "2026-12-26",
    "deal": false,
    "price": 1983
+  },
+  "from_in:SGN": {
+   "date": "2026-12-26",
+   "deal": true,
+   "price": 2598
   }
  },
  "alerts_log": [
@@ -22,6 +27,14 @@
    "reason": "under your AED 2,200 alert price",
    "ret": "2027-01-14",
    "t": "2026-12-26T04:15:56+00:00"
+  },
+  {
+   "dep": "2027-02-04",
+   "key": "from_in:SGN",
+   "price": 2598,
+   "reason": "DEAL: promo drop, 32% cheaper than the last scan (AED 3,843) \u00b7 under your AED 2,200 alert price for 2 adults",
+   "ret": "2027-02-13",
+   "t": "2026-12-26T08:32:42+00:00"
   }
  ],
  "best": {
@@ -44,9 +57,9 @@
    "seen": "2026-12-26"
   },
   "from_in:DPS": {
-   "dep": "2027-03-05",
-   "price": 5067,
-   "ret": "2027-03-12",
+   "dep": "2027-01-14",
+   "price": 4923,
+   "ret": "2027-01-19",
    "seen": "2026-12-26"
   },
   "from_in:HAN": {
@@ -92,9 +105,9 @@
    "seen": "2026-12-26"
   },
   "from_in:SGN": {
-   "dep": "2027-01-21",
-   "price": 3843,
-   "ret": "2027-01-30",
+   "dep": "2027-02-04",
+   "price": 2598,
+   "ret": "2027-02-13",
    "seen": "2026-12-26"
   },
   "from_in:SIN": {
@@ -248,9 +261,9 @@
    "seen": "2026-12-26"
   },
   "intl:GYD": {
-   "dep": "2027-01-07",
-   "price": 4506,
-   "ret": "2027-01-14",
+   "dep": "2027-01-11",
+   "price": 4518,
+   "ret": "2027-01-18",
    "seen": "2026-12-26"
   },
   "intl:HKT": {
@@ -345,8 +358,8 @@
   },
   "intl:NQZ": {
    "dep": "2026-12-30",
-   "price": 6489,
-   "ret": "2027-01-06",
+   "price": 7062,
+   "ret": "2027-01-04",
    "seen": "2026-12-26"
   },
   "intl:ROM": {
@@ -2775,29 +2788,27 @@
      "url2": null
     },
     "from_in:DPS": {
-     "airline": "6E",
+     "airline": "VJ",
      "city": "Bali",
-     "days": 7,
+     "days": 5,
      "deal": null,
-     "dep": "2027-03-05",
+     "dep": "2027-01-14",
      "dest": "DPS",
      "dest_query": "DPS",
-     "est": 5067,
+     "est": 4923,
      "group": "from_in",
-     "hol": [
-      "Id-ul-Fitr (approx.)"
-     ],
+     "hol": [],
      "live": false,
      "origin": "DEL",
      "origin_query": "DEL",
-     "pair": false,
-     "price": 5067,
-     "ret": "2027-03-12",
+     "pair": true,
+     "price": 4923,
+     "ret": "2027-01-19",
      "saver": false,
-     "stops": 0,
-     "t": "2026-12-25T20:55:15+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAzLTA1agcIARIDREVMcgcIARIDRFBTGh4SCjIwMjctMDMtMTJqBwgBEgNEUFNyBwgBEgNERUxAAUABQAJIAXABggELCP___________wGYAQE",
-     "url2": null
+     "stops": 1,
+     "t": "2026-12-26T08:32:40+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE0agcIARIDREVMcgcIARIDRFBTQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE5agcIARIDRFBTcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "from_in:HAN": {
      "airline": "VJ",
@@ -2987,26 +2998,24 @@
      "airline": "VJ",
      "city": "Ho Chi Minh City",
      "days": 9,
-     "deal": null,
-     "dep": "2027-01-21",
+     "deal": "DEAL: promo drop, 32% cheaper than the last scan (AED 3,843)",
+     "dep": "2027-02-04",
      "dest": "SGN",
      "dest_query": "SGN",
-     "est": 3843,
+     "est": 2598,
      "group": "from_in",
-     "hol": [
-      "Republic Day"
-     ],
+     "hol": [],
      "live": false,
      "origin": "DEL",
      "origin_query": "DEL",
      "pair": true,
-     "price": 3843,
-     "ret": "2027-01-30",
+     "price": 2598,
+     "ret": "2027-02-13",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-25T20:55:15+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTIxagcIARIDREVMcgcIARIDU0dOQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTMwagcIARIDU0dOcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2026-12-26T08:32:40+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTA0agcIARIDREVMcgcIARIDU0dOQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTEzagcIARIDU0dOcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "from_in:SIN": {
      "airline": "6E",
@@ -4160,7 +4169,8 @@
     "2026-12-25T20:02:21+00:00",
     "2026-12-25T20:55:15+00:00",
     "2026-12-26T04:15:55+00:00",
-    "2026-12-26T04:34:16+00:00"
+    "2026-12-26T04:34:16+00:00",
+    "2026-12-26T08:32:40+00:00"
    ]
   }
  },
@@ -4200,10 +4210,10 @@
   "from_in:DPS": [
    [
     "2026-12-26",
-    5067,
+    4923,
     null,
-    "2027-03-05",
-    "2027-03-12"
+    "2027-01-14",
+    "2027-01-19"
    ]
   ],
   "from_in:HAN": [
@@ -4281,10 +4291,10 @@
   "from_in:SGN": [
    [
     "2026-12-26",
-    3843,
+    2598,
     null,
-    "2027-01-21",
-    "2027-01-30"
+    "2027-02-04",
+    "2027-02-13"
    ]
   ],
   "from_in:SIN": [
@@ -5418,7 +5428,7 @@
  },
  "last_daily": "2026-12-26",
  "last_full": "2026-12-26",
- "last_run": "2026-12-26T04:34:17",
+ "last_run": "2026-12-26T08:32:42",
  "ow_method": {
   "date": "2026-12-24",
   "days": 51,
@@ -5667,6 +5677,19 @@
    "fares": 13702,
    "matched": 1330,
    "t": "2026-12-26T04:34:17+00:00"
+  },
+  {
+   "best": {
+    "from_in": 1971,
+    "india": 2985,
+    "intl": 2139,
+    "to_uae": 4848
+   },
+   "dests": 60,
+   "errors": 0,
+   "fares": 13648,
+   "matched": 1341,
+   "t": "2026-12-26T08:32:42+00:00"
   }
  ],
  "sales_fit": {
