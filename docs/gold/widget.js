@@ -1,15 +1,21 @@
-// Gold price in Abu Dhabi and the best flight deals, by Aviral. For the free app Scriptable: a Home Screen and
-// Lock Screen widget, and the menu that a tap on it opens. Edit Widget -> Parameter: empty = gold,
-// "flights" = best flight deals, "both" = takes turns, one after the other at each refresh.
+// Gold price in Abu Dhabi and the best flight deals in one widget, by Aviral. For the free app Scriptable.
+// Medium size: both, side by side. Small size: takes turns at each refresh. Lock Screen: gold.
+// A tap on gold offers Malabar's price page, a tap on flights opens the flight deals.
+// The script keeps itself up to date from our own page (docs/gold/widget.js).
 const HOME = "https://aviral-mega.github.io/flight-deals/", APP = HOME + "gold/";
 const fm = FileManager.local(), cache = fm.joinPath(fm.documentsDirectory(), "gold-price.json");
 
 if (args.queryParameters.open === "malabar") await malabar();
 else {
   const family = config.widgetFamily || "small";
-  if (config.runsInWidget && !family.startsWith("accessory") && showFlights()) Script.setWidget(flights(await deals(), family));
-  else if (config.runsInWidget) Script.setWidget(widget(await prices(), family));
-  else await menu(...(await Promise.all([prices(), deals()])));
+  if (!config.runsInWidget) await menu(await prices());
+  else if (family.startsWith("accessory")) Script.setWidget(lockScreen(await prices(), family));
+  else {
+    const both = family !== "small", first = both || !flightsTurn();
+    const [d, f] = await Promise.all([both || first ? prices() : null, both || !first ? deals() : null]);
+    Script.setWidget(widget(d, f, both, first));
+  }
+  await update();
 }
 Script.complete();
 
@@ -53,14 +59,20 @@ async function deals() {
     try { return JSON.parse(fm.readString(file)); } catch (e2) { return null; }
   }
 }
-function showFlights() {
-  const p = String(args.widgetParameter || "").trim().toLowerCase();
-  if (p !== "both") return p.startsWith("fl");
+function flightsTurn() {
   const file = fm.joinPath(fm.documentsDirectory(), "gold-turn.txt"); // what the last refresh showed
   let last = "";
   try { last = fm.readString(file); } catch (e) {}
   fm.writeString(file, last === "gold" ? "flights" : "gold");
   return last === "gold";
+}
+async function update() {
+  try {
+    const now = await load(APP + "widget.js?t=" + Date.now(), false), me = module.filename;
+    if (!now.startsWith("// Gold price in Abu Dhabi") || !now.trimEnd().endsWith("// end of script")) return;
+    const f = me.includes("Mobile Documents") ? FileManager.iCloud() : fm;
+    if (f.readString(me) !== now) f.writeString(me, now);
+  } catch (e) {} // offline: next time
 }
 function days(x) {
   const [, a, b] = x.dep.split("-"), [, c, e] = x.ret.split("-");
@@ -83,119 +95,114 @@ function clock(t) {
 }
 
 /* ---- Widget ---- */
-function widget(d, family) {
-  const lock = family.startsWith("accessory"), small = family === "small", w = new ListWidget();
-  const gold = new Color("#ffd84d"), ink = new Color("#fff8e1"), mute = new Color("#cbb98a");
-  const tone = c => (c < 0 ? new Color("#6fe0a4") : c > 0 ? new Color("#ff9d78") : mute);
-  w.url = "scriptable:///run/" + encodeURIComponent(Script.name());
+function text(to, s, font, color) {
+  const t = to.addText(s);
+  t.font = font;
+  if (color) t.textColor = color;
+  t.lineLimit = 1;
+  t.minimumScaleFactor = 0.6;
+  return t;
+}
+function gradient(a, b) {
+  const g = new LinearGradient();
+  g.colors = [new Color(a), new Color(b)];
+  g.locations = [0, 1];
+  return g;
+}
+function widget(d, f, both, first) {
+  const w = new ListWidget(), GOLD = gradient("#4a3200", "#1d1300"), BLUE = gradient("#0a55c8", "#07285e");
+  const TAP = "scriptable:///run/" + encodeURIComponent(Script.name());
   w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
-  const text = (to, s, font, color) => {
-    const t = to.addText(s);
-    t.font = font;
-    if (!lock) t.textColor = color;
-    t.lineLimit = 1;
-    t.minimumScaleFactor = 0.6;
-    return t;
-  };
-  if (!lock) {
-    const g = new LinearGradient();
-    g.colors = [new Color("#4a3200"), new Color("#1d1300")];
-    g.locations = [0, 1];
-    w.backgroundGradient = g;
+  if (!both) {
+    w.backgroundGradient = first ? GOLD : BLUE;
     w.setPadding(12, 14, 10, 14);
-  }
-  if (!d) {
-    text(w, "Gold: no connection", Font.systemFont(12), ink);
+    w.url = first ? TAP : HOME;
+    if (first) goldFace(w, d); else flightFace(w, f);
     return w;
   }
-  if (family === "accessoryInline") text(w, "22K " + d.now["22"].toFixed(2) + " " + change(d, "22")[0], Font.systemFont(12));
+  w.backgroundColor = new Color("#0d1117");
+  w.setPadding(0, 0, 0, 0);
+  const row = w.addStack();
+  [[GOLD, TAP, c => goldFace(c, d)], [BLUE, HOME, c => flightFace(c, f)]].forEach(([bg, url, draw]) => {
+    const c = row.addStack();
+    c.layoutVertically();
+    c.backgroundGradient = bg;
+    c.url = url;
+    c.setPadding(12, 14, 10, 14);
+    draw(c);
+  });
+  return w;
+}
+function foot(w, s, color) {
+  w.addSpacer();
+  const r = w.addStack();
+  text(r, s, Font.systemFont(9), color);
+  r.addSpacer();
+  text(r, "by Aviral", Font.italicSystemFont(9), color);
+}
+function goldFace(w, d) {
+  const mute = new Color("#cbb98a");
+  text(w, "GOLD \u00b7 AED per gram", Font.semiboldSystemFont(11), mute);
+  w.addSpacer();
+  if (!d) text(w, "No connection", Font.systemFont(12), Color.white());
+  else ["22", "24"].forEach((k, i) => {
+    const [s, n] = change(d, k);
+    if (i) w.addSpacer(6);
+    const top = w.addStack();
+    top.centerAlignContent();
+    text(top, k + "K", Font.boldSystemFont(13), new Color("#ffd84d"));
+    top.addSpacer(6);
+    text(top, s, Font.semiboldSystemFont(11), n < 0 ? new Color("#6fe0a4") : n > 0 ? new Color("#ff9d78") : mute);
+    text(w, d.now[k].toFixed(2), Font.boldSystemFont(25), new Color("#fff8e1"));
+  });
+  foot(w, d ? "Updated " + clock(d.at) : "", d && Date.now() - new Date(d.at) > 6 * 36e5 ? new Color("#ff9d78") : mute);
+}
+function flightFace(w, f) {
+  const mute = new Color("#b9d2f7");
+  text(w, "FLIGHTS" + (f ? " \u00b7 AED for " + f.for : ""), Font.semiboldSystemFont(11), mute);
+  w.addSpacer();
+  if (!f || !f.deals.length) text(w, f ? "No deals right now" : "No connection", Font.systemFont(12), Color.white());
+  else f.deals.slice(0, 3).forEach((x, i) => {
+    if (i) w.addSpacer(3);
+    const row = w.addStack();
+    row.centerAlignContent();
+    text(row, x.place, Font.semiboldSystemFont(11), Color.white());
+    row.addSpacer();
+    text(row, money(x.price), Font.boldSystemFont(13), x.hit ? new Color("#7ff0b0") : Color.white());
+    text(w, days(x), Font.systemFont(9), mute);
+  });
+  foot(w, f ? "Updated " + clock(f.generated) : "", mute);
+}
+function lockScreen(d, family) {
+  const w = new ListWidget();
+  w.url = "scriptable:///run/" + encodeURIComponent(Script.name());
+  w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
+  if (!d) text(w, "Gold: no connection", Font.systemFont(12));
+  else if (family === "accessoryInline") text(w, "22K " + d.now["22"].toFixed(2) + " " + change(d, "22")[0], Font.systemFont(12));
   else if (family === "accessoryCircular") {
     text(w, "22K", Font.systemFont(10)).centerAlignText();
     text(w, d.now["22"].toFixed(0), Font.boldSystemFont(17)).centerAlignText();
-  } else if (lock) {
-    for (const k of ["22", "24"]) text(w, k + "K " + d.now[k].toFixed(2) + "  " + change(d, k)[0], Font.semiboldSystemFont(14));
-    text(w, "Gold AED/g · " + clock(d.at), Font.systemFont(11));
   } else {
-    text(w, "GOLD · AED per gram", Font.semiboldSystemFont(11), mute);
-    w.addSpacer();
-    const box = small ? w : w.addStack();
-    ["22", "24"].forEach((k, i) => {
-      if (i) box.addSpacer(small ? 6 : null);
-      const c = box.addStack(), [s, n] = change(d, k);
-      c.layoutVertically();
-      const top = c.addStack();
-      top.centerAlignContent();
-      text(top, k + "K", Font.boldSystemFont(small ? 13 : 15), gold);
-      top.addSpacer(6);
-      text(top, s, Font.semiboldSystemFont(small ? 11 : 13), tone(n));
-      text(c, d.now[k].toFixed(2), Font.boldSystemFont(small ? 25 : 34), ink);
-    });
-    w.addSpacer();
-    const foot = w.addStack(), late = Date.now() - new Date(d.at) > 6 * 36e5;
-    text(foot, "Updated " + clock(d.at), Font.systemFont(9), late ? tone(1) : mute);
-    foot.addSpacer();
-    text(foot, "by Aviral", Font.italicSystemFont(9), mute);
+    for (const k of ["22", "24"]) text(w, k + "K " + d.now[k].toFixed(2) + "  " + change(d, k)[0], Font.semiboldSystemFont(14));
+    text(w, "Gold AED/g \u00b7 " + clock(d.at), Font.systemFont(11));
   }
   return w;
 }
 
-function flights(f, family) {
-  const small = family === "small", w = new ListWidget(), g = new LinearGradient();
-  const ink = Color.white(), mute = new Color("#b9d2f7"), good = new Color("#7ff0b0");
-  g.colors = [new Color("#0a55c8"), new Color("#07285e")];
-  g.locations = [0, 1];
-  w.backgroundGradient = g;
-  w.setPadding(12, 14, 10, 14);
-  w.url = "scriptable:///run/" + encodeURIComponent(Script.name());
-  w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
-  const text = (to, s, font, color) => {
-    const t = to.addText(s);
-    t.font = font;
-    t.textColor = color;
-    t.lineLimit = 1;
-    t.minimumScaleFactor = 0.6;
-  };
-  text(w, "FLIGHTS" + (f ? " · AED for " + f.for : ""), Font.semiboldSystemFont(11), mute);
-  w.addSpacer();
-  if (!f || !f.deals.length) text(w, f ? "No deals right now" : "No connection", Font.systemFont(12), ink);
-  else for (const x of f.deals.slice(0, small ? 3 : family === "large" ? 4 : 3)) {
-    const row = w.addStack();
-    row.centerAlignContent();
-    text(row, x.place, Font.semiboldSystemFont(small ? 11 : 14), ink);
-    if (!small) {
-      row.addSpacer(8);
-      text(row, days(x) + (x.stops ? " · 1 stop" : " · nonstop"), Font.systemFont(11), mute);
-    }
-    row.addSpacer();
-    text(row, money(x.price), Font.boldSystemFont(small ? 13 : 16), x.hit ? good : ink);
-    if (small) text(w, days(x), Font.systemFont(9), mute);
-    w.addSpacer(small ? 3 : 5);
-  }
-  w.addSpacer();
-  const foot = w.addStack();
-  text(foot, f ? "Updated " + clock(f.generated) : "", Font.systemFont(9), mute);
-  foot.addSpacer();
-  text(foot, "by Aviral", Font.italicSystemFont(9), mute);
-  return w;
-}
-
-/* ---- A tap on the widget ---- */
-async function menu(d, f) {
+/* ---- A tap on the gold side ---- */
+async function menu(d) {
   while (true) {
     const a = new Alert();
-    a.title = "Gold and flights";
+    a.title = "Gold price, Abu Dhabi";
     a.message = d ? ["22", "24"].map(k => k + "K  AED " + d.now[k].toFixed(2) + "  " + change(d, k)[0]).join("\n") + "\nUpdated " + clock(d.at) : "No connection";
-    if (f && f.deals.length) a.message += "\n\nBest flights, AED for " + f.for + ":\n" + f.deals.map(x => x.place + "  " + money(x.price) + "  (" + days(x) + ")").join("\n");
-    a.addAction("Refresh");
     a.addAction("Open Malabar price page");
+    a.addAction("Refresh");
     a.addAction("Gold history and alerts");
-    a.addAction("All flight deals");
     a.addCancelAction("Close");
     const pick = await a.presentSheet();
-    if (pick === 0) { [d, f] = await Promise.all([prices(), deals()]); continue; }
-    if (pick === 1) await malabar();
+    if (pick === 1) { d = await prices(); continue; }
+    if (pick === 0) await malabar();
     else if (pick === 2) Safari.open(APP);
-    else if (pick === 3) Safari.open(HOME);
     else App.close();
     return;
   }
@@ -237,3 +244,4 @@ const step = `(() => {
   }
   await closed;
 }
+// end of script
