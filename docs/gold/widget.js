@@ -228,6 +228,29 @@ async function menu(d) {
 }
 
 /* ---- Malabar's page, shown at once; the script fills in Abu Dhabi and taps Submit while it loads ---- */
+// Our logo over Malabar's page while the form is filled in. It is the first page shown, then put on theirs at once; it
+// goes when the price is there, after 14 seconds, or at a tap. Styles are set from code, so their page cannot refuse them.
+function cover(start, done) {
+  const old = document.getElementById("goldCover"), left = start + 14000 - Date.now();
+  const hide = e => { if (e.id) { e.id = ""; e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }).onfinish = () => e.remove(); } };
+  if (done || left <= 0) { window.goldShown = 1; if (old) hide(old); return 1; }
+  if (old || window.goldShown || !document.documentElement) return old ? 1 : 0;
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches, ink = dark ? "#fff" : "#16204a", e = document.createElement("div");
+  e.id = "goldCover";
+  Object.assign(e.style, { position: "fixed", inset: "0", zIndex: "2147483647", display: "flex", flexDirection: "column", alignItems: "center",
+    justifyContent: "center", textAlign: "center", background: dark ? "#0e1116" : "#fff", color: ink, font: "17px -apple-system, sans-serif" });
+  e.innerHTML = '<svg width="132" height="132" viewBox="0 0 512 512" overflow="visible"><circle cx="242" cy="256" r="106" fill="none" stroke="' + ink +
+    '" stroke-width="52"/><rect x="348" y="124" width="54" height="264" rx="27" fill="#f5c04a"/></svg><b>Getting today\u2019s gold price</b><span>Malabar \u00b7 Abu Dhabi</span>';
+  Object.assign(e.children[1].style, { marginTop: "14px", fontWeight: "600", color: ink });
+  Object.assign(e.children[2].style, { marginTop: "5px", fontSize: "14px", color: dark ? "#95a2b3" : "#5d6a7a" });
+  e.onclick = () => { window.goldShown = 1; hide(e); };
+  document.documentElement.appendChild(e);
+  const bar = e.querySelector("rect").animate([{ transform: "translateY(0)" }, { transform: "translateY(-70px)", offset: 0.3 }, { transform: "translateY(0)", offset: 0.6 },
+    { transform: "translateY(0)" }], { duration: 1300, iterations: Infinity, easing: "ease-in-out" });
+  bar.currentTime = Date.now() - start; // the move goes on from one page to the next
+  setTimeout(() => { window.goldShown = 1; hide(e); }, left);
+  return 1;
+}
 async function malabar() {
   const web = new WebView();
 const step = `(() => {
@@ -253,14 +276,18 @@ const step = `(() => {
   return "loading";
 })()`;
   const wait = ms => new Promise(r => Timer.schedule(ms, false, r));
-  let open = true;
-  web.loadURL("https://www.malabargoldanddiamonds.com/ae/goldprice").catch(() => {});
+  const start = Date.now(), show = done => `(${cover})(${start}, ${done});`;
+  const js = code => Promise.race([web.evaluateJavaScript(code).catch(() => ""), wait(2000)]);
+  let open = true, r = "";
+  await Promise.race([web.loadHTML('<meta name="viewport" content="width=device-width,initial-scale=1"><body><script>' + show(false) + "</script>").catch(() => {}), wait(600)]);
   const closed = web.present(true).then(() => { open = false; });
-  for (const end = Date.now() + 40000; open && Date.now() < end;) {
-    await wait(150);
-    const r = await Promise.race([web.evaluateJavaScript(step).catch(() => ""), wait(2000)]);
-    if (r === "done") break;
+  web.loadURL("https://www.malabargoldanddiamonds.com/ae/goldprice").catch(() => {});
+  for (let n = 0; open && r !== "done" && Date.now() < start + 40000; n++) {
+    await js(show(false));
+    if (n % 6 === 5) r = await js(step);
+    await wait(20);
   }
+  if (open) await js(show(true));
   await closed;
 }
 // end of script
