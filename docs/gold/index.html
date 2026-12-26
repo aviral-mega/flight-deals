@@ -26,7 +26,7 @@ button,input{font:inherit;color:inherit}
 .warn{color:var(--bad);font-weight:600}
 #plot{position:relative;touch-action:pan-y}svg{display:block;width:100%;height:auto}svg text{fill:var(--mute);font-size:11px}
 #tip{position:absolute;top:0;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 8px;font-size:12.5px;pointer-events:none;white-space:nowrap;transform:translateX(-50%)}
-.t{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:end;margin-bottom:8px}.t>b{padding-bottom:9px}
+.t{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:start;margin-bottom:8px}.t>b{padding-top:27px}
 .t label{font-size:12px;color:var(--mute)}
 input[type=number],input[type=text],input[type=password],input[type=date],select{width:100%;color:var(--ink);border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 10px;font-size:16px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chk{padding:6px 0 12px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
@@ -37,7 +37,7 @@ textarea,select{width:100%;color:var(--ink);font:inherit;font-size:16px;border:1
 dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(340px,90vw);padding:18px;text-align:center}dialog::backdrop{background:rgba(10,15,25,.55)}dialog .btn{display:block;width:100%;margin-top:10px}dialog b{font-size:20px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222c3a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;width:max-content;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none}#toast.show{opacity:1}
 #go{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:#fff;color:#16204a}#go[hidden]{display:none}#go svg{width:132px;height:132px;overflow:visible}#go b{font-size:18px;margin-top:8px}#go span{font-size:15px;opacity:.75;line-height:1.5}#go rect{animation:goUp 1.3s ease-in-out infinite}@keyframes goUp{30%{transform:translateY(-70px)}60%,100%{transform:none}}@media(prefers-color-scheme:dark){#go{background:#0e1116;color:#fff}}@media(prefers-reduced-motion:reduce){#go rect{animation:none}}
-.bk{border-radius:10px;padding:9px 11px;margin-top:8px;background:rgba(120,130,145,.1);font-size:14px;line-height:1.5}.bk>div:first-child,.bk .ft,.ht{display:flex;justify-content:space-between;gap:8px;align-items:center}.lft{display:flex;justify-content:space-between;margin-top:9px;font-size:13.5px}.gn{color:var(--good)}.bk .ft{font-size:12.5px}.ed{border:0;background:none;color:var(--acc);padding:6px 0 6px 12px;cursor:pointer;font-size:13.5px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}.g2>label{font-size:12px;color:var(--mute);min-width:0}.g2 input,.g2 select{height:42px;min-width:0;-webkit-appearance:none;appearance:none}#co{margin:4px 0 11px;font-size:14px;line-height:1.7}#co>div{display:flex;justify-content:space-between}#co .tt{font-size:17px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}#calc [hidden]{display:none}.g2 input,.g2 select{display:block;margin-top:3px}.bk .df{flex-shrink:0}.bk.gain{background:rgba(16,160,80,.13)}.bk.loss{background:rgba(210,60,60,.12)}.bk.gain .df{color:var(--good)}.bk.loss .df{color:#b4524f}@media(prefers-color-scheme:dark){.bk.loss .df{color:#e39a97}}
+.bk{border-radius:10px;padding:9px 11px;margin-top:8px;background:rgba(120,130,145,.1);font-size:14px;line-height:1.5}.bk>div:first-child,.bk .ft,.ht{display:flex;justify-content:space-between;gap:8px;align-items:center}.t small{display:block;font-size:11px;margin:3px 2px 0}#con3 .btn{margin:6px 8px 0 0}#con3 p b,#con3 li b{font-size:inherit}.row[hidden]{display:none}#con3 ol{text-align:left;padding-left:20px;line-height:1.7}.lft{display:flex;justify-content:space-between;margin-top:9px;font-size:13.5px}.gn{color:var(--good)}.bk .ft{font-size:12.5px}.ed{border:0;background:none;color:var(--acc);padding:6px 0 6px 12px;cursor:pointer;font-size:13.5px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}.g2>label{font-size:12px;color:var(--mute);min-width:0}.g2 input,.g2 select{height:42px;min-width:0;-webkit-appearance:none;appearance:none}#co{margin:4px 0 11px;font-size:14px;line-height:1.7}#co>div{display:flex;justify-content:space-between}#co .tt{font-size:17px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}#calc [hidden]{display:none}.g2 input,.g2 select{display:block;margin-top:3px}.bk .df{flex-shrink:0}.bk.gain{background:rgba(16,160,80,.13)}.bk.loss{background:rgba(210,60,60,.12)}.bk.gain .df{color:var(--good)}.bk.loss .df{color:#b4524f}@media(prefers-color-scheme:dark){.bk.loss .df{color:#e39a97}}
 </style></head><body><div class="wrap">
 <header><a href="../" id="back">‹ Travel</a><h1>Gold · Abu Dhabi</h1><button class="btn rf">⟳ Refresh</button></header>
 <p class="muted" id="pull" style="text-align:center;margin:0 0 6px" hidden></p>
@@ -57,20 +57,24 @@ dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width
 <form id="form"><div id="targets"></div>
 <div class="t mv"><b>22K</b><label>Moves within 24 h by<input type="number" inputmode="decimal" step="0.5" min="0" id="m1"></label><label>Then every further<input type="number" inputmode="decimal" step="0.5" min="0" id="m2"></label></div>
 <label class="row chk"><input type="checkbox" id="morning"> Silent price summary every morning</label>
-<div class="row"><button class="btn pri" id="save">Save</button><span class="muted" id="who"></span></div></form></div>
+<div class="row"><button class="btn pri" id="save">Save</button><span class="muted" id="who"></span></div></form>
+<div class="row" id="cn1" hidden><button class="btn" id="give">Let another phone change this</button></div><div class="row" id="cn2" hidden><button class="btn pri" id="take">Paste connection</button></div></div>
 <div class="panel" id="app"></div>
 <div class="panel"><h2>Widget: gold and flight deals</h2><div class="row"><a class="btn" href="setup.html">Set up this phone</a><button class="btn" id="share">Send the setup to another phone</button></div></div>
 <p class="muted">Retail rate per gram before making charge and VAT, set by the <a href="https://dubaicityofgold.com/">Dubai Jewellery Group</a> and used by shops such as <a href="https://www.malabargoldanddiamonds.com/ae/goldprice">Malabar Gold &amp; Diamonds</a> in Abu Dhabi.</p>
 </div>
 <div id="go" hidden><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="242" cy="256" r="106" fill="none" stroke="currentColor" stroke-width="52"/><rect x="348" y="124" width="54" height="264" rx="27" fill="#f5c04a"/></svg><b>Opening Malabar</b><span>Choose United Arab Emirates,<br>then Abu Dhabi, then Submit</span></div>
 <dialog id="ask"><div id="askp"></div><a class="btn mal" data-go href="https://www.malabargoldanddiamonds.com/ae/goldprice">Open Malabar page ↗</a><button class="btn rf">⟳ Refresh</button><button class="btn" id="askx">Close</button></dialog>
+<dialog id="con3"><div id="con3t"></div></dialog>
 <div id="toast" role="status"></div>
 <script>
 const $=q=>document.querySelector(q),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const host=location.hostname.match(/^([^.]+)\.github\.io$/i);
 const Q=new URLSearchParams(location.search);if(Q.get('app'))localStorage.setItem('gold-app','1');
 const APP=!!LS('gold-app',0)&&!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
-const GH=Object.assign({repo:host?host[1]+'/'+location.pathname.split('/')[1]:'',branch:'main',token:''},LS('fft-gh',{}));
+const GH=Object.assign({repo:host?host[1]+'/'+location.pathname.split('/')[1]:'',branch:'main',token:''},LS('gold-gh',{}),LS('fft-gh',{}));
+/* who uses this phone: shown under the alerts they set */
+const WHO=['Avi','Priya'],me=()=>LS('gold-who','')||WHO[0];
 const own=!!(GH.repo&&GH.token),RAW='https://raw.githubusercontent.com/'+GH.repo+'/'+GH.branch+'/',FILE='/contents/docs/gold/settings.json';
 let D=null,S={targets:{},morning:true},K='22',tt;
 function toast(m,ms){const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(tt);tt=setTimeout(()=>t.className='',ms||3500)}
@@ -140,16 +144,24 @@ function chart(){
   $('#cr').setAttribute('x1',X);$('#cr').setAttribute('x2',X);$('#cr').setAttribute('visibility','visible');$('#pt').setAttribute('cx',X);$('#pt').setAttribute('cy',y(p[1]));
   const q=$('#tip');q.hidden=false;q.textContent=day(p[2])+' · '+n2(p[1]);q.style.left=Math.min(Math.max(X/W*b.width,52),b.width-52)+'px'};
  $('#plot').onpointermove=$('#plot').onpointerdown=move;$('#plot').onpointerleave=chart}
+const setBy=k=>{const w=(S.by||{})[k];return w?'<small>set by '+esc(w)+'</small>':''};
+const formNow=()=>{const f={morning:$('#morning').checked,'move-first':parseFloat($('#m1').value)||0,'move-again':parseFloat($('#m2').value)||0};document.querySelectorAll('[data-t]').forEach(i=>{f[i.dataset.t+'-'+i.dataset.s]=Math.max(0,parseFloat(i.value)||0)});return f};
+let BASE=null;
 function form(){const ks=D?sorted(D.prices):ORD;
- $('#targets').innerHTML=ks.map(k=>{const t=S.targets[k]||{};return'<div class="t"><b>'+k+'K</b>'+['below','above'].map(s=>'<label>'+(s==='below'?'Drops to':'Rises to')+'<input type="number" inputmode="decimal" step="0.01" min="0" data-t="'+k+'" data-s="'+s+'" value="'+(t[s]||'')+'"></label>').join('')+'</div>'}).join('');
+ $('#targets').innerHTML=ks.map(k=>{const t=S.targets[k]||{};return'<div class="t"><b>'+k+'K</b>'+['below','above'].map(s=>'<label>'+(s==='below'?'Drops to':'Rises to')+'<input type="number" inputmode="decimal" step="0.01" min="0" data-t="'+k+'" data-s="'+s+'" value="'+(t[s]||'')+'">'+(t[s]?setBy(k+'-'+s):'')+'</label>').join('')+'</div>'}).join('');
  $('#morning').checked=S.morning!==false;const mv=S.move||{first:10,again:5};$('#m1').value=mv.first||'';$('#m2').value=mv.again||'';
- if(!own){document.querySelectorAll('#form input,#save').forEach(e=>e.disabled=true);$('#who').textContent='Targets can be changed on the phone that is connected to GitHub (Travel → Gold).'}}
+ ['first','again'].forEach((k,i)=>{const l=$('#m'+(i+1)).parentNode,o=l.querySelector('small');if(o)o.remove();if(mv[k])l.insertAdjacentHTML('beforeend',setBy('move-'+k))});
+ document.querySelectorAll('#form input,#save').forEach(e=>e.disabled=!own);$('#cn1').hidden=!own;$('#cn2').hidden=own;$('#who').innerHTML=own?'You are '+esc(me())+' <button type="button" class="ed" id="swho">Change</button>':'To change alerts here, connect this phone once.';BASE=formNow()}
+/* alerts and the list as saved now; what someone is typing stays */
+async function loadS(){const n=own?JSON.parse(atob((await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json()).content)):await(await fetch('settings.json',{cache:'no-store'})).json();
+ S=n;S.targets=S.targets||{};if(!BASE||JSON.stringify(formNow())===JSON.stringify(BASE)&&!$('#form').contains(document.activeElement))form();draw()}
 $('#cards').onclick=e=>{const b=e.target.closest('.k');if(b){K=b.dataset.k;draw()}};
-$('#form').onsubmit=async e=>{e.preventDefault();const f={morning:$('#morning').checked,move:{first:parseFloat($('#m1').value)||0,again:parseFloat($('#m2').value)||0},targets:{}};
- document.querySelectorAll('[data-t]').forEach(i=>{const v=parseFloat(i.value);if(v>0)(f.targets[i.dataset.t]=f.targets[i.dataset.t]||{})[i.dataset.s]=v});
- for(const[k,t]of Object.entries(f.targets))if(t.below&&t.above&&t.below>=t.above){toast(k+'K: "Drops to" must be lower than "Rises to".',5000);return}
- $('#save').disabled=true;
- try{await update(s=>Object.assign(s,f));draw();toast('Saved ✓ Used from the next check.')}
+$('#form').onsubmit=async e=>{e.preventDefault();const f=formNow(),ch=Object.keys(f).filter(k=>f[k]!==BASE[k]);
+ for(const k of ORD)if(f[k+'-below']&&f[k+'-above']&&f[k+'-below']>=f[k+'-above']){toast(k+'K: "Drops to" must be lower than "Rises to".',5000);return}
+ if(!ch.length){toast('Nothing to save');return}$('#save').disabled=true;
+ /* only what was changed here, so the other phone's alerts stay */
+ try{await update(s=>{s.by=s.by||{};s.targets=s.targets||{};ch.forEach(k=>{if(k==='morning'){s.morning=f[k];return}const[a,b]=k.split('-');if(a==='move')s.move=Object.assign({first:10,again:5},s.move,{[b]:f[k]});else{const t=s.targets[a]=s.targets[a]||{};if(f[k])t[b]=f[k];else delete t[b]}
+   if(f[k])s.by[k]=me();else delete s.by[k]});return s});form();draw();toast('Saved ✓ Used from the next check. The other phone shows it in a minute or two.',5000)}
  catch(x){toast('Not saved: '+x.message,6000)}$('#save').disabled=false};
 /* Changes one part of settings.json and keeps what another phone saved meanwhile. */
 async function update(fn){const r=await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json(),s=fn(JSON.parse(atob(r.content)));
@@ -194,6 +206,22 @@ $('#app').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;b.
   case'ok':{await travel();const r=unpack('GOLDR',$('#req').value);if(!r||!/^https:\/\//.test(r.endpoint||'')||!r.keys)throw Error('That is not a full request. Copy all of it.');if(r.v!==T.vapid_public.slice(0,16))throw Error('This request is too old. Ask for a new one.');
    await addSub({endpoint:r.endpoint,keys:{p256dh:r.keys.p256dh,auth:r.keys.auth},v:r.v},$('#who2').value);await panel();toast('Approved ✓ Gold alerts now go to the Gold app there.',5000)}}}
  catch(x){toast(x.message,6000)}b.disabled=false};
+/* ---- Another phone that may change the Gold page ----
+   A link carries the key after "#", which browsers never send to a server. It holds no notification details, and only works for this project. */
+const code=w=>pack('GOLDC',{repo:GH.repo,branch:GH.branch,token:GH.token,w:w||''}),rightCode=c=>!!c&&!!c.token&&!!host&&String(c.repo).toLowerCase()===(host[1]+'/'+location.pathname.split('/')[1]).toLowerCase();
+const box=h=>{$('#con3t').innerHTML=h;if(!$('#con3').open)$('#con3').showModal()};
+function joinPhone(c,copyAfter){if(!rightCode(c)){toast('That is not the full connection. Send it again.',6000);return}
+ const done=w=>{store('gold-gh',{repo:c.repo,branch:c.branch||'main',token:c.token});store('gold-who',w);if(!copyAfter){location.reload();return}
+  Object.assign(GH,{repo:c.repo,branch:c.branch||'main',token:c.token});box('<b>Connected ✓</b><p>Now the Aviral One app:</p><ol><li>Tap Copy</li><li>Open <b>Aviral One</b> → <b>Gold</b></li><li>Under “Alerts with sound”, tap <b>Paste connection</b></li></ol><button class="btn pri" id="c3c">Copy</button><button class="btn" id="c3x">Done</button>');
+  $('#c3c').onclick=()=>copy(code(w),'Copied ✓ Open Aviral One → Gold');$('#c3x').onclick=()=>location.reload()};
+ if(WHO.includes(c.w)&&!copyAfter){done(c.w);return}
+ box('<b>Connect this phone?</b><p>It can then change the gold alerts and the booked list. Whose phone is it?</p>'+WHO.map(w=>'<button class="btn pri" data-w="'+w+'">'+w+'</button>').join('')+'<button class="btn" id="c3x">Cancel</button>');
+ document.querySelectorAll('#con3 [data-w]').forEach(b=>b.onclick=()=>done(b.dataset.w));$('#c3x').onclick=()=>$('#con3').close()}
+$('#give').onclick=()=>{box('<b>Connect the other phone</b><p>Hold it near this one, tap Share and pick it under <b>AirDrop</b>. The link is a key to this app: give it only to family.</p><button class="btn pri" id="c3s">Share</button><button class="btn" id="c3x">Close</button>');
+ $('#c3x').onclick=()=>$('#con3').close();$('#c3s').onclick=async()=>{const url=location.origin+location.pathname+'#connect='+code();if(navigator.share)await navigator.share({url}).catch(()=>{});else await copy(url,'Link copied ✓')}};
+$('#take').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!/GOLDC\./.test(t))t=prompt('Paste the connection here')||'';if(t)joinPhone(unpack('GOLDC',t))};
+$('#who').onclick=e=>{if(e.target.id!=='swho')return;const w=WHO[(WHO.indexOf(me())+1)%WHO.length];store('gold-who',w);$('#who').firstChild.data='You are '+w+' '};
+if(/^#connect=/.test(location.hash)){const c=unpack('GOLDC',location.hash);history.replaceState(null,'',location.pathname);joinPhone(c,true)}
 function ask(){if(!Q.get('push')||!D)return;history.replaceState(null,'',location.pathname);askp();$('#ask').showModal()}
 function askp(){
  $('#askp').innerHTML=sorted(D.prices).map(k=>'<div>'+k+'K <b>'+n2(D.prices[k])+'</b> AED <span class="muted">'+chg(D.prices[k],(D.prev||{})[k])+'</span></div>').join('')}
@@ -207,7 +235,7 @@ if('serviceWorker'in navigator&&APP)navigator.serviceWorker.register('sw.js',{sc
 let busy=false;
 async function refresh(){if(busy)return;busy=true;const B=document.querySelectorAll('.rf'),say=x=>B.forEach(b=>{b.textContent=x;b.disabled=x!==RF});
  say('Refreshing…');
- try{await load();
+ try{await load();await loadS().catch(()=>{});
   if(!own)toast(D?'Newest price ✓ Checked '+time(D.checked):'No connection');
   else{const was=D&&D.checked;await gh('/actions/workflows/gold.yml/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch})});toast('Reading the official rate… about 1 minute.',5000);let ok=false;
    for(let i=0;i<36&&!ok;i++){await new Promise(r=>setTimeout(r,5000));const d=await fresh().catch(()=>null);if(d&&d.checked!==was){D=d;draw();ok=true}}
@@ -221,7 +249,6 @@ document.querySelectorAll('.rf').forEach(b=>b.onclick=refresh);
  addEventListener('touchend',()=>{if(y0!==null&&d>80)refresh();y0=null;p.hidden=true})})();
 $('#share').onclick=async()=>{const url=new URL('setup.html',location.href).href;if(navigator.share)await navigator.share({title:'Gold and flights widget',url}).catch(()=>{});else await copy(url,'Link copied ✓')};
 async function load(){const d=await getData().catch(()=>null);if(d&&(!D||d.checked>=D.checked))D=d;draw()}
-(async()=>{await load();ask();try{S=own?JSON.parse(atob((await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json()).content)):await(await fetch('settings.json',{cache:'no-store'})).json()}catch(e){if(own){form();$('#save').disabled=true;$('#who').textContent='Could not load the targets ('+e.message+'). Reopen to try again.';return}}
- S.targets=S.targets||{};form();draw();panel()})();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+(async()=>{await load();ask();try{await loadS()}catch(e){form();if(own){$('#save').disabled=true;$('#who').textContent='Could not load the alerts ('+e.message+'). Reopen to try again.'}}panel()})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();loadS().catch(()=>{})}});
 </script></body></html>

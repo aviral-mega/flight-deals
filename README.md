@@ -327,3 +327,5 @@ Pick the airports and passengers (12+ pays as an adult, under 2 sits on a lap). 
 
 ## Booked gold and calculator
 On the Gold page. Total = (gold + making %) + 5% VAT. An article booked at a shop is paid at the lower of the booked rate and that day's, with making always at that day's rate; the profit is what this saves against today's price (gold up) or the booked price (gold down). The list is `items` in `docs/gold/settings.json`, which is public: no names of people or bill numbers.
+
+Another phone can be allowed to change alerts and the list: Gold page, "Let another phone change this" (sends the GitHub key in a link after `#`; it is kept as `gold-gh` on that phone, for the Gold page only). `by` in the settings holds who set each alert.

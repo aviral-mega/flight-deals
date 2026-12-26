@@ -33,5 +33,11 @@
    "by": "2027-02-23",
    "a": 2500
   }
- ]
+ ],
+ "by": {
+  "22-below": "Avi",
+  "22-above": "Avi",
+  "move-first": "Avi",
+  "move-again": "Avi"
+ }
 }
