@@ -109,7 +109,7 @@ GitHub Actions (daily, free) ──► flight_tracker.py ──► ntfy push ─
 - **Source:** the retail rate of the Dubai Jewellery Group (dubaicityofgold.com), the rate Malabar Gold & Diamonds showed for Abu Dhabi when this was built. Malabar's own page refuses automated readers. Khaleej Times is the backup, and must confirm any jump of over 8%.
 - **Silent push** each morning (08:00 to 09:00) with the change since yesterday. **Push with sound** when a price reaches a target, and when 22K moves AED 10 within 24 hours, then for every further AED 5. Change these on the Gold page (`docs/gold/settings.json`). No pushes from 00:00 to 07:00.
 - **Gold app with its own icon:** iPhones always show a web app's own icon on its pushes, so `docs/gold/` can be added to the Home Screen as a separate app (steps on the Gold page). A phone that has it gets gold pushes there instead of in the Travel app (`subs` in `docs/gold/settings.json`). Tapping a push offers Malabar's price page.
-- **Home Screen / Lock Screen price:** `docs/gold/widget.js` runs in the free app Scriptable; the steps are on the Gold page.
+- **Home Screen / Lock Screen price:** `docs/gold/widget.js` runs in the free app Scriptable; the steps are on the Gold page. `malabar.js` opens Malabar's page with Abu Dhabi filled in, on the phone only. The `.scriptable` files are the same scripts, ready to import.
 - Actions → *Gold price* → mode `test` sends one silent and one normal push. Tests: `python3 -m unittest test_gold`.
 
 ## 2. Get your free keys (10 min)

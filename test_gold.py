@@ -1,5 +1,7 @@
 """python3 -m unittest test_gold"""
 import datetime as dt
+import json
+import os
 import unittest
 
 import flight_tracker as ft
@@ -111,6 +113,13 @@ class Gold(unittest.TestCase):
         self.assertEqual(ends({}), ["a", "b"])
         gold["subs"][0]["v"] = "old"
         self.assertEqual(ends(gold), ["a", "b"])
+
+    def test_scriptable_files_match_their_scripts(self):
+        for name, js in (("Gold", "widget.js"), ("Malabar", "malabar.js")):
+            folder = os.path.join(g.HERE, "docs", "gold")
+            with open(os.path.join(folder, name + ".scriptable"), encoding="utf-8") as f, \
+                    open(os.path.join(folder, js), encoding="utf-8") as src:
+                self.assertEqual(json.load(f)["script"], src.read())
 
     def test_saves_only_news(self):
         self.step(at(26, 9), 405)
