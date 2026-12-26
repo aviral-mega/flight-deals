@@ -2578,7 +2578,7 @@ document.addEventListener('input',e=>{if(e.target.id==='hq'){HQ=e.target.value;c
 const TABS=[['deals','\u2708\ufe0f','Flights'],['hotels','\uD83C\uDFE8','Hotels'],['targets','\uD83C\uDFAF','Budget'],['history','\uD83D\uDCC8','History'],['settings','\u2699\ufe0f','Settings']];
 function render(){updTop();$('#app').innerHTML=header()+'<div id="body"></div>';
  $('#nav').innerHTML=TABS.map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('')
-  +(SRV?'':'<button data-act="gold"><b>\uD83E\uDE99</b>Gold</button>');
+  +(SRV?'':'<button data-act="gold"><b>\uD83D\uDFE1</b>Gold</button>');
  ({deals:renderDeals,hotels:renderHotels,targets:renderTargets,history:renderHistory,settings:renderSettings}[TAB]||renderDeals)()}
 render();watchScan();if(TAB==='settings')guestLoad();
 })();
