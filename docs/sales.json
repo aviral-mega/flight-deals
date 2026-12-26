@@ -11,7 +11,16 @@
 "src": "Times Kuwait",
 "u": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPeWJBTW01aWpiZlRFZ3B2RlNFendzY3pCWHFtV054M0toWS1DYlVDbW12U0QzWS1GUFZZbi1ScHJ5N2xjSkJZb1lDYUpDdHdfMC0wdUFUZFY2anBDdVRJRGJNUnpLM3V2eEtkQ09YMEdocnN2TDcyMmowd09lTFNzd05OUnFfT2tQeXZCZFVMY1pyRGdrcU5nbnktVk9jUU9sX2tJNDhKUzBSUQ?oc=5",
 "d": "2026-12-25",
-"home": false
+"home": true,
+"tries": 1,
+"tm": {
+"till": "2026-12-31",
+"t1": "2027-02-08",
+"t2": "2027-11-30",
+"pct": 30,
+"mk": "all",
+"u": "https://www.zawya.com/en/press-release/companies-news/jazeera-airways-launches-new-year-sale-with-up-to-30-off-all-seats-on-all-flights-3202712"
+}
 },
 {
 "id": "c20fdf025d81",
