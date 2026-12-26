@@ -1619,7 +1619,7 @@ self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
  e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{if(res.ok){const c=res.clone();caches.open(C).then(x=>x.put(r,c))}return res}).catch(()=>caches.match(r,{ignoreSearch:true})))});
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){d={title:'Flight deal',body:e.data?e.data.text():''}}
- e.waitUntil(self.registration.showNotification(d.title||'Flight deal',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,data:{url:d.url||'./'}}))});
+ e.waitUntil(self.registration.showNotification(d.title||'Flight deal',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,silent:!!d.silent,data:{url:d.url||'./'}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const u=new URL((e.notification.data||{}).url||'./',self.registration.scope).href;
  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{for(const w of ws){if(w.url.indexOf(self.registration.scope)===0&&'focus'in w){if(u.indexOf(self.registration.scope)===0&&w.navigate)w.navigate(u);return w.focus()}}return clients.openWindow(u)}))});
 """
@@ -1788,7 +1788,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:4px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .empty{text-align:center;color:var(--mute);padding:18px 10px;font-size:13.5px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);gap:1px;min-width:64px;cursor:pointer}nav button b{font-size:20px;font-weight:400}nav button.on{color:var(--acc)}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);gap:1px;min-width:52px;cursor:pointer}nav button b{font-size:20px;font-weight:400}nav button.on{color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222c3a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}#toast.show{opacity:.96}
 .note{font-size:12.5px;color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:14px 0}
 .credit{text-align:center;font-size:12px;color:var(--mute);margin:18px 0 8px}
@@ -2388,6 +2388,7 @@ function act(a,ds,el){const r=R();if(/^h(kind|fri|area|more|run|add|rm|tgt|bud|b
  case'myvisa':{const v=LS.get('fft-myvisa',{})||{};if(/^\d{4}-\d\d$/.test(el.value))v[ds.v]=el.value;else delete v[ds.v];LS.set('fft-myvisa',v);const y=window.scrollY;render();window.scrollTo(0,y);openVisa(ds.k);toast(v[ds.v]?'Visa for '+ds.v+' saved on this phone \u2713':'Visa removed');break}
  case'cur':{CUR=CUR==='INR'?BASE:'INR';LS.set('fft-cur',CUR);const y=window.scrollY;render();window.scrollTo(0,y);
   toast('Prices in '+(CUR==='INR'?'Indian rupees':CUR)+' \u00b7 1 AED = \u20B9'+FXR.INR.toFixed(2)+(D.fx&&D.fx.date?' ('+fd(D.fx.date)+')':' (approx.)'),3500);break}
+ case'gold':location.href='gold/';break;
  case'tab':TAB=ds.v;LS.set('fft3-tab',TAB);render();window.scrollTo(0,0);if(TAB==='settings')guestLoad();break;
  case'mode':S.mode=ds.v;touch();render();break;
  case'neart':{const v=Math.round(ux(+el.value));if(v>0){S.near_target=v;touch()}rerender();break}
@@ -2530,7 +2531,8 @@ function hAct(a,ds,el){switch(a){
 document.addEventListener('input',e=>{if(e.target.id==='hq'){HQ=e.target.value;clearTimeout(hT);hT=setTimeout(()=>{if(HD)$('#hres').innerHTML=hSearch()},200)}});
 const TABS=[['deals','\u2708\ufe0f','Flights'],['hotels','\uD83C\uDFE8','Hotels'],['targets','\uD83C\uDFAF','Budget'],['history','\uD83D\uDCC8','History'],['settings','\u2699\ufe0f','Settings']];
 function render(){updTop();$('#app').innerHTML=header()+'<div id="body"></div>';
- $('#nav').innerHTML=TABS.map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('');
+ $('#nav').innerHTML=TABS.map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('')
+  +(SRV?'':'<button data-act="gold"><b>\uD83E\uDE99</b>Gold</button>');
  ({deals:renderDeals,hotels:renderHotels,targets:renderTargets,history:renderHistory,settings:renderSettings}[TAB]||renderDeals)()}
 render();watchScan();if(TAB==='settings')guestLoad();
 })();

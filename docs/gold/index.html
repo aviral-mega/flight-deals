@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#171c24" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png?v=3">
+<title>Gold price · Abu Dhabi</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#141c26;--mute:#5d6a7a;--line:#e1e6ee;--acc:#0a66f0;--good:#0d8a4a;--bad:#c2410c;--gold:#a87400}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171c24;--ink:#e7ecf2;--mute:#95a2b3;--line:#273041;--acc:#5aa2ff;--good:#3fcf8a;--bad:#ff8a5c;--gold:#d9a22b}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:auto;padding:0 14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 8px}a{color:var(--acc);text-decoration:none}
+button,input{font:inherit;color:inherit}
+.muted{color:var(--mute);font-size:12.5px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;min-height:40px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}@media (prefers-color-scheme:dark){.btn.pri{color:#0e1116}}
+.btn:disabled{opacity:.5}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer}
+.k[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.k b{display:block;font-size:27px;line-height:34px;font-weight:700;letter-spacing:-.3px}.k .cur{font-size:13px;color:var(--mute);font-weight:500}
+.down{color:var(--good);font-weight:600}.up{color:var(--bad);font-weight:600}
+.warn{color:var(--bad);font-weight:600}
+#plot{position:relative;touch-action:pan-y}svg{display:block;width:100%;height:auto}svg text{fill:var(--mute);font-size:11px}
+#tip{position:absolute;top:0;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 8px;font-size:12.5px;pointer-events:none;white-space:nowrap;transform:translateX(-50%)}
+.t{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:end;margin-bottom:8px}.t>b{padding-bottom:9px}
+.t label{font-size:12px;color:var(--mute)}
+input[type=number],input[type=text],input[type=password]{width:100%;color:var(--ink);border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 10px;font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chk{padding:6px 0 12px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--mute);font-weight:500}
+summary{cursor:pointer;font-weight:600}ol{padding-left:20px;margin:10px 0}li{margin:5px 0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222c3a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;width:max-content;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none}#toast.show{opacity:1}
+</style></head><body><div class="wrap">
+<header><a href="../">‹ Travel</a><h1>Gold · Abu Dhabi</h1><button class="btn" id="now">Check now</button></header>
+<div id="cards"></div>
+<p class="muted" id="when">Loading…</p>
+<div class="panel"><h2 id="ct"></h2><div id="plot"></div><details style="margin-top:8px"><summary>Daily prices</summary><div id="table"></div></details><details style="margin-top:8px"><summary>When the price changed</summary><div id="log"></div></details></div>
+<div class="panel"><h2>Alerts with sound</h2><p class="muted" style="margin:0 0 10px">AED per gram. Leave a box empty for no alert. All phones get the same alerts.</p>
+<form id="form"><div id="targets"></div>
+<div class="t mv"><b>22K</b><label>Moves within 24 h by<input type="number" inputmode="decimal" step="0.5" min="0" id="m1"></label><label>Then every further<input type="number" inputmode="decimal" step="0.5" min="0" id="m2"></label></div>
+<label class="row chk"><input type="checkbox" id="morning"> Silent price summary every morning</label>
+<div class="row"><button class="btn pri" id="save">Save</button><span class="muted" id="who"></span></div></form></div>
+<div class="panel"><details id="wd"><summary>Show the price on the Home Screen</summary>
+<ol><li>Install the free app <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a>.</li>
+<li><button class="btn" id="copy" type="button">Copy the widget code</button></li>
+<li>In Scriptable tap <b>+</b>, paste, name it <b>Gold</b>, tap <b>Done</b>.</li>
+<li>Hold the Home Screen → <b>Edit → Add Widget → Scriptable</b> → small or medium. The Lock Screen works too.</li>
+<li>Hold the new widget → <b>Edit Widget</b> → Script: <b>Gold</b>.</li></ol>
+<p class="muted">iOS decides how often a widget refreshes, usually a few times an hour.</p></details></div>
+<p class="muted">Retail rate per gram before making charge and VAT, set by the <a href="https://dubaicityofgold.com/">Dubai Jewellery Group</a> and used by shops such as <a href="https://www.malabargoldanddiamonds.com/ae/goldprice">Malabar Gold &amp; Diamonds</a> in Abu Dhabi. Alerts arrive as "Aviral Travel" on phones signed up under Travel → Settings → Notifications.</p>
+</div><div id="toast" role="status"></div>
+<script>
+const $=q=>document.querySelector(q),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const host=location.hostname.match(/^([^.]+)\.github\.io$/i);
+const GH=Object.assign({repo:host?host[1]+'/'+location.pathname.split('/')[1]:'',branch:'main',token:''},LS('fft-gh',{}));
+const own=!!(GH.repo&&GH.token),FILE='/contents/docs/gold/settings.json';
+let D=null,S={targets:{},morning:true},K='22',tt;
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(tt);tt=setTimeout(()=>t.className='',ms||3500)}
+const n2=x=>Number(x).toFixed(2),ORD=['22','24','18','14'],sorted=o=>Object.keys(o).sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b));
+const day=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const time=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dubai'});
+function chg(a,b){if(b==null)return'';const d=Math.round((a-b)*100)/100;return d?'<span class="'+(d<0?'down':'up')+'">'+(d<0?'▼ ':'▲ ')+n2(Math.abs(d))+'</span>':'no change'}
+async function gh(p,o){const r=await fetch('https://api.github.com/repos/'+GH.repo+p,Object.assign({cache:'no-store',headers:{Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json'}},o));if(!r.ok)throw Error('GitHub '+r.status);return r}
+const getData=async()=>{const r=await fetch('data.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json()};
+function draw(){
+ if(!D){$('#when').textContent='No prices yet. The first check has not run.';return}
+ const ks=sorted(D.prices);if(!ks.includes(K))K=ks[0];
+ $('#cards').innerHTML=ks.map(k=>'<button class="k" data-k="'+k+'" aria-pressed="'+(k===K)+'"><span class="muted">'+k+' karat</span><b>'+n2(D.prices[k])+' <span class="cur">AED/g</span></b><span class="muted">'+(chg(D.prices[k],(D.prev||{})[k])||'first day')+(D.prev&&D.prev[k]?' since yesterday':'')+'</span></button>').join('');
+ const late=Date.now()-Date.parse(D.checked)>12*36e5;
+ $('#when').innerHTML='Last changed '+time(D.log[D.log.length-1][0])+' · <span class="'+(late?'warn':'')+'">'+(late?'⚠ last ':'')+'checked '+time(D.checked)+'</span>';
+ chart();
+ const table=(name,rows,f)=>'<table><tr><th>'+name+'</th>'+ks.map(k=>'<th>'+k+'K</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+f(r[0])+'</td>'+ks.map(k=>'<td>'+(r[1][k]?n2(r[1][k]):'–')+'</td>').join('')+'</tr>').join('')+'</table>';
+ $('#table').innerHTML=table('Day',D.days.slice(-60).reverse(),day);$('#log').innerHTML=table('Time',D.log.slice(-40).reverse(),time)}
+function chart(){
+ const P=D.days.slice(-90).filter(r=>r[1][K]).map(r=>[Date.parse(r[0]),r[1][K],r[0]]);
+ $('#ct').textContent=K+'K, AED per gram, last '+Math.min(90,P.length)+' day'+(P.length===1?'':'s');
+ if(P.length<2){$('#plot').innerHTML='<p class="muted">The chart starts tomorrow, with the second day of prices.</p>';return}
+ const W=340,H=170,L=38,R=10,T=26,B=22,t=S.targets[K]||{};
+ let lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1]));const span=Math.max(hi-lo,4);
+ const marks=['below','above'].filter(s=>t[s]&&t[s]>lo-span&&t[s]<hi+span);marks.forEach(s=>{lo=Math.min(lo,t[s]);hi=Math.max(hi,t[s])});
+ const step=[1,2,5,10,20,50,100].find(s=>(hi-lo)/s<=4)||200;lo=Math.floor((lo-.2)/step)*step;hi=Math.ceil((hi+.2)/step)*step;
+ const x=v=>L+(v-P[0][0])/(P[P.length-1][0]-P[0][0])*(W-L-R),y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+ let g='';for(let v=lo;v<=hi;v+=step)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ marks.forEach(s=>g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(t[s])+'" y2="'+y(t[s])+'" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="'+(L+4)+'" y="'+(y(t[s])-4)+'">alert '+s+' '+n2(t[s])+'</text>');
+ const e=P[P.length-1];
+ $('#plot').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+K+'K gold price by day, now '+n2(e[1])+' AED">'+g
+  +'<text x="'+L+'" y="'+(H-5)+'">'+day(P[0][2])+'</text><text x="'+(W-R)+'" y="'+(H-5)+'" text-anchor="end">'+day(e[2])+'</text>'
+  +'<path d="M'+P.map(p=>x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('L')+'" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linejoin="round"/>'
+  +'<line id="cr" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--mute)" visibility="hidden"/><circle id="pt" cx="'+x(e[0])+'" cy="'+y(e[1])+'" r="4.5" fill="var(--gold)" stroke="var(--card)" stroke-width="2"/></svg><div id="tip" hidden></div>';
+ const move=ev=>{const b=$('#plot').getBoundingClientRect(),px=(ev.clientX-b.left)/b.width*W,p=P.reduce((a,c)=>Math.abs(x(c[0])-px)<Math.abs(x(a[0])-px)?c:a),X=x(p[0]);
+  $('#cr').setAttribute('x1',X);$('#cr').setAttribute('x2',X);$('#cr').setAttribute('visibility','visible');$('#pt').setAttribute('cx',X);$('#pt').setAttribute('cy',y(p[1]));
+  const q=$('#tip');q.hidden=false;q.textContent=day(p[2])+' · '+n2(p[1]);q.style.left=Math.min(Math.max(X/W*b.width,52),b.width-52)+'px'};
+ $('#plot').onpointermove=$('#plot').onpointerdown=move;$('#plot').onpointerleave=chart}
+function form(){const ks=D?sorted(D.prices):ORD;
+ $('#targets').innerHTML=ks.map(k=>{const t=S.targets[k]||{};return'<div class="t"><b>'+k+'K</b>'+['below','above'].map(s=>'<label>'+(s==='below'?'Drops to':'Rises to')+'<input type="number" inputmode="decimal" step="0.01" min="0" data-t="'+k+'" data-s="'+s+'" value="'+(t[s]||'')+'"></label>').join('')+'</div>'}).join('');
+ $('#morning').checked=S.morning!==false;const mv=S.move||{first:10,again:5};$('#m1').value=mv.first||'';$('#m2').value=mv.again||'';
+ if(!own){document.querySelectorAll('#form input,#save').forEach(e=>e.disabled=true);$('#who').textContent='Targets can be changed on the phone that is connected to GitHub (Travel → Settings).'}}
+$('#cards').onclick=e=>{const b=e.target.closest('.k');if(b){K=b.dataset.k;draw()}};
+$('#form').onsubmit=async e=>{e.preventDefault();const s={morning:$('#morning').checked,move:{first:parseFloat($('#m1').value)||0,again:parseFloat($('#m2').value)||0},targets:{}};
+ document.querySelectorAll('[data-t]').forEach(i=>{const v=parseFloat(i.value);if(v>0)(s.targets[i.dataset.t]=s.targets[i.dataset.t]||{})[i.dataset.s]=v});
+ for(const[k,t]of Object.entries(s.targets))if(t.below&&t.above&&t.below>=t.above){toast(k+'K: "Drops to" must be lower than "Rises to".',5000);return}
+ $('#save').disabled=true;
+ try{let sha;try{sha=(await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json()).sha}catch(x){if(x.message!=='GitHub 404')throw x}
+  await gh(FILE,{method:'PUT',body:JSON.stringify({message:'Update gold targets from the app',content:btoa(JSON.stringify(s,null,1)+'\n'),branch:GH.branch,sha})});
+  S=s;draw();toast('Saved ✓ Used from the next check.')}
+ catch(x){toast('Not saved: '+x.message,6000)}$('#save').disabled=false};
+$('#now').onclick=async()=>{if(!own){load();return}const b=$('#now'),was=D&&D.checked;b.disabled=true;
+ try{await gh('/actions/workflows/gold.yml/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch})});toast('Checking… about 2 minutes.',5000);
+  for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,10000));const d=await getData().catch(()=>null);if(d&&d.checked!==was){D=d;draw();toast('Updated ✓');break}}}
+ catch(x){toast('Could not start: '+x.message,6000)}b.disabled=false};
+$('#copy').onclick=async()=>{try{const js=fetch('widget.js',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});
+ if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':js.then(t=>new Blob([t],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await js);toast('Copied ✓ Paste it in Scriptable.')}catch(e){toast('Copy failed: '+e.message,5000)}};
+async function load(){D=await getData().catch(()=>D);draw()}
+(async()=>{await load();try{S=own?JSON.parse(atob((await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json()).content)):await(await fetch('settings.json',{cache:'no-store'})).json()}catch(e){if(own){form();$('#save').disabled=true;$('#who').textContent='Could not load the targets ('+e.message+'). Reopen to try again.';return}}
+ S.targets=S.targets||{};form();draw()})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script></body></html>
