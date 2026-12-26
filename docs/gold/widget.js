@@ -1,13 +1,15 @@
-// Gold price in Abu Dhabi, by Aviral. For the free app Scriptable: a Home Screen and Lock Screen widget,
-// and the menu that a tap on it opens.
-const APP = "https://aviral-mega.github.io/flight-deals/gold/";
+// Gold price in Abu Dhabi and the best flight deals, by Aviral. For the free app Scriptable: a Home Screen and
+// Lock Screen widget, and the menu that a tap on it opens. Edit Widget -> Parameter: empty = gold,
+// "flights" = best flight deals, "both" = takes turns, one after the other at each refresh.
+const HOME = "https://aviral-mega.github.io/flight-deals/", APP = HOME + "gold/";
 const fm = FileManager.local(), cache = fm.joinPath(fm.documentsDirectory(), "gold-price.json");
 
 if (args.queryParameters.open === "malabar") await malabar();
 else {
-  const d = await prices();
-  if (config.runsInWidget) Script.setWidget(widget(d, config.widgetFamily || "small"));
-  else await menu(d);
+  const family = config.widgetFamily || "small";
+  if (config.runsInWidget && !family.startsWith("accessory") && showFlights()) Script.setWidget(flights(await deals(), family));
+  else if (config.runsInWidget) Script.setWidget(widget(await prices(), family));
+  else await menu(...(await Promise.all([prices(), deals()])));
 }
 Script.complete();
 
@@ -39,6 +41,34 @@ async function prices() {
   }
   fm.writeString(cache, JSON.stringify(d));
   return d;
+}
+async function deals() {
+  const file = fm.joinPath(fm.documentsDirectory(), "gold-flights.json");
+  try {
+    const d = await load(HOME + "deals.json?t=" + Date.now(), true);
+    if (!d.deals) throw new Error("no deals");
+    fm.writeString(file, JSON.stringify(d));
+    return d;
+  } catch (e) {
+    try { return JSON.parse(fm.readString(file)); } catch (e2) { return null; }
+  }
+}
+function showFlights() {
+  const p = String(args.widgetParameter || "").trim().toLowerCase();
+  if (p !== "both") return p.startsWith("fl");
+  const file = fm.joinPath(fm.documentsDirectory(), "gold-turn.txt"); // what the last refresh showed
+  let last = "";
+  try { last = fm.readString(file); } catch (e) {}
+  fm.writeString(file, last === "gold" ? "flights" : "gold");
+  return last === "gold";
+}
+function days(x) {
+  const [, a, b] = x.dep.split("-"), [, c, e] = x.ret.split("-");
+  const m = n => "JanFebMarAprMayJunJulAugSepOctNovDec".substr((n - 1) * 3, 3);
+  return Number(b) + (a === c ? "" : " " + m(a)) + "–" + Number(e) + " " + m(c);
+}
+function money(n) {
+  return String(n).replace(/\B(?=(\d{3})+$)/g, ",");
 }
 function change(d, k) {
   if (!d.prev || !d.prev[k]) return ["", 0];
@@ -109,20 +139,63 @@ function widget(d, family) {
   return w;
 }
 
+function flights(f, family) {
+  const small = family === "small", w = new ListWidget(), g = new LinearGradient();
+  const ink = Color.white(), mute = new Color("#b9d2f7"), good = new Color("#7ff0b0");
+  g.colors = [new Color("#0a55c8"), new Color("#07285e")];
+  g.locations = [0, 1];
+  w.backgroundGradient = g;
+  w.setPadding(12, 14, 10, 14);
+  w.url = "scriptable:///run/" + encodeURIComponent(Script.name());
+  w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
+  const text = (to, s, font, color) => {
+    const t = to.addText(s);
+    t.font = font;
+    t.textColor = color;
+    t.lineLimit = 1;
+    t.minimumScaleFactor = 0.6;
+  };
+  text(w, "FLIGHTS" + (f ? " · AED for " + f.for : ""), Font.semiboldSystemFont(11), mute);
+  w.addSpacer();
+  if (!f || !f.deals.length) text(w, f ? "No deals right now" : "No connection", Font.systemFont(12), ink);
+  else for (const x of f.deals.slice(0, small ? 3 : family === "large" ? 4 : 3)) {
+    const row = w.addStack();
+    row.centerAlignContent();
+    text(row, x.place, Font.semiboldSystemFont(small ? 11 : 14), ink);
+    if (!small) {
+      row.addSpacer(8);
+      text(row, days(x) + (x.stops ? " · 1 stop" : " · nonstop"), Font.systemFont(11), mute);
+    }
+    row.addSpacer();
+    text(row, money(x.price), Font.boldSystemFont(small ? 13 : 16), x.hit ? good : ink);
+    if (small) text(w, days(x), Font.systemFont(9), mute);
+    w.addSpacer(small ? 3 : 5);
+  }
+  w.addSpacer();
+  const foot = w.addStack();
+  text(foot, f ? "Updated " + clock(f.generated) : "", Font.systemFont(9), mute);
+  foot.addSpacer();
+  text(foot, "by Aviral", Font.italicSystemFont(9), mute);
+  return w;
+}
+
 /* ---- A tap on the widget ---- */
-async function menu(d) {
+async function menu(d, f) {
   while (true) {
     const a = new Alert();
-    a.title = "Gold price, Abu Dhabi";
+    a.title = "Gold and flights";
     a.message = d ? ["22", "24"].map(k => k + "K  AED " + d.now[k].toFixed(2) + "  " + change(d, k)[0]).join("\n") + "\nUpdated " + clock(d.at) : "No connection";
-    a.addAction("Refresh the price");
+    if (f && f.deals.length) a.message += "\n\nBest flights, AED for " + f.for + ":\n" + f.deals.map(x => x.place + "  " + money(x.price) + "  (" + days(x) + ")").join("\n");
+    a.addAction("Refresh");
     a.addAction("Open Malabar price page");
-    a.addAction("Price history and alerts");
+    a.addAction("Gold history and alerts");
+    a.addAction("All flight deals");
     a.addCancelAction("Close");
     const pick = await a.presentSheet();
-    if (pick === 0) { d = await prices(); continue; }
+    if (pick === 0) { [d, f] = await Promise.all([prices(), deals()]); continue; }
     if (pick === 1) await malabar();
     else if (pick === 2) Safari.open(APP);
+    else if (pick === 3) Safari.open(HOME);
     else App.close();
     return;
   }

@@ -1667,6 +1667,32 @@ def fx_inr(state, log=print, demo=False):
     return fx
 
 
+def widget_deals(results, settings, n=4):
+    """The cheapest trips for the Home Screen widget (docs/deals.json): first those at the alert price ("hit", as in
+    Best deals now), then the next cheapest. Fresh fares, easy visa, nonstop or 1 short stop; one per destination."""
+    names = ("key", "origin", "dest", "dep", "ret", "days", "weekday", "price_pp", "family_est", "airline", "stops_out", "stops_back")
+    by, out = {}, []
+    for a in results.get("offers") or []:
+        m = results["dests"].get(a[0])
+        if not m or a[3] <= str(today_gst()):
+            continue
+        o = dict(zip(names, a), group=m["group"], city=m["city"], tier=m["tier"], dest_query=m["dq"], lay_out=a[20], lay_back=a[21],
+                 gate=a[24], seen=a[26], verified={"price": a[14]} if a[14] else None)
+        if a[23]:
+            o["pair"] = {"al_in": a[23][4], "gate_in": a[23][6]}
+        by.setdefault(a[0], []).append(o)
+    for k, lst in by.items():
+        if k in set((settings or {}).get("hidden") or []) or visa_hard(lst[0], settings):
+            continue
+        hit = pick_fare(lst, settings, alert_limit(k, settings))
+        o = hit or pick_fare(lst, settings, float("inf"))
+        if o:
+            out.append({"place": place_label(o), "price": round(cost_for_budget(o, settings)), "dep": o["dep"], "ret": o["ret"],
+                        "stops": max(o["stops_out"], o["stops_back"]), "hit": bool(hit)})
+    out.sort(key=lambda x: (not x["hit"], x["price"]))
+    return {"generated": results.get("generated"), "for": CONFIG["adults"] + n_children(), "deals": out[:n]}
+
+
 def build_dashboard(results, state, settings, path):
     secrets = load_secrets()
     daily = state.get("daily") or {}
@@ -1714,6 +1740,10 @@ def build_dashboard(results, state, settings, path):
     with open(version_file, "w", encoding="utf-8") as f:
         json.dump({"build": build}, f)
     write_pwa_files(os.path.dirname(os.path.abspath(path)))
+    try:
+        save_json(widget_deals(results, settings), os.path.join(os.path.dirname(os.path.abspath(path)), "deals.json"))
+    except Exception as e:  # the widget keeps its last deals
+        print("! Could not write deals.json:", e)
     return path
 
 

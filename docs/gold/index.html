@@ -50,14 +50,7 @@ dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width
 <label class="row chk"><input type="checkbox" id="morning"> Silent price summary every morning</label>
 <div class="row"><button class="btn pri" id="save">Save</button><span class="muted" id="who"></span></div></form></div>
 <div class="panel" id="app"></div>
-<div class="panel"><details id="wd"><summary>Set up Scriptable on this phone</summary>
-<p class="muted">For the price on the Home Screen, and for the Malabar button.</p>
-<ol><li>Install the free app <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a>.</li>
-<li>Open this page in Safari and download <a href="Gold.scriptable" download>the Gold file</a>.</li>
-<li>Open the file → <b>Share → Scriptable → Add to My Scripts</b>. Keep the name <b>Gold</b>.</li>
-<li>Price on the Home Screen: hold an empty spot → <b>Edit → Add Widget → Scriptable</b> → small or medium. Then hold the widget → <b>Edit Widget</b> → Script: <b>Gold</b>. The Lock Screen works too.</li></ol>
-<button class="btn" id="copy" type="button">Files do not open? Copy the widget code</button>
-<p class="muted">iOS decides how often a widget refreshes, usually a few times an hour.</p></details></div>
+<div class="panel"><h2>Widget: gold and flight deals</h2><div class="row"><a class="btn" href="setup.html">Set up this phone</a><button class="btn" id="share">Send the setup to another phone</button></div></div>
 <p class="muted">Retail rate per gram before making charge and VAT, set by the <a href="https://dubaicityofgold.com/">Dubai Jewellery Group</a> and used by shops such as <a href="https://www.malabargoldanddiamonds.com/ae/goldprice">Malabar Gold &amp; Diamonds</a> in Abu Dhabi.</p>
 </div>
 <dialog id="ask"><div id="askp"></div><a class="btn mal" href="scriptable:///run/Gold?open=malabar">Open Malabar page ↗</a><a class="muted" style="display:block;margin-top:12px" href="https://www.malabargoldanddiamonds.com/ae/goldprice" target="_blank" rel="noopener">Open it without Scriptable</a><button class="btn rf">⟳ Refresh</button><button class="btn" id="askx">Close</button></dialog>
@@ -183,8 +176,7 @@ document.querySelectorAll('.rf').forEach(b=>b.onclick=refresh);
  addEventListener('touchstart',e=>{y0=scrollY<=0&&e.touches.length===1&&!$('#ask').open&&!e.target.closest('input,textarea,select,#plot')?e.touches[0].clientY:null;d=0},{passive:true});
  addEventListener('touchmove',e=>{if(y0===null)return;d=e.touches[0].clientY-y0;p.hidden=d<20;p.textContent=d>80?'Release to refresh':'Pull down to refresh'},{passive:true});
  addEventListener('touchend',()=>{if(y0!==null&&d>80)refresh();y0=null;p.hidden=true})})();
-$('#copy').onclick=async()=>{try{const js=fetch('widget.js',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});
- if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':js.then(t=>new Blob([t],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await js);toast('Copied ✓ Paste it in Scriptable.')}catch(e){toast('Copy failed: '+e.message,5000)}};
+$('#share').onclick=async()=>{const url=new URL('setup.html',location.href).href;if(navigator.share)await navigator.share({title:'Gold and flights widget',url}).catch(()=>{});else await copy(url,'Link copied ✓')};
 async function load(){const d=await getData().catch(()=>null);if(d&&(!D||d.checked>=D.checked))D=d;draw()}
 (async()=>{await load();ask();try{S=own?JSON.parse(atob((await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json()).content)):await(await fetch('settings.json',{cache:'no-store'})).json()}catch(e){if(own){form();$('#save').disabled=true;$('#who').textContent='Could not load the targets ('+e.message+'). Reopen to try again.';return}}
  S.targets=S.targets||{};form();draw();panel()})();
