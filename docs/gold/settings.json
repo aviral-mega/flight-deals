@@ -1,0 +1,8 @@
+{
+ "morning": true,
+ "move": {
+  "again": 5,
+  "first": 10
+ },
+ "targets": {}
+}

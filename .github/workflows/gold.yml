@@ -1,0 +1,47 @@
+name: Gold price
+# UAE time (GST) = UTC+4. Reads the UAE retail rate; GitHub may start scheduled runs some minutes late.
+on:
+  schedule:
+    - cron: "3/10 3-19 * * *"    # every 10 minutes, 07:03 to 23:53 UAE time (the rate changes 2 to 5 times a day, from 08:00)
+  workflow_dispatch:              # app: Gold -> Check now
+    inputs:
+      mode:
+        type: choice
+        default: check
+        options: [check, test]    # test = one silent and one normal push
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gold-price
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pywebpush
+      - name: Check the price
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          REPORT_URL: ${{ vars.REPORT_URL || 'https://aviral-mega.github.io/flight-deals/' }}
+          MODE: ${{ github.event.inputs.mode || 'check' }}
+        run: |
+          if [ "$MODE" = "test" ]; then python gold_tracker.py --test; else python gold_tracker.py; fi
+      - name: Save
+        run: |
+          git config user.name "flight-deals-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/gold/data.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Gold price $(TZ=Asia/Dubai date '+%F %H:%M') GST"
+          for i in 1 2 3 4; do git pull --rebase --autostash -X theirs && git push && exit 0; git rebase --abort 2>/dev/null || true; sleep 5; done
+          exit 1
