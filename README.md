@@ -1,6 +1,6 @@
 # ✈️ Family Flight Deal Tracker
 
-*Program created by Aviral.*
+*Programmed & created by Aviral Sehgal.*
 
 Finds the cheapest **round-trip** flights for **2 adults + 1 child** and pushes alerts to your iPhone.
 
@@ -320,7 +320,7 @@ Everything else is in the `CONFIG` block at the top of `flight_tracker.py`:
 
 ---
 
-*Program created by Aviral.*
+*Programmed & created by Aviral Sehgal.*
 
 ## Search
 Pick the airports and passengers (12+ pays as an adult, under 2 sits on a lap). Results come in three tabs: Aviasales (Travelpayouts fares, scaled to the passengers), Google Flights (live through SerpApi when the `SERPAPI_KEY` secret is set, 3 dates per live search; the scans use at most 3 a day; the tab shows what SerpApi says is left) and Skyscanner (links only: it gives no prices to personal apps). Budgets, alerts and daily scans stay on the travellers in `CONFIG`.

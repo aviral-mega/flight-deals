@@ -1775,7 +1775,7 @@ def write_csv(results, path):
                         a[5], a[8], a[14] or "", a[7], a[10], a[11], a[9], m.get("tier"), m.get("visa")])
 
 
-CREDIT = "Program created by Aviral"
+CREDIT = "Programmed & created by Aviral Sehgal"
 
 DASHBOARD_TEMPLATE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1837,7 +1837,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px
 nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);gap:1px;min-width:52px;cursor:pointer}nav button b{font-size:20px;font-weight:400}nav button.on{color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222c3a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}#toast.show{opacity:.96}
 .note{font-size:12.5px;color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:14px 0}
-.credit{text-align:center;font-size:12px;color:var(--mute);margin:18px 0 8px}
+.panel:has(>table){overflow-x:auto}.sig{margin:30px 0 14px;text-align:center;font-size:11px;letter-spacing:.5px;color:var(--mute)}.sig:before{content:"";display:block;width:36px;height:1px;margin:0 auto 11px;background:var(--gold,#c99a35);opacity:.7}.sig b{font-weight:600;color:var(--ink)}
 code{font:12.5px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px}
 .cty{margin-top:8px}.cty b{font-size:13px;margin-right:6px}
 .b.deal{background:#e11d48;border-color:#e11d48;color:#fff;font-weight:700}.dealbox{border-color:#e11d48;box-shadow:0 0 0 1px #e11d48 inset}
@@ -1882,7 +1882,7 @@ nav{padding-top:4px}nav button b{font-size:18px;line-height:22px}#topbar{backgro
 </style></head><body>
 <noscript>__NOSCRIPT__</noscript>
 <div id="splash"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lgS" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#f0b033"/></linearGradient></defs><circle cx="242" cy="256" r="106" fill="none" stroke="currentColor" stroke-width="52"/><rect x="348" y="124" width="54" height="264" rx="27" fill="url(#lgS)"/></svg><p><b>Aviral</b> One</p></div><script>(function(){var s=document.getElementById('splash'),gone=function(){s.remove()};try{if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)||location.search||location.hash||sessionStorage.getItem('fft-splash'))return gone();sessionStorage.setItem('fft-splash','1')}catch(e){return gone()}s.style.display='flex';s.onclick=gone;s.addEventListener('animationend',function(e){if(e.target===s)gone()});setTimeout(gone,4000)})()</script>
-<div id="topbar"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lgA" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#f0b033"/></linearGradient></defs><circle cx="242" cy="256" r="106" fill="none" stroke="currentColor" stroke-width="52"/><rect x="348" y="124" width="54" height="264" rx="27" fill="url(#lgA)"/></svg><b>Aviral One</b> · created by <b>Aviral</b><span id="upd"></span></div><div id="ptr" aria-hidden="true"></div>
+<div id="topbar"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lgA" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#f0b033"/></linearGradient></defs><circle cx="242" cy="256" r="106" fill="none" stroke="currentColor" stroke-width="52"/><rect x="348" y="124" width="54" height="264" rx="27" fill="url(#lgA)"/></svg><b>Aviral One</b><span id="upd"></span></div><div id="ptr" aria-hidden="true"></div>
 <div class="wrap" id="app"></div>
 <div id="sheet"></div><nav id="nav"></nav><div id="toast"></div>
 <script>window.FFT_SERVER=null;</script>
@@ -2039,7 +2039,6 @@ function touch(){S.saved_at=new Date().toISOString();LS.set('fft3-settings',S);d
 const seg=(act,opts,cur)=>'<div class="seg">'+opts.map(o=>'<button data-act="'+act+'" data-v="'+o[0]+'" class="'+(cur===o[0]?'on':'')+'">'+esc(o[1])+'</button>').join('')+'</div>';
 const chipT=(act,label,on,v)=>'<button class="chip sm '+(on?'on':'')+'" data-act="'+act+'"'+(v!=null?' data-v="'+esc(v)+'"':'')+'>'+label+'</button>';
 const opt=(v,l,on)=>'<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(l)+'</option>';
-const credit=()=>'<div class="credit">'+esc(D.credit)+'</div>';
 
 const gst=(iso,o)=>new Date(iso).toLocaleString('en-GB',Object.assign({timeZone:'Asia/Dubai'},o||{hour:'2-digit',minute:'2-digit'}));
 function nextScan(){const g=new Date(Date.now()+4*36e5),now=g.getUTCHours()*60+g.getUTCMinutes(),t=(D.schedule||[]).map(x=>{const p=x.split(':');return +p[0]*60+ +p[1]});
@@ -2241,7 +2240,7 @@ function renderList(){
  +(indH?'<h2 class="sec"><span>\uD83C\uDDEE\uD83C\uDDF3 India & Nepal by area</span><span class="muted small">'+ind.length+' airports</span></h2>'+indH:'')
  +(vh.length?'<h2 class="sec"><span>\uD83D\uDEC2 In budget, but hard visa</span><span class="muted small">no alerts for these</span></h2>'+vh.map(r=>card(r)).join(''):'')
  +'<h2 class="sec"><span>\uD83C\uDFDC\ufe0f Section 2 \u00b7 Near / GCC</span><span class="muted small">grey until '+fmt(S.near_target)+' or less for '+PAX+'</span></h2>'+(s2.length?s2.map(r=>card(r)).join(''):'<div class="empty">Nothing more here with the current filters.</div>')+nearManager()
- +'<div class="note"><b>est.</b> = cached fare for 1 adult \u00d7 '+M.toFixed(1)+' (child \u2248 '+Math.round((M-D.adults)/Math.max(NK,1)*100)+'% of adult), corrected per route by what live checks found.'+(S.true_cost?' <b>True cost</b> adds a checked bag each way on low-cost airlines and visa fees (estimates).':'')+' <b>LIVE</b> = checked on Google Flights for exactly '+D.adults+' adults + '+NK+' child. Per person = adult fare. Always confirm on Google Flights / Skyscanner before booking. Visa notes are a guide only.</div>'+credit();
+ +'<div class="note"><b>est.</b> = cached fare for 1 adult \u00d7 '+M.toFixed(1)+' (child \u2248 '+Math.round((M-D.adults)/Math.max(NK,1)*100)+'% of adult), corrected per route by what live checks found.'+(S.true_cost?' <b>True cost</b> adds a checked bag each way on low-cost airlines and visa fees (estimates).':'')+' <b>LIVE</b> = checked on Google Flights for exactly '+D.adults+' adults + '+NK+' child. Per person = adult fare. Always confirm on Google Flights / Skyscanner before booking. Visa notes are a guide only.</div>';
  const nm=$('#nearmgr');if(nm)nm.addEventListener('toggle',()=>LS.set('fft-nopen',nm.open));const ap=$('#alp');if(ap)ap.addEventListener('toggle',()=>LS.set('fft-aopen',ap.open));[['#sugp','fft-gopen'],['#salep','fft-sopen']].forEach(a=>{const e=$(a[0]);if(e)e.addEventListener('toggle',()=>LS.set(a[1],e.open))});fillCals()}
 const salT=x=>{const f=x.fit||{},a=(f.our||[]).map(a=>a[1]).concat(f.ad?[f.ad]:[]);return a.length?Math.min.apply(0,a):0};
 function salesPanel(){const day=new Date(Date.now()+4*36e5).toISOString().slice(0,10),l=(D.sales||[]).filter(x=>x.home&&Date.now()-Date.parse(x.d)<9*864e5&&((x.tm||{}).till||'9')>=day);if(!l.length)return'';
@@ -2362,7 +2361,7 @@ function renderTargets(){const best={};rowsFor(OFF.filter(x=>pass(x,true))).forE
    +(g==='intl'?'<td class="n"><input style="width:64px" type="number" inputmode="numeric" data-act="visa" data-v="'+esc(m.dq)+'" value="'+Math.round(cx(visaOf(k)))+'"></td>':'')
    +'<td>'+(g==='to_uae'||g==='from_in'?'<span class="muted small">\u2013</span>':chipT('near',nr?'Near':'Main',nr,m.dq))+'</td>'
    +'<td>'+chipT('hide',S.hidden.indexOf(k)>=0?'Hidden':'Hide',S.hidden.indexOf(k)>=0).replace('data-act="hide"','data-act="hide" data-k="'+esc(k)+'"')+'</td></tr>'}).join('')+'</table></div>'});
- h+='<div class="note">Budget and targets drive push alerts from the <b>next run</b> after you tap <b>Save</b>. Hidden destinations never alert.</div>'+credit();
+ h+='<div class="note">Budget and targets drive push alerts from the <b>next run</b> after you tap <b>Save</b>. Hidden destinations never alert.</div>';
  $('#body').innerHTML=h}
 
 function renderHistory(){const Rn=D.runs||[],gs=Object.keys(D.groups);
@@ -2373,7 +2372,7 @@ function renderHistory(){const Rn=D.runs||[],gs=Object.keys(D.groups);
   +ch.slice(0,6).concat(ch.length>9?ch.slice(-3):[]).map(c=>{const m=D.dests[c.k];return'<tr><td><span class="dot" style="background:'+COL[m.group]+'"></span>'+esc(dname(c.k))+'</td><td class="n">'+short(dv(c.b))+'</td><td class="n" style="color:var(--'+(c.pct<0?'good':'bad')+')">'+(c.pct<0?'\u2193':'\u2191')+Math.abs(c.pct).toFixed(0)+'%</td><td>'+chart([{pts:hpts(c.k,1).slice(-30),color:COL[m.group]}],{mini:true,w:120,h:26})+'</td></tr>'}).join('')+'</table></div>'}
  h+='<h2>Alerts sent</h2><div class="panel">'+((D.alerts||[]).length?'<table>'+D.alerts.slice().reverse().slice(0,30).map(a=>'<tr><td class="small">'+esc((a.t||'').slice(0,10))+'</td><td>'+esc(dname(a.key))+' <span class="muted small">'+esc(a.dep||'')+'</span></td><td class="n">'+short(dv(a.price))+'</td><td class="small muted">'+esc(a.reason)+'</td></tr>').join('')+'</table>':'<div class="muted small">No alerts yet.</div>')+'</div>';
  h+='<h2>Search runs</h2><div class="panel">'+(Rn.length?'<table><tr><th>When</th><th class="n">Fares</th>'+gs.map(g=>'<th class="n"><span class="dot" style="background:'+COL[g]+'"></span></th>').join('')+'</tr>'
-  +Rn.slice().reverse().slice(0,20).map(r=>'<tr><td class="small">'+esc(new Date(r.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))+'</td><td class="n">'+(r.matched||0)+'</td>'+gs.map(g=>'<td class="n">'+(r.best&&r.best[g]?short(dv(r.best[g])):'\u2013')+'</td>').join('')+'</tr>').join('')+'</table>':'<div class="muted small">No runs saved yet.</div>')+'</div>'+credit();
+  +Rn.slice().reverse().slice(0,20).map(r=>'<tr><td class="small">'+esc(new Date(r.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))+'</td><td class="n">'+(r.matched||0)+'</td>'+gs.map(g=>'<td class="n">'+(r.best&&r.best[g]?short(dv(r.best[g])):'\u2013')+'</td>').join('')+'</tr>').join('')+'</table>':'<div class="muted small">No runs saved yet.</div>')+'</div>';
  $('#body').innerHTML=h}
 
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -2455,7 +2454,7 @@ function renderSettings(){const r=R(),where=SRV?'Connected to the tracker on thi
  +'<div class="muted small" style="margin-top:8px">Token: GitHub \u2192 Settings \u2192 Developer settings \u2192 Fine-grained tokens \u2192 only this repository \u2192 <b>Contents: Read and write</b> + <b>Actions: Read and write</b>. Stored only in this browser.</div></div>'
  +'<h2>Backup</h2><div class="panel"><label class="lbl">Your settings</label><textarea readonly>'+esc(JSON.stringify(exportS(),null,1))+'</textarea>'
  +'<div class="inl"><button class="btn" data-act="copy">Copy</button></div><label class="lbl" style="margin-top:10px;display:block">Import settings</label><textarea id="imp" placeholder="Paste settings JSON"></textarea><div class="inl"><button class="btn" data-act="import">Import</button><button class="btn ghost" data-act="resetAll">Reset this browser</button></div></div>'
- +'<h2>About</h2><div class="panel small"><b>'+esc(D.credit)+'</b><div class="muted" style="margin-top:6px">Data: '+OFF.length+' fares \u00b7 '+Object.keys(D.dests).length+' destinations \u00b7 '+D.scan_months+' months scanned \u00b7 generated '+esc(D.generated||'')+'. Sources: fares other people found in the last 7 days (Travelpayouts), only from well-known sites and airlines + SerpApi Google Flights live checks.</div></div>'}
+ +'<h2>About</h2><div class="panel small"><div class="muted">Data: '+OFF.length+' fares \u00b7 '+Object.keys(D.dests).length+' destinations \u00b7 '+D.scan_months+' months scanned \u00b7 generated '+esc(D.generated||'')+'. Sources: fares other people found in the last 7 days (Travelpayouts), only from well-known sites and airlines + SerpApi Google Flights live checks.</div></div>'}
 
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 const b64=s=>btoa(unescape(encodeURIComponent(s)));
@@ -2639,7 +2638,7 @@ function hAct(a,ds,el){switch(a){
  LS.set('fft-hf2',HF);render()}
 document.addEventListener('input',e=>{if(e.target.id==='hq'){HQ=e.target.value;clearTimeout(hT);hT=setTimeout(()=>{if(HD)$('#hres').innerHTML=hSearch()},200)}});
 const TABS=[['deals','\u2708\ufe0f','Flights'],['hotels','\uD83C\uDFE8','Hotels'],['targets','\uD83C\uDFAF','Budget'],['history','\uD83D\uDCC8','History'],['settings','\u2699\ufe0f','Settings']];
-function render(){updTop();$('#app').innerHTML=header()+'<div id="body"></div>';
+function render(){updTop();$('#app').innerHTML=header()+'<div id="body"></div><footer class="sig">Programmed &amp; created by <b>Aviral Sehgal</b></footer>';
  $('#nav').innerHTML=TABS.map(t=>'<button data-act="tab" data-v="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('')
   +(SRV?'':'<button data-act="gold"><b>\uD83D\uDFE1</b>Gold</button>');
  ({deals:renderDeals,hotels:renderHotels,targets:renderTargets,history:renderHistory,settings:renderSettings}[TAB]||renderDeals)()}
