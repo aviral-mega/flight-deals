@@ -22,6 +22,7 @@ DATA = os.path.join(HERE, "docs", "gold", "data.json")
 SETTINGS = os.path.join(HERE, "docs", "gold", "settings.json")
 OFFICIAL = "https://dubaicityofgold.com/"               # Dubai Jewellery Group: the source
 BACKUP = "https://www.khaleejtimes.com/gold-forex"      # newspaper copy of the same rate, a little later
+COIN = "\U0001fa99"               # starts every title, to tell gold from flights and hotels at a glance
 KARATS = ("22", "24")                                   # shown in this order; big moves are measured on the first
 MORNING, MORNING_LATEST = 8, 9   # UAE hours: summary at the day's first new rate from 08:00, or at 09:00 without one
 QUIET_BEFORE = 7                 # no pushes from midnight until this hour; what still holds then is sent afterwards
@@ -142,7 +143,7 @@ def target_items(data, settings, url):
                 fired.pop(key, None)
             elif fired.get(key) != t:
                 word = "dropped to" if side == "below" else "rose to"
-                out.append(({"title": "%s %sK gold %s %s" % ("\U0001f7e2" if side == "below" else "\U0001f534", k, word, aed(p)),
+                out.append(({"title": "%s %sK gold %s %s" % (COIN, k, word, aed(p)),
                              "body": "Your target: %s %s. %s" % (side, aed(t), since_yesterday(data, k)),
                              "url": url, "tag": "gold-" + key}, key, t))
     return out
@@ -175,7 +176,7 @@ def move_item(data, settings, now, url):
     d = round(p - ref, 2)
     if not d or abs(d) < step:
         return None
-    return {"title": "%s %sK gold %s %.2f to %s" % ("\U0001f4c9" if d < 0 else "\U0001f4c8", k, "fell" if d < 0 else "rose", abs(d), aed(p)),
+    return {"title": "%s %sK gold %s %.2f to %s" % (COIN, k, "fell" if d < 0 else "rose", abs(d), aed(p)),
             "body": "From %s, %s. %s" % (aed(ref), since, others(data)), "url": url, "tag": "gold-move"}, p
 
 
@@ -198,7 +199,7 @@ def morning_due(data, now):
 def morning_item(data, url):
     ks = karats(data["prices"])
     c = change(data["prices"][ks[0]], (data.get("prev") or {}).get(ks[0]))
-    return {"title": "Gold %sK %s%s" % (ks[0], aed(data["prices"][ks[0]]), "  " + c if c else ""),
+    return {"title": "%s Gold %sK %s%s" % (COIN, ks[0], aed(data["prices"][ks[0]]), "  " + c if c else ""),
             "body": "\n".join("%sK %s  %s" % (k, aed(data["prices"][k]), change(data["prices"][k], (data.get("prev") or {}).get(k)))
                               for k in ks[1:]).rstrip(),
             "url": url, "tag": "gold-morning", "silent": True}
@@ -227,26 +228,45 @@ def run(data, settings, prices, now, send, url):
     return news
 
 
+def recipients(gold, travel):
+    """Phones with the Gold app get gold pushes there (gold icon); the others in the Travel app."""
+    vapid = travel.get("vapid_public") or ""
+    own = [x for x in (gold or {}).get("subs") or [] if x.get("v") == vapid[:16]]  # made with today's push keys
+    replaced = {x.get("replaces") for x in own}
+    return own + [x for x in travel.get("subs") or [] if x["endpoint"] not in replaced]
+
+
 def main():
     ap = argparse.ArgumentParser(description="Gold prices, Abu Dhabi")
     ap.add_argument("--no-notify", action="store_true", help="print the notifications instead of sending them")
     ap.add_argument("--test", action="store_true", help="send one silent and one normal test push")
     args = ap.parse_args()
     secrets = ft.load_secrets()
-    phones = ft.clean_settings(ft.load_json(os.path.join(HERE, "settings.json"), {}) or {})
-    url = (secrets.get("REPORT_URL") or "https://aviral-mega.github.io/flight-deals/").rstrip("/") + "/gold/"
+    settings = ft.load_json(SETTINGS, {}) or {}
+    travel = (ft.clean_settings(ft.load_json(os.path.join(HERE, "settings.json"), {}) or {}).get("push")) or {}
+    phones = {"push": {"subs": recipients(settings, travel)}}
+    url = (secrets.get("REPORT_URL") or "https://aviral-mega.github.io/flight-deals/").rstrip("/") + "/gold/?push=1"  # the app then offers Malabar's page
 
     def send(items):
         for i in items:
             print("  PUSH%s %s | %s" % (" (silent)" if i.get("silent") else "", i["title"], i["body"]))
-        return 0 if args.no_notify else ft.send_webpush(phones, secrets, items)
+        if args.no_notify:
+            return 0
+        n = ft.send_webpush(phones, secrets, items)
+        left = {x["endpoint"] for x in phones["push"]["subs"]}
+        gone = [x for x in settings.get("subs") or [] if x.get("v") == (travel.get("vapid_public") or "")[:16] and x["endpoint"] not in left]
+        if gone:  # the Gold app was deleted on that phone: back to the Travel app
+            settings["subs"] = [x for x in settings["subs"] if x not in gone]
+            ft.save_json(settings, SETTINGS)
+            phones["push"]["subs"] = recipients(settings, travel)
+        return n
 
     data = ft.load_json(DATA, {}) or {}
     if args.test:
         if not data.get("prices"):
             sys.exit("No prices saved yet: run a normal check first.")
         quiet = dict(morning_item(data, url), tag="gold-test-1")
-        loud = {"title": "\U0001f514 Gold alert test", "body": "A target alert arrives like this, with sound.", "url": url, "tag": "gold-test-2"}
+        loud = {"title": COIN + " Gold alert test", "body": "A target alert arrives like this, with sound.", "url": url, "tag": "gold-test-2"}
         return 0 if send([quiet, loud]) else 1
     now = dt.datetime.now(ft.GST)
     try:
@@ -260,7 +280,7 @@ def main():
             old = True
         return 1 if old else 0
     print("Gold", prices)
-    if run(data, ft.load_json(SETTINGS, {}) or {}, prices, now, send, url):
+    if run(data, settings, prices, now, send, url):
         ft.save_json(data, DATA, indent=None)
     return 0
 

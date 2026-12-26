@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#171c24" media="(prefers-color-scheme:dark)">
-<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png?v=3">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Gold">
 <title>Gold price · Abu Dhabi</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#141c26;--mute:#5d6a7a;--line:#e1e6ee;--acc:#0a66f0;--good:#0d8a4a;--bad:#c2410c;--gold:#a87400}
@@ -32,17 +32,23 @@ input[type=number],input[type=text],input[type=password]{width:100%;color:var(--
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chk{padding:6px 0 12px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--mute);font-weight:500}
 summary{cursor:pointer;font-weight:600}ol{padding-left:20px;margin:10px 0}li{margin:5px 0}
+.mal{display:block;text-align:center;font-weight:600;padding:12px;border-color:var(--gold);color:var(--ink)}
+textarea,select{width:100%;color:var(--ink);font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 10px;margin:4px 0 8px}textarea{min-height:64px}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(340px,90vw);padding:18px;text-align:center}dialog::backdrop{background:rgba(10,15,25,.55)}dialog .btn{display:block;width:100%;margin-top:10px}dialog b{font-size:20px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222c3a;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;width:max-content;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none}#toast.show{opacity:1}
 </style></head><body><div class="wrap">
-<header><a href="../">‹ Travel</a><h1>Gold · Abu Dhabi</h1><button class="btn" id="now">Check now</button></header>
+<header><a href="../" id="back">‹ Travel</a><h1>Gold · Abu Dhabi</h1><button class="btn" id="now">Check now</button></header>
 <div id="cards"></div>
 <p class="muted" id="when">Loading…</p>
+<a class="btn mal" href="https://www.malabargoldanddiamonds.com/ae/goldprice" target="_blank" rel="noopener">Open Malabar gold price page ↗</a>
+<p class="muted" style="margin:6px 0 0">Choose United Arab Emirates and Abu Dhabi there, then tap Submit.</p>
 <div class="panel"><h2 id="ct"></h2><div id="plot"></div><details style="margin-top:8px"><summary>Daily prices</summary><div id="table"></div></details><details style="margin-top:8px"><summary>When the price changed</summary><div id="log"></div></details></div>
 <div class="panel"><h2>Alerts with sound</h2><p class="muted" style="margin:0 0 10px">AED per gram. Leave a box empty for no alert. All phones get the same alerts.</p>
 <form id="form"><div id="targets"></div>
 <div class="t mv"><b>22K</b><label>Moves within 24 h by<input type="number" inputmode="decimal" step="0.5" min="0" id="m1"></label><label>Then every further<input type="number" inputmode="decimal" step="0.5" min="0" id="m2"></label></div>
 <label class="row chk"><input type="checkbox" id="morning"> Silent price summary every morning</label>
 <div class="row"><button class="btn pri" id="save">Save</button><span class="muted" id="who"></span></div></form></div>
+<div class="panel" id="app"></div>
 <div class="panel"><details id="wd"><summary>Show the price on the Home Screen</summary>
 <ol><li>Install the free app <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a>.</li>
 <li><button class="btn" id="copy" type="button">Copy the widget code</button></li>
@@ -50,13 +56,17 @@ summary{cursor:pointer;font-weight:600}ol{padding-left:20px;margin:10px 0}li{mar
 <li>Hold the Home Screen → <b>Edit → Add Widget → Scriptable</b> → small or medium. The Lock Screen works too.</li>
 <li>Hold the new widget → <b>Edit Widget</b> → Script: <b>Gold</b>.</li></ol>
 <p class="muted">iOS decides how often a widget refreshes, usually a few times an hour.</p></details></div>
-<p class="muted">Retail rate per gram before making charge and VAT, set by the <a href="https://dubaicityofgold.com/">Dubai Jewellery Group</a> and used by shops such as <a href="https://www.malabargoldanddiamonds.com/ae/goldprice">Malabar Gold &amp; Diamonds</a> in Abu Dhabi. Alerts arrive as "Aviral Travel" on phones signed up under Travel → Settings → Notifications.</p>
-</div><div id="toast" role="status"></div>
+<p class="muted">Retail rate per gram before making charge and VAT, set by the <a href="https://dubaicityofgold.com/">Dubai Jewellery Group</a> and used by shops such as <a href="https://www.malabargoldanddiamonds.com/ae/goldprice">Malabar Gold &amp; Diamonds</a> in Abu Dhabi.</p>
+</div>
+<dialog id="ask"><div id="askp"></div><a class="btn mal" href="https://www.malabargoldanddiamonds.com/ae/goldprice" target="_blank" rel="noopener">Open Malabar page ↗</a><button class="btn" id="askx">Close</button></dialog>
+<div id="toast" role="status"></div>
 <script>
 const $=q=>document.querySelector(q),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const host=location.hostname.match(/^([^.]+)\.github\.io$/i);
+const Q=new URLSearchParams(location.search);if(Q.get('app'))localStorage.setItem('gold-app','1');
+const APP=!!LS('gold-app',0)&&!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
 const GH=Object.assign({repo:host?host[1]+'/'+location.pathname.split('/')[1]:'',branch:'main',token:''},LS('fft-gh',{}));
-const own=!!(GH.repo&&GH.token),FILE='/contents/docs/gold/settings.json';
+const own=!!(GH.repo&&GH.token),RAW='https://raw.githubusercontent.com/'+GH.repo+'/'+GH.branch+'/',FILE='/contents/docs/gold/settings.json';
 let D=null,S={targets:{},morning:true},K='22',tt;
 function toast(m,ms){const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(tt);tt=setTimeout(()=>t.className='',ms||3500)}
 const n2=x=>Number(x).toFixed(2),ORD=['22','24'],sorted=o=>Object.keys(o).sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b));
@@ -97,16 +107,63 @@ function chart(){
 function form(){const ks=D?sorted(D.prices):ORD;
  $('#targets').innerHTML=ks.map(k=>{const t=S.targets[k]||{};return'<div class="t"><b>'+k+'K</b>'+['below','above'].map(s=>'<label>'+(s==='below'?'Drops to':'Rises to')+'<input type="number" inputmode="decimal" step="0.01" min="0" data-t="'+k+'" data-s="'+s+'" value="'+(t[s]||'')+'"></label>').join('')+'</div>'}).join('');
  $('#morning').checked=S.morning!==false;const mv=S.move||{first:10,again:5};$('#m1').value=mv.first||'';$('#m2').value=mv.again||'';
- if(!own){document.querySelectorAll('#form input,#save').forEach(e=>e.disabled=true);$('#who').textContent='Targets can be changed on the phone that is connected to GitHub (Travel → Settings).'}}
+ if(!own){document.querySelectorAll('#form input,#save').forEach(e=>e.disabled=true);$('#who').textContent='Targets can be changed on the phone that is connected to GitHub (Travel → Gold).'}}
 $('#cards').onclick=e=>{const b=e.target.closest('.k');if(b){K=b.dataset.k;draw()}};
-$('#form').onsubmit=async e=>{e.preventDefault();const s={morning:$('#morning').checked,move:{first:parseFloat($('#m1').value)||0,again:parseFloat($('#m2').value)||0},targets:{}};
- document.querySelectorAll('[data-t]').forEach(i=>{const v=parseFloat(i.value);if(v>0)(s.targets[i.dataset.t]=s.targets[i.dataset.t]||{})[i.dataset.s]=v});
- for(const[k,t]of Object.entries(s.targets))if(t.below&&t.above&&t.below>=t.above){toast(k+'K: "Drops to" must be lower than "Rises to".',5000);return}
+$('#form').onsubmit=async e=>{e.preventDefault();const f={morning:$('#morning').checked,move:{first:parseFloat($('#m1').value)||0,again:parseFloat($('#m2').value)||0},targets:{}};
+ document.querySelectorAll('[data-t]').forEach(i=>{const v=parseFloat(i.value);if(v>0)(f.targets[i.dataset.t]=f.targets[i.dataset.t]||{})[i.dataset.s]=v});
+ for(const[k,t]of Object.entries(f.targets))if(t.below&&t.above&&t.below>=t.above){toast(k+'K: "Drops to" must be lower than "Rises to".',5000);return}
  $('#save').disabled=true;
- try{let sha;try{sha=(await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json()).sha}catch(x){if(x.message!=='GitHub 404')throw x}
-  await gh(FILE,{method:'PUT',body:JSON.stringify({message:'Update gold targets from the app',content:btoa(JSON.stringify(s,null,1)+'\n'),branch:GH.branch,sha})});
-  S=s;draw();toast('Saved ✓ Used from the next check.')}
+ try{await update(s=>Object.assign(s,f));draw();toast('Saved ✓ Used from the next check.')}
  catch(x){toast('Not saved: '+x.message,6000)}$('#save').disabled=false};
+/* Changes one part of settings.json and keeps what another phone saved meanwhile. */
+async function update(fn){const r=await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json(),s=fn(JSON.parse(atob(r.content)));
+ await gh(FILE,{method:'PUT',body:JSON.stringify({message:'Update gold settings from the app',content:btoa(JSON.stringify(s,null,1)+'\n'),branch:GH.branch,sha:r.sha})});S=s;S.targets=S.targets||{}}
+
+/* ---- The Gold app: its own Home Screen icon, so gold pushes carry the gold icon ---- */
+const b64u=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),ub64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const pack=(k,o)=>k+'.'+b64u(new TextEncoder().encode(JSON.stringify(o))),unpack=(k,t)=>{try{return JSON.parse(new TextDecoder().decode(ub64(t.match(new RegExp(k+'\\.([A-Za-z0-9_-]+)'))[1])))}catch(e){return null}};
+const store=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let T=null;
+async function travel(){if(!T){const r=await fetch(RAW+'settings.json?t='+Date.now());if(!r.ok)throw Error('no connection');T=(await r.json()).push||{}}return T}
+async function subscribe(){const pub=T.vapid_public;if(!pub)throw Error('Push is not set up in the Travel app');
+ if(await Notification.requestPermission()!=='granted')throw Error('Notifications are blocked. iPhone Settings → Notifications → Gold → Allow.');
+ const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+ if(s&&s.options.applicationServerKey&&b64u(new Uint8Array(s.options.applicationServerKey))!==pub){await s.unsubscribe();s=null}
+ s=(s||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(pub)})).toJSON();store('gold-sub',s.endpoint);
+ return{endpoint:s.endpoint,keys:s.keys,v:pub.slice(0,16)}}
+const addSub=(sub,replaces)=>update(s=>{s.subs=(s.subs||[]).filter(x=>x.endpoint!==sub.endpoint&&(!replaces||x.replaces!==replaces)).concat([Object.assign({},sub,replaces?{replaces}:{})]);return s});
+const hasSub=()=>{const e=LS('gold-sub','');return!!e&&(S.subs||[]).some(x=>x.endpoint===e)};
+async function panel(){const el=$('#app');
+ if(APP){
+  if(hasSub()){el.innerHTML='<h2>Notifications</h2><span class="down">✓ On.</span> <span class="muted">Gold alerts arrive here with the gold icon.</span>';return}
+  await travel().catch(()=>{});const req=LS('gold-req','');
+  el.innerHTML='<h2>Turn on gold notifications</h2>'+(own?'<button class="btn pri" data-a="on">Turn on</button>'
+   :'<p class="muted" style="margin:0 0 6px"><b>On the phone that manages the app:</b> open Travel → Gold → "Gold app with its own icon", tap "Copy connection" and paste it here:</p><textarea id="con" placeholder="Paste the connection"></textarea><button class="btn pri" data-a="con">Connect</button>'
+   +'<p class="muted" style="margin:14px 0 6px"><b>Another phone:</b> '+(req?'send this request to the phone that manages the app.':'allow notifications, then send the request.')+'</p><button class="btn" data-a="'+(req?'send':'req')+'">'+(req?'Send request':'Allow notifications')+'</button>');return}
+ const link=location.origin+location.pathname;let h='<details><summary>Gold app with its own icon</summary><p class="muted">Gold notifications then carry a gold icon instead of the Travel one.</p><ol><li>Open <b>Safari</b> and go to this page: <button class="btn" data-a="link">Copy the link</button></li><li>Share → <b>Add to Home Screen</b> → Add.</li>';
+ if(own){h+='<li>This phone: <button class="btn" data-a="copycon">Copy connection</button>, open <b>Gold</b> from the Home Screen, paste it at the bottom, tap Connect, then Turn on. The connection is a key to your GitHub project: do not send it to anyone.</li><li>The other phone: do steps 1 and 2 there, then tap <b>Allow notifications</b> and <b>Send request</b>. Paste its request here:</li></ol><textarea id="req" placeholder="Paste the request"></textarea><label class="muted">Whose phone is it? Its gold alerts in Travel stop.<select id="who2"></select></label><button class="btn pri" data-a="ok">Approve</button>'}
+ else h+='<li>Open <b>Gold</b> from the Home Screen, tap <b>Allow notifications</b> and send the request to the phone that manages the app.</li></ol>';
+ el.innerHTML=h+'</details>';
+ if(own){try{await travel();const me=LS('fft-mysub',''),done=(S.subs||[]).map(x=>x.replaces),L=(T.subs||[]).slice().sort((a,b)=>(a.endpoint===me)-(b.endpoint===me));
+  L.forEach(x=>$('#who2').add(new Option((x.name||'Phone')+(x.endpoint===me?' (this one)':'')+(done.includes(x.endpoint)?' · has the Gold app':''),x.endpoint)))}catch(e){}$('#who2').add(new Option('It gets no alerts in Travel',''))}}
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copy failed')}};
+$('#app').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;b.disabled=true;
+ try{switch(b.dataset.a){
+  case'link':await copy(location.origin+location.pathname,'Link copied ✓ Paste it in Safari.');break;
+  case'copycon':await copy(pack('GOLDC',{repo:GH.repo,branch:GH.branch,token:GH.token,me:LS('fft-mysub','')}),'Copied ✓ Paste it in the Gold app.');break;
+  case'con':{const c=unpack('GOLDC',$('#con').value);if(!c||!c.token)throw Error('That is not the full connection. Copy it again.');store('fft-gh',{repo:c.repo,branch:c.branch,token:c.token});store('gold-me',c.me||'');location.reload();return}
+  case'on':await travel();await addSub(await subscribe(),LS('gold-me',''));await panel();toast('Notifications are on ✓');break;
+  case'req':await travel();store('gold-req','Please allow gold alerts on my phone. Paste this whole message in Travel > Gold > Gold app with its own icon.\n\n'+pack('GOLDR',await subscribe()));await panel();break;
+  case'send':{const t=LS('gold-req','');if(navigator.share)await navigator.share({text:t}).catch(()=>{});else await copy(t,'Copied ✓ Paste it in a message.');break}
+  case'ok':{await travel();const r=unpack('GOLDR',$('#req').value);if(!r||!/^https:\/\//.test(r.endpoint||'')||!r.keys)throw Error('That is not a full request. Copy all of it.');if(r.v!==T.vapid_public.slice(0,16))throw Error('This request is too old. Ask for a new one.');
+   await addSub({endpoint:r.endpoint,keys:{p256dh:r.keys.p256dh,auth:r.keys.auth},v:r.v},$('#who2').value);await panel();toast('Approved ✓ Gold alerts now go to the Gold app there.',5000)}}}
+ catch(x){toast(x.message,6000)}b.disabled=false};
+function ask(){if(!Q.get('push')||!D)return;history.replaceState(null,'',location.pathname);
+ $('#askp').innerHTML=sorted(D.prices).map(k=>'<div>'+k+'K <b>'+n2(D.prices[k])+'</b> AED <span class="muted">'+chg(D.prices[k],(D.prev||{})[k])+'</span></div>').join('');$('#ask').showModal()}
+$('#askx').onclick=()=>$('#ask').close();$('#ask a').onclick=()=>$('#ask').close();
+if(APP)$('#back').hidden=true;
+if('serviceWorker'in navigator&&APP)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+
 $('#now').onclick=async()=>{if(!own){load();return}const b=$('#now'),was=D&&D.checked;b.disabled=true;
  try{await gh('/actions/workflows/gold.yml/dispatches',{method:'POST',body:JSON.stringify({ref:GH.branch})});toast('Checking… about 2 minutes.',5000);
   for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,10000));const d=await getData().catch(()=>null);if(d&&d.checked!==was){D=d;draw();toast('Updated ✓');break}}}
@@ -114,7 +171,7 @@ $('#now').onclick=async()=>{if(!own){load();return}const b=$('#now'),was=D&&D.ch
 $('#copy').onclick=async()=>{try{const js=fetch('widget.js',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});
  if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':js.then(t=>new Blob([t],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await js);toast('Copied ✓ Paste it in Scriptable.')}catch(e){toast('Copy failed: '+e.message,5000)}};
 async function load(){D=await getData().catch(()=>D);draw()}
-(async()=>{await load();try{S=own?JSON.parse(atob((await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json()).content)):await(await fetch('settings.json',{cache:'no-store'})).json()}catch(e){if(own){form();$('#save').disabled=true;$('#who').textContent='Could not load the targets ('+e.message+'). Reopen to try again.';return}}
- S.targets=S.targets||{};form();draw()})();
+(async()=>{await load();ask();try{S=own?JSON.parse(atob((await(await gh(FILE+'?ref='+encodeURIComponent(GH.branch))).json()).content)):await(await fetch('settings.json',{cache:'no-store'})).json()}catch(e){if(own){form();$('#save').disabled=true;$('#who').textContent='Could not load the targets ('+e.message+'). Reopen to try again.';return}}
+ S.targets=S.targets||{};form();draw();panel()})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 </script></body></html>

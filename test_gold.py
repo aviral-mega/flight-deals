@@ -103,6 +103,15 @@ class Gold(unittest.TestCase):
         self.assertEqual(self.step(at(27, 9, 3), 402, **m), ["gold-morning"])
         self.assertIn("no change", self.sent[0]["title"])
 
+    def test_recipients(self):
+        travel = {"vapid_public": "K" * 80, "subs": [{"endpoint": "a"}, {"endpoint": "b"}]}
+        gold = {"subs": [{"endpoint": "g", "v": "K" * 16, "replaces": "a"}]}
+        ends = lambda s: [x["endpoint"] for x in g.recipients(s, travel)]
+        self.assertEqual(ends(gold), ["g", "b"])
+        self.assertEqual(ends({}), ["a", "b"])
+        gold["subs"][0]["v"] = "old"
+        self.assertEqual(ends(gold), ["a", "b"])
+
     def test_saves_only_news(self):
         self.step(at(26, 9), 405)
         self.assertTrue(self.news)
