@@ -39,9 +39,9 @@
  ],
  "best": {
   "from_in:ALA": {
-   "dep": "2027-02-25",
-   "price": 5103,
-   "ret": "2027-03-02",
+   "dep": "2027-04-12",
+   "price": 5079,
+   "ret": "2027-04-22",
    "seen": "2026-12-26"
   },
   "from_in:BKK": {
@@ -59,7 +59,7 @@
   "from_in:DPS": {
    "dep": "2027-01-14",
    "price": 4923,
-   "ret": "2027-01-19",
+   "ret": "2027-01-20",
    "seen": "2026-12-26"
   },
   "from_in:HAN": {
@@ -93,9 +93,9 @@
    "seen": "2026-12-26"
   },
   "from_in:MLE": {
-   "dep": "2027-02-08",
-   "price": 4287,
-   "ret": "2027-02-14",
+   "dep": "2027-01-10",
+   "price": 4551,
+   "ret": "2027-01-20",
    "seen": "2026-12-26"
   },
   "from_in:MRU": {
@@ -159,10 +159,10 @@
    "seen": "2026-12-26"
   },
   "india:HYD": {
-   "dep": "2026-12-25",
-   "price": 5640,
-   "ret": "2026-12-30",
-   "seen": "2026-12-24"
+   "dep": "2027-02-13",
+   "price": 3240,
+   "ret": "2027-02-18",
+   "seen": "2026-12-26"
   },
   "india:LKO": {
    "dep": "2026-12-30",
@@ -207,9 +207,9 @@
    "seen": "2026-12-26"
   },
   "intl:BKK": {
-   "dep": "2027-01-14",
-   "price": 4473,
-   "ret": "2027-01-23",
+   "dep": "2027-03-18",
+   "price": 4494,
+   "ret": "2027-03-28",
    "seen": "2026-12-26"
   },
   "intl:BUH": {
@@ -303,9 +303,9 @@
    "seen": "2026-12-26"
   },
   "intl:KWI": {
-   "dep": "2027-01-05",
-   "price": 2139,
-   "ret": "2027-01-14",
+   "dep": "2027-01-18",
+   "price": 2403,
+   "ret": "2027-01-24",
    "seen": "2026-12-26"
   },
   "intl:LON": {
@@ -326,6 +326,12 @@
    "ret": "2027-02-01",
    "seen": "2026-12-26"
   },
+  "intl:MIL": {
+   "dep": "2027-03-27",
+   "price": 5067,
+   "ret": "2027-04-04",
+   "seen": "2026-12-26"
+  },
   "intl:MLE": {
    "dep": "2027-02-11",
    "price": 5565,
@@ -333,9 +339,9 @@
    "seen": "2026-12-26"
   },
   "intl:MNL": {
-   "dep": "2027-02-10",
-   "price": 4659,
-   "ret": "2027-02-17",
+   "dep": "2027-04-07",
+   "price": 4749,
+   "ret": "2027-04-14",
    "seen": "2026-12-26"
   },
   "intl:MOW": {
@@ -347,7 +353,7 @@
   "intl:MRU": {
    "dep": "2027-04-23",
    "price": 9663,
-   "ret": "2027-04-28",
+   "ret": "2027-05-01",
    "seen": "2026-12-26"
   },
   "intl:NBO": {
@@ -2721,25 +2727,25 @@
     "from_in:ALA": {
      "airline": "KC",
      "city": "Almaty",
-     "days": 5,
+     "days": 10,
      "deal": null,
-     "dep": "2027-02-25",
+     "dep": "2027-04-12",
      "dest": "ALA",
      "dest_query": "ALA",
-     "est": 5103,
+     "est": 5079,
      "group": "from_in",
      "hol": [],
      "live": false,
      "origin": "DEL",
      "origin_query": "DEL",
      "pair": true,
-     "price": 5103,
-     "ret": "2027-03-02",
+     "price": 5079,
+     "ret": "2027-04-22",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-25T20:55:15+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTI1agcIARIDREVMcgcIARIDQUxBQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAzLTAyagcIARIDQUxBcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2026-12-26T16:23:59+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTA0LTEyagcIARIDREVMcgcIARIDQUxBQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTA0LTIyagcIARIDQUxBcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "from_in:BKK": {
      "airline": "XJ",
@@ -3179,6 +3185,29 @@
      "t": "2026-12-25T20:02:21+00:00",
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTI3agcIARIDQVVIcgcIARIDR09JQAFAAUACSAFwAYIBCwj___________8BmAEC",
      "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTAzagcIARIDR09YcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
+    },
+    "india:HYD": {
+     "airline": "IX",
+     "city": "Hyderabad",
+     "days": 5,
+     "deal": "DEAL: promo drop, 43% cheaper than the last scan (AED 5,640)",
+     "dep": "2027-02-13",
+     "dest": "HYD",
+     "dest_query": "HYD",
+     "est": 3240,
+     "group": "india",
+     "hol": [],
+     "live": false,
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": false,
+     "price": 3240,
+     "ret": "2027-02-18",
+     "saver": false,
+     "stops": 1,
+     "t": "2026-12-26T16:23:59+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTEzagcIARIDRFhCcgcIARIDSFlEGh4SCjIwMjctMDItMThqBwgBEgNIWURyBwgBEgNEWEJAAUABQAJIAXABggELCP___________wGYAQE",
+     "url2": null
     },
     "india:LKO": {
      "airline": "6E",
@@ -3792,6 +3821,29 @@
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTI1agcIARIDRFhCcgcIARIDTUVEGh4SCjIwMjctMDItMDFqBwgBEgNNRURyBwgBEgNEWEJAAUABQAJIAXABggELCP___________wGYAQE",
      "url2": null
     },
+    "intl:MIL": {
+     "airline": "VF",
+     "city": "Milan",
+     "days": 8,
+     "deal": null,
+     "dep": "2027-03-27",
+     "dest": "BGY",
+     "dest_query": "MIL",
+     "est": 5067,
+     "group": "intl",
+     "hol": [],
+     "live": false,
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": false,
+     "price": 5067,
+     "ret": "2027-04-04",
+     "saver": false,
+     "stops": 2,
+     "t": "2026-12-26T16:23:59+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAzLTI3agcIARIDRFhCcgcIARIDQkdZGh4SCjIwMjctMDQtMDRqBwgBEgNCR1lyBwgBEgNEWEJAAUABQAJIAXABggELCP___________wGYAQE",
+     "url2": null
+    },
     "intl:MLE": {
      "airline": "6E",
      "city": "Male",
@@ -4171,7 +4223,8 @@
     "2026-12-26T04:15:55+00:00",
     "2026-12-26T04:34:16+00:00",
     "2026-12-26T08:32:40+00:00",
-    "2026-12-26T12:24:48+00:00"
+    "2026-12-26T12:24:48+00:00",
+    "2026-12-26T16:23:59+00:00"
    ]
   }
  },
@@ -4184,10 +4237,10 @@
   "from_in:ALA": [
    [
     "2026-12-26",
-    5103,
+    5079,
     null,
-    "2027-02-25",
-    "2027-03-02"
+    "2027-04-12",
+    "2027-04-22"
    ]
   ],
   "from_in:BKK": [
@@ -4461,6 +4514,13 @@
     null,
     "2026-12-25",
     "2026-12-30"
+   ],
+   [
+    "2026-12-26",
+    3240,
+    null,
+    "2027-02-13",
+    "2027-02-18"
    ]
   ],
   "india:LKO": [
@@ -5049,6 +5109,15 @@
     "2027-02-01"
    ]
   ],
+  "intl:MIL": [
+   [
+    "2026-12-26",
+    5067,
+    null,
+    "2027-03-27",
+    "2027-04-04"
+   ]
+  ],
   "intl:MLE": [
    [
     "2026-12-24",
@@ -5429,7 +5498,7 @@
  },
  "last_daily": "2026-12-26",
  "last_full": "2026-12-26",
- "last_run": "2026-12-26T12:24:49",
+ "last_run": "2026-12-26T16:24:03",
  "ow_method": {
   "date": "2026-12-24",
   "days": 51,
@@ -5704,6 +5773,19 @@
    "fares": 13621,
    "matched": 1348,
    "t": "2026-12-26T12:24:49+00:00"
+  },
+  {
+   "best": {
+    "from_in": 1971,
+    "india": 2985,
+    "intl": 2202,
+    "to_uae": 4848
+   },
+   "dests": 59,
+   "errors": 0,
+   "fares": 13740,
+   "matched": 1359,
+   "t": "2026-12-26T16:24:03+00:00"
   }
  ],
  "sales_fit": {
