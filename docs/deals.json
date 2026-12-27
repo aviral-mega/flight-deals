@@ -17,22 +17,22 @@
    "stops": 0
   },
   {
+   "dep": "2027-02-06",
+   "hit": false,
+   "place": "DEL\u2192Ho Chi Minh City",
+   "price": 2655,
+   "ret": "2027-02-16",
+   "stops": 0
+  },
+  {
    "dep": "2027-02-08",
    "hit": false,
    "place": "Cairo",
    "price": 2709,
    "ret": "2027-02-16",
    "stops": 1
-  },
-  {
-   "dep": "2027-02-13",
-   "hit": false,
-   "place": "Hyderabad",
-   "price": 3240,
-   "ret": "2027-02-18",
-   "stops": 1
   }
  ],
  "for": 3,
- "generated": "2026-12-27T16:24:13+00:00"
+ "generated": "2026-12-27T19:30:03+00:00"
 }
