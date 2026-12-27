@@ -93,9 +93,9 @@
    "seen": "2026-12-27"
   },
   "from_in:MLE": {
-   "dep": "2027-01-10",
-   "price": 4551,
-   "ret": "2027-01-20",
+   "dep": "2027-02-24",
+   "price": 4275,
+   "ret": "2027-03-04",
    "seen": "2026-12-27"
   },
   "from_in:MOW": {
@@ -129,9 +129,9 @@
    "seen": "2026-12-27"
   },
   "india:AMD": {
-   "dep": "2027-01-01",
-   "price": 5178,
-   "ret": "2027-01-08",
+   "dep": "2027-01-07",
+   "price": 5265,
+   "ret": "2027-01-12",
    "seen": "2026-12-27"
   },
   "india:ATQ": {
@@ -178,7 +178,7 @@
   },
   "india:LKO": {
    "dep": "2026-12-30",
-   "price": 5763,
+   "price": 5841,
    "ret": "2027-01-09",
    "seen": "2026-12-27"
   },
@@ -189,9 +189,9 @@
    "seen": "2026-12-27"
   },
   "india:TRV": {
-   "dep": "2027-02-11",
-   "price": 3480,
-   "ret": "2027-02-21",
+   "dep": "2027-02-09",
+   "price": 3339,
+   "ret": "2027-02-17",
    "seen": "2026-12-27"
   },
   "intl:AHB": {
@@ -393,15 +393,15 @@
    "seen": "2026-12-27"
   },
   "intl:SIN": {
-   "dep": "2027-01-29",
-   "price": 5793,
-   "ret": "2027-02-06",
+   "dep": "2027-03-01",
+   "price": 5862,
+   "ret": "2027-03-06",
    "seen": "2026-12-27"
   },
   "intl:SLL": {
-   "dep": "2027-04-23",
-   "price": 3690,
-   "ret": "2027-04-30",
+   "dep": "2027-02-14",
+   "price": 3516,
+   "ret": "2027-02-19",
    "seen": "2026-12-27"
   },
   "intl:SOF": {
@@ -449,8 +449,8 @@
  },
  "calib": {
   "intl:TAS": {
-   "n": 1,
-   "r": 1.345
+   "n": 2,
+   "r": 1.291
   }
  },
  "daily": {
@@ -4461,25 +4461,25 @@
     "from_in:MLE": {
      "airline": "6E",
      "city": "Male",
-     "days": 10,
+     "days": 8,
      "deal": null,
-     "dep": "2027-01-10",
+     "dep": "2027-02-24",
      "dest": "MLE",
      "dest_query": "MLE",
-     "est": 4551,
+     "est": 4275,
      "group": "from_in",
      "hol": [],
      "live": false,
      "origin": "DEL",
      "origin_query": "DEL",
      "pair": true,
-     "price": 4551,
-     "ret": "2027-01-20",
+     "price": 4275,
+     "ret": "2027-03-04",
      "saver": false,
      "stops": 2,
-     "t": "2026-12-27T04:39:42+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTEwagcIARIDREVMcgcIARIDTUxFQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTIwagcIARIDTUxFcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2026-12-27T16:24:13+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTI0agcIARIDREVMcgcIARIDTUxFQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAzLTA0agcIARIDTUxFcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "from_in:MOW": {
      "airline": "GF",
@@ -4810,25 +4810,25 @@
     "india:TRV": {
      "airline": "IX",
      "city": "Thiruvananthapuram",
-     "days": 10,
+     "days": 8,
      "deal": null,
-     "dep": "2027-02-11",
+     "dep": "2027-02-09",
      "dest": "TRV",
      "dest_query": "TRV",
-     "est": 3480,
+     "est": 3339,
      "group": "india",
      "hol": [],
      "live": false,
-     "origin": "SHJ",
-     "origin_query": "SHJ",
+     "origin": "AUH",
+     "origin_query": "AUH",
      "pair": true,
-     "price": 3480,
-     "ret": "2027-02-21",
+     "price": 3339,
+     "ret": "2027-02-17",
      "saver": false,
      "stops": 1,
-     "t": "2026-12-27T08:33:05+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTExagcIARIDU0hKcgcIARIDVFJWQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTIxagcIARIDVFJWcgcIARIDRFhCQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2026-12-27T16:24:13+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTA5agcIARIDQVVIcgcIARIDVFJWQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTE3agcIARIDVFJWcgcIARIDRFhCQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "intl:ALA": {
      "airline": "3L",
@@ -5579,7 +5579,7 @@
      "url2": null
     },
     "intl:TAS": {
-     "airline": "Air Arabia",
+     "airline": "Qatar Airways",
      "city": "Tashkent",
      "days": 5,
      "deal": null,
@@ -5593,11 +5593,11 @@
      "origin": "SHJ",
      "origin_query": "SHJ",
      "pair": false,
-     "price": 4371,
+     "price": 3790,
      "ret": "2027-02-01",
      "saver": false,
      "stops": 2,
-     "t": "2026-12-27T04:39:42+00:00",
+     "t": "2026-12-27T16:24:13+00:00",
      "url": "https://www.google.com/travel/flights?hl=en&gl=ae&curr=AED&tfs=CBwQAhonEgoyMDI3LTAxLTI3KAFqBwgBEgNTSEpyBwgBEgNUQVOIAR6QAfABGicSCjIwMjctMDItMDEoAWoHCAESA1RBU3IHCAESA1NISogBHpAB8AFAAUABQAJIAXABmAEB&tfu=EgIIAQ",
      "url2": null
     },
@@ -5699,7 +5699,8 @@
    "runs": [
     "2026-12-27T04:39:42+00:00",
     "2026-12-27T08:33:05+00:00",
-    "2026-12-27T12:26:57+00:00"
+    "2026-12-27T12:26:57+00:00",
+    "2026-12-27T16:24:13+00:00"
    ]
   }
  },
@@ -5863,10 +5864,10 @@
    ],
    [
     "2026-12-27",
-    4551,
+    4275,
     null,
-    "2027-01-10",
-    "2027-01-20"
+    "2027-02-24",
+    "2027-03-04"
    ]
   ],
   "from_in:MOW": [
@@ -6238,10 +6239,10 @@
    ],
    [
     "2026-12-27",
-    3480,
+    3339,
     null,
-    "2027-02-11",
-    "2027-02-21"
+    "2027-02-09",
+    "2027-02-17"
    ]
   ],
   "intl:AHB": [
@@ -7258,7 +7259,7 @@
    [
     "2026-12-27",
     3249,
-    4371,
+    3790,
     "2027-01-27",
     "2027-02-01"
    ]
@@ -7409,7 +7410,7 @@
  },
  "last_daily": "2026-12-27",
  "last_full": "2026-12-27",
- "last_run": "2026-12-27T12:27:01",
+ "last_run": "2026-12-27T16:24:15",
  "ow_method": {
   "date": "2026-12-24",
   "days": 51,
@@ -7749,6 +7750,19 @@
    "fares": 13514,
    "matched": 1356,
    "t": "2026-12-27T12:27:01+00:00"
+  },
+  {
+   "best": {
+    "from_in": 1971,
+    "india": 2985,
+    "intl": 1686,
+    "to_uae": 4848
+   },
+   "dests": 62,
+   "errors": 0,
+   "fares": 13559,
+   "matched": 1385,
+   "t": "2026-12-27T16:24:15+00:00"
   }
  ],
  "sales_fit": {
@@ -7765,11 +7779,21 @@
  "serp_cache": {
   "SHJ-TAS-2027-01-27-2027-02-01": {
    "result": {
-    "airlines": "Air Arabia",
-    "duration": 240,
-    "layover": "",
+    "airlines": "Qatar Airways",
+    "duration": 440,
+    "layover": "DOH 1h30",
     "level": "typical",
     "options": [
+     [
+      3790,
+      "Qatar Airways",
+      1,
+      "17:25",
+      "01:45",
+      440,
+      "SHJ",
+      "TAS"
+     ],
      [
       4371,
       "Air Arabia",
@@ -7779,30 +7803,22 @@
       240,
       "SHJ",
       "TAS"
-     ],
-     [
-      4430,
-      "Qatar Airways",
-      1,
-      "17:25",
-      "01:45",
-      440,
-      "SHJ",
-      "TAS"
      ]
     ],
-    "price": 4371,
-    "stops": 0,
+    "price": 3790,
+    "stops": 1,
     "url": "https://www.google.com/travel/flights?hl=en&gl=ae&curr=AED&tfs=CBwQAhonEgoyMDI3LTAxLTI3KAFqBwgBEgNTSEpyBwgBEgNUQVOIAR6QAfABGicSCjIwMjctMDItMDEoAWoHCAESA1RBU3IHCAESA1NISogBHpAB8AFAAUABQAJIAXABmAEB&tfu=EgIIAQ"
    },
-   "ts": 1798313368.1333513
+   "ts": 1798388649.4428368
   }
  },
  "serp_left": {
-  "at": "2026-12-27T12:26:57+00:00",
-  "left": 243,
+  "at": "2026-12-27T16:24:09+00:00",
+  "left": 242,
   "renew": "2027-01-26",
   "total": 250
  },
- "serp_used": {}
+ "serp_used": {
+  "2026-12-27": 1
+ }
 }
