@@ -1,6 +1,23 @@
 {
 "items": [
 {
+"id": "362c7bf79907",
+"al": "EY",
+"air": "Etihad",
+"codes": [
+"EY"
+],
+"t": "Etihad Airways Holds Business Sale with Up to 20% Off Economy Fares",
+"src": "TRAICY Global",
+"u": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9IVV9kN3dGMEF5bkU3cFdmb285NjZ4dG1HSUtZNDYyYjhncUNVU21KLUl3MmtNbFZuSWcyNnB3RXlMNzNVUklNc2M4WWV4MTRVRzBPUw?oc=5",
+"d": "2026-12-28",
+"home": true,
+"tries": 1,
+"tm": {
+"pct": 20
+}
+},
+{
 "id": "69edba75c777",
 "al": "J9",
 "air": "Jazeera Airways",
