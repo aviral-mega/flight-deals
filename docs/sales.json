@@ -18,6 +18,24 @@
 }
 },
 {
+"id": "69729768c99c",
+"al": "AK",
+"air": "AirAsia",
+"codes": [
+"AK",
+"D7",
+"FD",
+"XJ"
+],
+"t": "China Airlines unveils flash sale on AirAsia app",
+"src": "Manila Standard",
+"u": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQcmJxOV9Nc05VdzRwT0VObGgxRmJyZlY0WGRBR25NOFgtWU9VTDdKcEdaY0lvM3pNN3JLYVNzU190cWJucFRHaG9SV3Q5TlZ2RHpVaTB5QVhEc2NGWWd6RHVQb0x2bjNjcjRUY01oOVpNZU1OYXBERDliQzBfd3lpS0tQQzY0WlVFYS02VQ?oc=5",
+"d": "2026-12-28",
+"home": false,
+"tries": 1,
+"tm": {}
+},
+{
 "id": "69edba75c777",
 "al": "J9",
 "air": "Jazeera Airways",
