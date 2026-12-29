@@ -25,14 +25,14 @@
    "stops": 0
   },
   {
-   "dep": "2027-01-23",
+   "dep": "2027-01-10",
    "hit": false,
-   "place": "DEL\u2192Bangkok",
-   "price": 3360,
-   "ret": "2027-01-28",
+   "place": "Amman",
+   "price": 3150,
+   "ret": "2027-01-15",
    "stops": 0
   }
  ],
  "for": 3,
- "generated": "2026-12-29T12:36:44+00:00"
+ "generated": "2026-12-29T16:38:07+00:00"
 }

@@ -53,9 +53,9 @@
    "seen": "2026-12-29"
   },
   "from_in:BKK": {
-   "dep": "2027-02-26",
-   "price": 3339,
-   "ret": "2027-03-06",
+   "dep": "2027-01-21",
+   "price": 3306,
+   "ret": "2027-01-28",
    "seen": "2026-12-29"
   },
   "from_in:CMB": {
@@ -101,9 +101,9 @@
    "seen": "2026-12-29"
   },
   "from_in:MLE": {
-   "dep": "2027-02-24",
+   "dep": "2027-02-08",
    "price": 4275,
-   "ret": "2027-03-04",
+   "ret": "2027-02-15",
    "seen": "2026-12-29"
   },
   "from_in:MOW": {
@@ -155,9 +155,9 @@
    "seen": "2026-12-24"
   },
   "india:BLR": {
-   "dep": "2027-03-20",
-   "price": 3504,
-   "ret": "2027-03-27",
+   "dep": "2027-03-10",
+   "price": 3429,
+   "ret": "2027-03-17",
    "seen": "2026-12-29"
   },
   "india:BOM": {
@@ -197,8 +197,8 @@
    "seen": "2026-12-29"
   },
   "india:LKO": {
-   "dep": "2026-12-31",
-   "price": 5841,
+   "dep": "2027-01-02",
+   "price": 5862,
    "ret": "2027-01-09",
    "seen": "2026-12-29"
   },
@@ -227,9 +227,9 @@
    "seen": "2026-12-29"
   },
   "intl:AMM": {
-   "dep": "2027-01-13",
-   "price": 3240,
-   "ret": "2027-01-19",
+   "dep": "2027-01-05",
+   "price": 2964,
+   "ret": "2027-01-15",
    "seen": "2026-12-29"
   },
   "intl:ATH": {
@@ -287,26 +287,26 @@
    "seen": "2026-12-29"
   },
   "intl:DPS": {
-   "dep": "2027-02-14",
+   "dep": "2027-02-07",
    "price": 6081,
-   "ret": "2027-02-19",
+   "ret": "2027-02-15",
    "seen": "2026-12-29"
   },
   "intl:EVN": {
    "dep": "2026-12-31",
-   "price": 4263,
+   "price": 4254,
    "ret": "2027-01-10",
    "seen": "2026-12-29"
   },
   "intl:GYD": {
-   "dep": "2027-01-04",
-   "price": 4518,
-   "ret": "2027-01-14",
+   "dep": "2027-02-17",
+   "price": 4485,
+   "ret": "2027-02-22",
    "seen": "2026-12-29"
   },
   "intl:HKT": {
    "dep": "2027-02-28",
-   "price": 5454,
+   "price": 5445,
    "ret": "2027-03-05",
    "seen": "2026-12-29"
   },
@@ -326,6 +326,12 @@
    "dep": "2027-03-09",
    "price": 2490,
    "ret": "2027-03-16",
+   "seen": "2026-12-29"
+  },
+  "intl:KBV": {
+   "dep": "2026-12-30",
+   "price": 9144,
+   "ret": "2027-01-04",
    "seen": "2026-12-29"
   },
   "intl:KTM": {
@@ -443,9 +449,9 @@
    "seen": "2026-12-29"
   },
   "intl:TBS": {
-   "dep": "2027-02-18",
-   "price": 3756,
-   "ret": "2027-02-22",
+   "dep": "2027-01-15",
+   "price": 4209,
+   "ret": "2027-01-21",
    "seen": "2026-12-29"
   },
   "intl:VIE": {
@@ -481,8 +487,8 @@
  },
  "calib": {
   "india:TRV": {
-   "n": 2,
-   "r": 0.968
+   "n": 3,
+   "r": 0.974
   },
   "intl:TAS": {
    "n": 2,
@@ -7309,27 +7315,29 @@
      "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTA5agcIARIDQUxBcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "from_in:BKK": {
-     "airline": "6E",
+     "airline": "XJ",
      "city": "Bangkok",
-     "days": 8,
+     "days": 7,
      "deal": null,
-     "dep": "2027-02-26",
-     "dest": "BKK",
+     "dep": "2027-01-21",
+     "dest": "DMK",
      "dest_query": "BKK",
-     "est": 3339,
+     "est": 3306,
      "group": "from_in",
-     "hol": [],
+     "hol": [
+      "Republic Day"
+     ],
      "live": false,
      "origin": "DEL",
      "origin_query": "DEL",
      "pair": true,
-     "price": 3339,
-     "ret": "2027-03-06",
+     "price": 3306,
+     "ret": "2027-01-28",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-29T05:42:22+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTI2agcIARIDREVMcgcIARIDQktLQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAzLTA2agcIARIDRE1LcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2026-12-29T16:38:07+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTIxagcIARIDREVMcgcIARIDRE1LQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTI4agcIARIDRE1LcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "from_in:CMB": {
      "airline": "6E",
@@ -7913,27 +7921,27 @@
      "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA3agcIARIDQUxBcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "intl:AMM": {
-     "airline": "3L",
+     "airline": "RJ",
      "city": "Amman",
-     "days": 6,
+     "days": 10,
      "deal": null,
-     "dep": "2027-01-13",
+     "dep": "2027-01-05",
      "dest": "ADJ",
      "dest_query": "AMM",
-     "est": 3240,
+     "est": 2964,
      "group": "intl",
      "hol": [],
      "live": false,
-     "origin": "AUH",
-     "origin_query": "AUH",
-     "pair": false,
-     "price": 3240,
-     "ret": "2027-01-19",
+     "origin": "SHJ",
+     "origin_query": "SHJ",
+     "pair": true,
+     "price": 2964,
+     "ret": "2027-01-15",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-29T05:42:22+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTEzagcIARIDQVVIcgcIARIDQURKGh4SCjIwMjctMDEtMTlqBwgBEgNBREpyBwgBEgNBVUhAAUABQAJIAXABggELCP___________wGYAQE",
-     "url2": null
+     "t": "2026-12-29T16:38:07+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA1agcIARIDU0hKcgcIARIDQURKQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE1agcIARIDQURKcgcIARIDU0hKQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "intl:ATH": {
      "airline": "RJ",
@@ -8150,7 +8158,7 @@
      "dep": "2026-12-31",
      "dest": "EVN",
      "dest_query": "EVN",
-     "est": 4263,
+     "est": 4254,
      "group": "intl",
      "hol": [
       "New Year"
@@ -8159,11 +8167,11 @@
      "origin": "AUH",
      "origin_query": "AUH",
      "pair": true,
-     "price": 4263,
+     "price": 4254,
      "ret": "2027-01-10",
      "saver": false,
      "stops": 1,
-     "t": "2026-12-29T08:44:16+00:00",
+     "t": "2026-12-29T16:38:07+00:00",
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI2LTEyLTMxagcIARIDQVVIcgcIARIDRVZOQAFAAUACSAFwAYIBCwj___________8BmAEC",
      "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTEwagcIARIDRVZOcgcIARIDRFhCQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
@@ -8198,18 +8206,18 @@
      "dep": "2027-02-28",
      "dest": "HKT",
      "dest_query": "HKT",
-     "est": 5454,
+     "est": 5445,
      "group": "intl",
      "hol": [],
      "live": false,
      "origin": "DXB",
      "origin_query": "DXB",
      "pair": true,
-     "price": 5454,
+     "price": 5445,
      "ret": "2027-03-05",
      "saver": false,
      "stops": 2,
-     "t": "2026-12-29T12:36:44+00:00",
+     "t": "2026-12-29T16:38:07+00:00",
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTI4agcIARIDRFhCcgcIARIDSEtUQAFAAUACSAFwAYIBCwj___________8BmAEC",
      "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAzLTA1agcIARIDSEtUcgcIARIDRFhCQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
@@ -8284,6 +8292,31 @@
      "stops": 0,
      "t": "2026-12-29T12:36:44+00:00",
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAzLTA5agcIARIDQVVIcgcIARIDSkVEGh4SCjIwMjctMDMtMTZqBwgBEgNKRURyBwgBEgNBVUhAAUABQAJIAXABggELCP___________wGYAQE",
+     "url2": null
+    },
+    "intl:KBV": {
+     "airline": "EK",
+     "city": "Krabi",
+     "days": 5,
+     "deal": null,
+     "dep": "2026-12-30",
+     "dest": "KBV",
+     "dest_query": "KBV",
+     "est": 9144,
+     "group": "intl",
+     "hol": [
+      "New Year"
+     ],
+     "live": false,
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": false,
+     "price": 9144,
+     "ret": "2027-01-04",
+     "saver": false,
+     "stops": 0,
+     "t": "2026-12-29T16:38:07+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI2LTEyLTMwagcIARIDRFhCcgcIARIDS0JWGh4SCjIwMjctMDEtMDRqBwgBEgNLQlZyBwgBEgNEWEJAAUABQAJIAXABggELCP___________wGYAQE",
      "url2": null
     },
     "intl:KTM": {
@@ -8825,7 +8858,8 @@
    "runs": [
     "2026-12-29T05:42:22+00:00",
     "2026-12-29T08:44:16+00:00",
-    "2026-12-29T12:36:44+00:00"
+    "2026-12-29T12:36:44+00:00",
+    "2026-12-29T16:38:07+00:00"
    ]
   }
  },
@@ -8889,10 +8923,10 @@
    ],
    [
     "2026-12-29",
-    3339,
+    3306,
     null,
-    "2027-02-26",
-    "2027-03-06"
+    "2027-01-21",
+    "2027-01-28"
    ]
   ],
   "from_in:CMB": [
@@ -9740,7 +9774,7 @@
    [
     "2026-12-29",
     3232,
-    3225,
+    3296,
     "2027-02-09",
     "2027-02-17"
    ]
@@ -9850,10 +9884,10 @@
    ],
    [
     "2026-12-29",
-    3240,
+    2964,
     null,
-    "2027-01-13",
-    "2027-01-19"
+    "2027-01-05",
+    "2027-01-15"
    ]
   ],
   "intl:ATH": [
@@ -10257,7 +10291,7 @@
    ],
    [
     "2026-12-29",
-    4263,
+    4254,
     null,
     "2026-12-31",
     "2027-01-10"
@@ -10345,7 +10379,7 @@
    ],
    [
     "2026-12-29",
-    5454,
+    5445,
     null,
     "2027-02-28",
     "2027-03-05"
@@ -10467,6 +10501,15 @@
     null,
     "2027-03-09",
     "2027-03-16"
+   ]
+  ],
+  "intl:KBV": [
+   [
+    "2026-12-29",
+    9144,
+    null,
+    "2026-12-30",
+    "2027-01-04"
    ]
   ],
   "intl:KTM": [
@@ -11467,7 +11510,7 @@
  },
  "last_daily": "2026-12-29",
  "last_full": "2026-12-29",
- "last_run": "2026-12-29T12:36:46",
+ "last_run": "2026-12-29T16:38:09",
  "ow_method": {
   "date": "2026-12-24",
   "days": 51,
@@ -11950,6 +11993,19 @@
    "fares": 13061,
    "matched": 1330,
    "t": "2026-12-29T12:36:46+00:00"
+  },
+  {
+   "best": {
+    "from_in": 1896,
+    "india": 2985,
+    "intl": 1686,
+    "to_uae": 5190
+   },
+   "dests": 65,
+   "errors": 0,
+   "fares": 13019,
+   "matched": 1327,
+   "t": "2026-12-29T16:38:09+00:00"
   }
  ],
  "sales_fit": {
@@ -11971,22 +12027,24 @@
  "serp_cache": {
   "AUH-TRV-2027-02-09-2027-02-17-TRVDXB": {
    "result": {
-    "airlines": "Air India Express / Kuwait Airways",
+    "airlines": "Air Arabia / Kuwait Airways",
     "layover": "KWI 3h10",
-    "level": null,
-    "price": 3225,
+    "level": "typical",
+    "price": 3296,
     "stops": 1,
     "url": "https://www.google.com/travel/flights?hl=en&gl=ae&curr=AED&tfs=CBwQAhonEgoyMDI3LTAyLTA5KAFqBwgBEgNBVUhyBwgBEgNUUlaIAR6QAfABQAFAAUACSAFwAZgBAg&tfu=EgIIAQ",
     "url2": "https://www.google.com/travel/flights?hl=en&gl=ae&curr=AED&tfs=CBwQAhonEgoyMDI3LTAyLTE3KAFqBwgBEgNUUlZyBwgBEgNEWEKIAR6QAfABQAFAAUACSAFwAZgBAg&tfu=EgIIAQ"
    },
-   "ts": 1798475931.6059566
+   "ts": 1798562275.6777067
   }
  },
  "serp_left": {
-  "at": "2026-12-29T12:36:44+00:00",
-  "left": 238,
+  "at": "2026-12-29T16:37:55+00:00",
+  "left": 236,
   "renew": "2027-01-26",
   "total": 250
  },
- "serp_used": {}
+ "serp_used": {
+  "2026-12-29": 2
+ }
 }
