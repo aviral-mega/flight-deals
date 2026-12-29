@@ -1,9 +1,9 @@
 {
  "alerted": {
   "from_in:KTM": {
-   "date": "2026-12-26",
+   "date": "2026-12-29",
    "deal": false,
-   "price": 1983
+   "price": 1896
   },
   "from_in:SGN": {
    "date": "2026-12-26",
@@ -35,6 +35,14 @@
    "reason": "DEAL: promo drop, 32% cheaper than the last scan (AED 3,843) \u00b7 under your AED 2,200 alert price for 2 adults",
    "ret": "2027-02-13",
    "t": "2026-12-26T08:32:42+00:00"
+  },
+  {
+   "dep": "2027-01-08",
+   "key": "from_in:KTM",
+   "price": 1896,
+   "reason": "under your AED 2,200 alert price",
+   "ret": "2027-01-13",
+   "t": "2026-12-29T08:44:17+00:00"
   }
  ],
  "best": {
@@ -81,8 +89,8 @@
    "seen": "2026-12-29"
   },
   "from_in:KTM": {
-   "dep": "2027-01-06",
-   "price": 1950,
+   "dep": "2027-01-08",
+   "price": 1896,
    "ret": "2027-01-13",
    "seen": "2026-12-29"
   },
@@ -100,7 +108,7 @@
   },
   "from_in:MOW": {
    "dep": "2027-04-11",
-   "price": 6963,
+   "price": 6975,
    "ret": "2027-04-16",
    "seen": "2026-12-29"
   },
@@ -189,7 +197,7 @@
    "seen": "2026-12-29"
   },
   "india:LKO": {
-   "dep": "2026-12-30",
+   "dep": "2026-12-31",
    "price": 5841,
    "ret": "2027-01-09",
    "seen": "2026-12-29"
@@ -213,9 +221,9 @@
    "seen": "2026-12-26"
   },
   "intl:ALA": {
-   "dep": "2027-01-06",
-   "price": 5286,
-   "ret": "2027-01-16",
+   "dep": "2027-01-11",
+   "price": 5277,
+   "ret": "2027-01-18",
    "seen": "2026-12-29"
   },
   "intl:AMM": {
@@ -285,9 +293,9 @@
    "seen": "2026-12-29"
   },
   "intl:EVN": {
-   "dep": "2027-01-13",
-   "price": 4275,
-   "ret": "2027-01-19",
+   "dep": "2026-12-31",
+   "price": 4263,
+   "ret": "2027-01-10",
    "seen": "2026-12-29"
   },
   "intl:GYD": {
@@ -363,9 +371,9 @@
    "seen": "2026-12-29"
   },
   "intl:MLE": {
-   "dep": "2027-02-15",
-   "price": 5565,
-   "ret": "2027-02-25",
+   "dep": "2027-02-12",
+   "price": 5586,
+   "ret": "2027-02-19",
    "seen": "2026-12-29"
   },
   "intl:MNL": {
@@ -411,9 +419,9 @@
    "seen": "2026-12-29"
   },
   "intl:SIN": {
-   "dep": "2027-03-09",
-   "price": 5697,
-   "ret": "2027-03-18",
+   "dep": "2027-03-01",
+   "price": 5862,
+   "ret": "2027-03-06",
    "seen": "2026-12-29"
   },
   "intl:SLL": {
@@ -466,8 +474,8 @@
   },
   "to_uae:DEL>DXB": {
    "dep": "2027-01-10",
-   "price": 5013,
-   "ret": "2027-01-15",
+   "price": 5190,
+   "ret": "2027-01-16",
    "seen": "2026-12-29"
   }
  },
@@ -7418,24 +7426,24 @@
     "from_in:KTM": {
      "airline": "6E",
      "city": "Kathmandu",
-     "days": 7,
+     "days": 5,
      "deal": null,
-     "dep": "2027-01-06",
+     "dep": "2027-01-08",
      "dest": "KTM",
      "dest_query": "KTM",
-     "est": 1950,
+     "est": 1896,
      "group": "from_in",
      "hol": [],
      "live": false,
      "origin": "DEL",
      "origin_query": "DEL",
      "pair": true,
-     "price": 1950,
+     "price": 1896,
      "ret": "2027-01-13",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-29T05:42:22+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA2agcIARIDREVMcgcIARIDS1RNQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "t": "2026-12-29T08:44:16+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA4agcIARIDREVMcgcIARIDS1RNQAFAAUACSAFwAYIBCwj___________8BmAEC",
      "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTEzagcIARIDS1RNcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "from_in:KUL": {
@@ -7882,25 +7890,25 @@
     "intl:ALA": {
      "airline": "3L",
      "city": "Almaty",
-     "days": 10,
+     "days": 7,
      "deal": null,
-     "dep": "2027-01-06",
+     "dep": "2027-01-11",
      "dest": "ALA",
      "dest_query": "ALA",
-     "est": 5286,
+     "est": 5277,
      "group": "intl",
      "hol": [],
      "live": false,
      "origin": "AUH",
      "origin_query": "AUH",
      "pair": true,
-     "price": 5286,
-     "ret": "2027-01-16",
+     "price": 5277,
+     "ret": "2027-01-18",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-29T05:42:22+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA2agcIARIDQVVIcgcIARIDQUxBQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE2agcIARIDQUxBcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2026-12-29T08:44:16+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTExagcIARIDQVVIcgcIARIDQUxBQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE4agcIARIDQUxBcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "intl:AMM": {
      "airline": "3L",
@@ -8135,25 +8143,27 @@
     "intl:EVN": {
      "airline": "3L",
      "city": "Yerevan",
-     "days": 6,
+     "days": 10,
      "deal": null,
-     "dep": "2027-01-13",
+     "dep": "2026-12-31",
      "dest": "EVN",
      "dest_query": "EVN",
-     "est": 4275,
+     "est": 4263,
      "group": "intl",
-     "hol": [],
+     "hol": [
+      "New Year"
+     ],
      "live": false,
      "origin": "AUH",
      "origin_query": "AUH",
      "pair": true,
-     "price": 4275,
-     "ret": "2027-01-19",
+     "price": 4263,
+     "ret": "2027-01-10",
      "saver": false,
-     "stops": 0,
-     "t": "2026-12-29T05:42:22+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTEzagcIARIDQVVIcgcIARIDRVZOQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE5agcIARIDRVZOcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "stops": 1,
+     "t": "2026-12-29T08:44:16+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI2LTEyLTMxagcIARIDQVVIcgcIARIDRVZOQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTEwagcIARIDRVZOcgcIARIDRFhCQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "intl:GYD": {
      "airline": "VF",
@@ -8809,7 +8819,8 @@
     }
    },
    "runs": [
-    "2026-12-29T05:42:22+00:00"
+    "2026-12-29T05:42:22+00:00",
+    "2026-12-29T08:44:16+00:00"
    ]
   }
  },
@@ -9039,9 +9050,9 @@
    ],
    [
     "2026-12-29",
-    1950,
+    1896,
     null,
-    "2027-01-06",
+    "2027-01-08",
     "2027-01-13"
    ]
   ],
@@ -9790,10 +9801,10 @@
    ],
    [
     "2026-12-29",
-    5286,
+    5277,
     null,
-    "2027-01-06",
-    "2027-01-16"
+    "2027-01-11",
+    "2027-01-18"
    ]
   ],
   "intl:AMM": [
@@ -10241,10 +10252,10 @@
    ],
    [
     "2026-12-29",
-    4275,
+    4263,
     null,
-    "2027-01-13",
-    "2027-01-19"
+    "2026-12-31",
+    "2027-01-10"
    ]
   ],
   "intl:GYD": [
@@ -11451,7 +11462,7 @@
  },
  "last_daily": "2026-12-29",
  "last_full": "2026-12-29",
- "last_run": "2026-12-29T05:42:24",
+ "last_run": "2026-12-29T08:44:17",
  "ow_method": {
   "date": "2026-12-24",
   "days": 51,
@@ -11908,6 +11919,19 @@
    "fares": 13071,
    "matched": 1372,
    "t": "2026-12-29T05:42:24+00:00"
+  },
+  {
+   "best": {
+    "from_in": 1896,
+    "india": 2985,
+    "intl": 1686,
+    "to_uae": 5190
+   },
+   "dests": 66,
+   "errors": 0,
+   "fares": 13118,
+   "matched": 1351,
+   "t": "2026-12-29T08:44:17+00:00"
   }
  ],
  "sales_fit": {
@@ -11941,7 +11965,7 @@
   }
  },
  "serp_left": {
-  "at": "2026-12-29T05:42:22+00:00",
+  "at": "2026-12-29T08:44:16+00:00",
   "left": 238,
   "renew": "2027-01-26",
   "total": 250
