@@ -1,5 +1,10 @@
 {
  "alerted": {
+  "from_in:BKK": {
+   "date": "2026-12-29",
+   "deal": true,
+   "price": 2766
+  },
   "from_in:KTM": {
    "date": "2026-12-29",
    "deal": false,
@@ -43,19 +48,27 @@
    "reason": "under your AED 2,200 alert price",
    "ret": "2027-01-13",
    "t": "2026-12-29T08:44:17+00:00"
+  },
+  {
+   "dep": "2027-07-08",
+   "key": "from_in:BKK",
+   "price": 2766,
+   "reason": "DEAL: promo drop, 16% cheaper than the last scan (AED 3,306) \u00b7 under your AED 2,200 alert price for 2 adults",
+   "ret": "2027-07-18",
+   "t": "2026-12-29T19:42:08+00:00"
   }
  ],
  "best": {
   "from_in:ALA": {
-   "dep": "2027-02-01",
-   "price": 5067,
-   "ret": "2027-02-09",
+   "dep": "2027-01-26",
+   "price": 5055,
+   "ret": "2027-02-03",
    "seen": "2026-12-29"
   },
   "from_in:BKK": {
-   "dep": "2027-01-21",
-   "price": 3306,
-   "ret": "2027-01-28",
+   "dep": "2027-07-08",
+   "price": 2766,
+   "ret": "2027-07-18",
    "seen": "2026-12-29"
   },
   "from_in:CMB": {
@@ -89,8 +102,8 @@
    "seen": "2026-12-29"
   },
   "from_in:KTM": {
-   "dep": "2027-01-08",
-   "price": 1896,
+   "dep": "2027-01-06",
+   "price": 1950,
    "ret": "2027-01-13",
    "seen": "2026-12-29"
   },
@@ -185,9 +198,9 @@
    "seen": "2026-12-29"
   },
   "india:GOI": {
-   "dep": "2027-01-29",
-   "price": 3525,
-   "ret": "2027-02-07",
+   "dep": "2027-02-19",
+   "price": 3669,
+   "ret": "2027-02-28",
    "seen": "2026-12-29"
   },
   "india:HYD": {
@@ -210,7 +223,7 @@
   },
   "india:TRV": {
    "dep": "2027-02-09",
-   "price": 3232,
+   "price": 3252,
    "ret": "2027-02-17",
    "seen": "2026-12-29"
   },
@@ -287,14 +300,14 @@
    "seen": "2026-12-29"
   },
   "intl:DPS": {
-   "dep": "2027-02-07",
+   "dep": "2027-02-16",
    "price": 6081,
-   "ret": "2027-02-15",
+   "ret": "2027-02-26",
    "seen": "2026-12-29"
   },
   "intl:EVN": {
-   "dep": "2026-12-31",
-   "price": 4254,
+   "dep": "2027-01-04",
+   "price": 4263,
    "ret": "2027-01-10",
    "seen": "2026-12-29"
   },
@@ -7296,33 +7309,10 @@
      "city": "Almaty",
      "days": 8,
      "deal": null,
-     "dep": "2027-02-01",
+     "dep": "2027-01-26",
      "dest": "ALA",
      "dest_query": "ALA",
-     "est": 5067,
-     "group": "from_in",
-     "hol": [],
-     "live": false,
-     "origin": "DEL",
-     "origin_query": "DEL",
-     "pair": true,
-     "price": 5067,
-     "ret": "2027-02-09",
-     "saver": false,
-     "stops": 0,
-     "t": "2026-12-29T05:42:22+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTAxagcIARIDREVMcgcIARIDQUxBQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTA5agcIARIDQUxBcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
-    },
-    "from_in:BKK": {
-     "airline": "XJ",
-     "city": "Bangkok",
-     "days": 7,
-     "deal": null,
-     "dep": "2027-01-21",
-     "dest": "DMK",
-     "dest_query": "BKK",
-     "est": 3306,
+     "est": 5055,
      "group": "from_in",
      "hol": [
       "Republic Day"
@@ -7331,13 +7321,36 @@
      "origin": "DEL",
      "origin_query": "DEL",
      "pair": true,
-     "price": 3306,
-     "ret": "2027-01-28",
+     "price": 5055,
+     "ret": "2027-02-03",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-29T16:38:07+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTIxagcIARIDREVMcgcIARIDRE1LQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTI4agcIARIDRE1LcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2026-12-29T19:42:07+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTI2agcIARIDREVMcgcIARIDQUxBQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTAzagcIARIDQUxBcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
+    },
+    "from_in:BKK": {
+     "airline": "XJ",
+     "city": "Bangkok",
+     "days": 10,
+     "deal": "DEAL: promo drop, 16% cheaper than the last scan (AED 3,306)",
+     "dep": "2027-07-08",
+     "dest": "DMK",
+     "dest_query": "BKK",
+     "est": 2766,
+     "group": "from_in",
+     "hol": [],
+     "live": false,
+     "origin": "DEL",
+     "origin_query": "DEL",
+     "pair": true,
+     "price": 2766,
+     "ret": "2027-07-18",
+     "saver": false,
+     "stops": 0,
+     "t": "2026-12-29T19:42:07+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTA3LTA4agcIARIDREVMcgcIARIDRE1LQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTA3LTE4agcIARIDRE1LcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "from_in:CMB": {
      "airline": "6E",
@@ -8859,7 +8872,8 @@
     "2026-12-29T05:42:22+00:00",
     "2026-12-29T08:44:16+00:00",
     "2026-12-29T12:36:44+00:00",
-    "2026-12-29T16:38:07+00:00"
+    "2026-12-29T16:38:07+00:00",
+    "2026-12-29T19:42:07+00:00"
    ]
   }
  },
@@ -8893,10 +8907,10 @@
    ],
    [
     "2026-12-29",
-    5067,
+    5055,
     null,
-    "2027-02-01",
-    "2027-02-09"
+    "2027-01-26",
+    "2027-02-03"
    ]
   ],
   "from_in:BKK": [
@@ -8923,10 +8937,10 @@
    ],
    [
     "2026-12-29",
-    3306,
+    2766,
     null,
-    "2027-01-21",
-    "2027-01-28"
+    "2027-07-08",
+    "2027-07-18"
    ]
   ],
   "from_in:CMB": [
@@ -11510,7 +11524,7 @@
  },
  "last_daily": "2026-12-29",
  "last_full": "2026-12-29",
- "last_run": "2026-12-29T16:38:09",
+ "last_run": "2026-12-29T19:42:08",
  "ow_method": {
   "date": "2026-12-24",
   "days": 51,
@@ -12006,6 +12020,19 @@
    "fares": 13019,
    "matched": 1327,
    "t": "2026-12-29T16:38:09+00:00"
+  },
+  {
+   "best": {
+    "from_in": 1950,
+    "india": 2985,
+    "intl": 1686,
+    "to_uae": 5190
+   },
+   "dests": 64,
+   "errors": 0,
+   "fares": 12854,
+   "matched": 1294,
+   "t": "2026-12-29T19:42:08+00:00"
   }
  ],
  "sales_fit": {
@@ -12039,7 +12066,7 @@
   }
  },
  "serp_left": {
-  "at": "2026-12-29T16:37:55+00:00",
+  "at": "2026-12-29T19:42:07+00:00",
   "left": 236,
   "renew": "2027-01-26",
   "total": 250
