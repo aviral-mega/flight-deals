@@ -1,10 +1,10 @@
 {
  "deals": [
   {
-   "dep": "2027-01-16",
+   "dep": "2027-01-19",
    "hit": true,
    "place": "DEL\u2192Kathmandu",
-   "price": 1971,
+   "price": 1962,
    "ret": "2027-01-24",
    "stops": 0
   },
@@ -17,22 +17,22 @@
    "stops": 0
   },
   {
-   "dep": "2027-03-01",
+   "dep": "2027-02-11",
    "hit": false,
-   "place": "DEL\u2192Singapore",
-   "price": 3516,
-   "ret": "2027-03-11",
-   "stops": 0
+   "place": "Kochi",
+   "price": 3216,
+   "ret": "2027-02-18",
+   "stops": 1
   },
   {
-   "dep": "2027-04-14",
+   "dep": "2027-02-28",
    "hit": false,
-   "place": "DEL\u2192Colombo",
-   "price": 3525,
-   "ret": "2027-04-22",
-   "stops": 0
+   "place": "Bengaluru",
+   "price": 3306,
+   "ret": "2027-03-09",
+   "stops": 1
   }
  ],
  "for": 3,
- "generated": "2026-12-30T04:45:18+00:00"
+ "generated": "2026-12-30T08:44:21+00:00"
 }
