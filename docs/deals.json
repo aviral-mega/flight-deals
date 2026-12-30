@@ -1,11 +1,19 @@
 {
  "deals": [
   {
-   "dep": "2027-01-08",
+   "dep": "2027-01-11",
    "hit": true,
    "place": "DEL\u2192Kathmandu",
    "price": 1962,
    "ret": "2027-01-16",
+   "stops": 0
+  },
+  {
+   "dep": "2027-02-03",
+   "hit": false,
+   "place": "Muscat",
+   "price": 2082,
+   "ret": "2027-02-10",
    "stops": 0
   },
   {
@@ -17,22 +25,14 @@
    "stops": 0
   },
   {
-   "dep": "2027-02-19",
+   "dep": "2027-03-26",
    "hit": false,
-   "place": "Mumbai",
-   "price": 3216,
-   "ret": "2027-02-25",
-   "stops": 1
-  },
-  {
-   "dep": "2027-02-11",
-   "hit": false,
-   "place": "Kochi",
-   "price": 3216,
-   "ret": "2027-02-18",
+   "place": "Cairo",
+   "price": 3042,
+   "ret": "2027-04-03",
    "stops": 1
   }
  ],
  "for": 3,
- "generated": "2026-12-30T16:33:35+00:00"
+ "generated": "2026-12-30T19:42:04+00:00"
 }
