@@ -350,8 +350,8 @@ intl,DXB,VIE,Vienna,Austria,2027-01-27,Wed,2027-02-01,5,3846,,1282,1,1,RJ,hard,"
 intl,DXB,CMB,Colombo,Sri Lanka,2027-03-06,Sat,2027-03-13,7,3855,,1285,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 from_in,DEL,BKK,Bangkok,Thailand,2027-01-09,Sat,2027-01-16,7,3858,,1286,0,0,6E,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-16,Tue,2027-02-25,9,3867,,1289,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
-intl,AUH,SAW,Istanbul,Turkey,2027-01-15,Fri,2027-01-20,5,3867,,1289,0,1,PC,hard,Reported: e-visa only with a valid US / UK / Schengen / Irish visa or permit; otherwise a sticker visa from the UAE
 intl,DXB,SAW,Istanbul,Turkey,2027-02-27,Sat,2027-03-08,9,3867,,1289,0,1,VF,hard,Reported: e-visa only with a valid US / UK / Schengen / Irish visa or permit; otherwise a sticker visa from the UAE
+intl,AUH,SAW,Istanbul,Turkey,2027-01-15,Fri,2027-01-20,5,3867,,1289,0,1,PC,hard,Reported: e-visa only with a valid US / UK / Schengen / Irish visa or permit; otherwise a sticker visa from the UAE
 intl,DXB,CMB,Colombo,Sri Lanka,2027-02-22,Mon,2027-02-28,6,3879,,1293,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,CMB,Colombo,Sri Lanka,2027-04-10,Sat,2027-04-17,7,3879,,1293,1,1,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,AMM,Amman,Jordan,2027-03-15,Mon,2027-03-20,5,3879,,1293,1,1,KU,check,VoA / Jordan Pass; confirm eligibility
@@ -568,11 +568,11 @@ intl,AUH,GYD,Baku,Azerbaijan,2027-05-24,Mon,2027-05-31,7,4659,,1553,0,0,3L,voa,V
 intl,AUH,GYD,Baku,Azerbaijan,2027-01-03,Sun,2027-01-09,6,4659,,1553,0,0,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
 from_in,DEL,HAN,Hanoi,Vietnam,2027-01-02,Sat,2027-01-08,6,4671,,1557,1,0,K6,evisa,e-visa ~USD 25 pp (up to 90 days)
 from_in,DEL,CMB,Colombo,Sri Lanka,2027-02-22,Mon,2027-03-02,8,4671,,1557,0,0,6E,voa,ETA required (often free for Indians); check eta.gov.lk
-from_in,DEL,CMB,Colombo,Sri Lanka,2027-02-22,Mon,2027-03-04,10,4671,,1557,0,0,6E,voa,ETA required (often free for Indians); check eta.gov.lk
 india,DXB,BOM,Mumbai,India,2027-01-06,Wed,2027-01-15,9,4674,,1558,0,1,6E,home,Home country
 intl,DXB,ZNZ,Zanzibar,Tanzania,2027-01-18,Mon,2027-01-28,10,4683,,1561,0,0,FZ,evisa,e-visa ~USD 50 pp
 intl,DXB,LHR,London,United Kingdom,2027-04-04,Sun,2027-04-11,7,4683,,1561,1,1,KU,hard,"Standard Visitor visa: online form, fingerprints, bank statements; high fee"
 intl,SHJ,STN,London,United Kingdom,2027-07-01,Thu,2027-07-08,7,4683,,1561,1,1,PC,hard,"Standard Visitor visa: online form, fingerprints, bank statements; high fee"
+from_in,DEL,CMB,Colombo,Sri Lanka,2027-02-22,Mon,2027-03-04,10,4683,,1561,0,0,6E,voa,ETA required (often free for Indians); check eta.gov.lk
 india,SHJ,TRV,Thiruvananthapuram,India,2027-01-10,Sun,2027-01-18,8,4697,,1609,0,1,IX,home,Home country
 intl,AUH,NBO,Nairobi,Kenya,2027-02-15,Mon,2027-02-21,6,4716,,1572,1,1,GF,evisa,eTA ~USD 30 pp
 from_in,DEL,CMB,Colombo,Sri Lanka,2027-01-18,Mon,2027-01-28,10,4716,,1572,0,0,UL,voa,ETA required (often free for Indians); check eta.gov.lk
@@ -612,10 +612,10 @@ from_in,DEL,CMB,Colombo,Sri Lanka,2027-01-20,Wed,2027-01-26,6,4770,,1590,0,0,AI,
 intl,DXB,BKK,Bangkok,Thailand,2027-01-03,Sun,2027-01-10,7,4782,,1594,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 from_in,DEL,CMB,Colombo,Sri Lanka,2027-03-19,Fri,2027-03-25,6,4782,,1594,1,0,6E,voa,ETA required (often free for Indians); check eta.gov.lk
 from_in,DEL,CMB,Colombo,Sri Lanka,2027-02-23,Tue,2027-03-02,7,4782,,1594,1,0,6E,voa,ETA required (often free for Indians); check eta.gov.lk
-from_in,DEL,CMB,Colombo,Sri Lanka,2027-02-23,Tue,2027-03-04,9,4782,,1594,1,0,6E,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,DXB,BKK,Bangkok,Thailand,2027-04-23,Fri,2027-04-30,7,4791,,1597,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 intl,DXB,HKT,Phuket,Thailand,2027-02-11,Thu,2027-02-21,10,4794,,1598,1,1,IX,free,Visa-free 30 days; fill TDAC arrival card
 from_in,DEL,KUL,Kuala Lumpur,Malaysia,2027-01-02,Sat,2027-01-07,5,4794,,1598,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
+from_in,DEL,CMB,Colombo,Sri Lanka,2027-02-23,Tue,2027-03-04,9,4794,,1598,1,0,6E,voa,ETA required (often free for Indians); check eta.gov.lk
 intl,AUH,TBS,Tbilisi,Georgia,2027-01-08,Fri,2027-01-17,9,4803,,1601,0,0,3L,check,"Reported visa-free 90 days with a valid UAE residence permit + travel insurance (30,000 GEL cover); sources conflict, confirm first"
 intl,SHJ,MED,Medina,Saudi Arabia,2027-01-06,Wed,2027-01-15,9,4803,,1601,0,0,G9,evisa,Tourist e-visa for GCC residents; area around the Prophet's Mosque is for Muslims only
 from_in,DEL,CMB,Colombo,Sri Lanka,2027-01-05,Tue,2027-01-13,8,4803,,1601,0,0,UL,voa,ETA required (often free for Indians); check eta.gov.lk
@@ -689,7 +689,6 @@ from_in,DEL,ALA,Almaty,Kazakhstan,2027-04-10,Sat,2027-04-17,7,5058,,1686,0,0,KC,
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-04-07,Wed,2027-04-17,10,5058,,1686,0,0,KC,free,Visa-free up to 14 days per visit
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-04-09,Fri,2027-04-17,8,5058,,1686,0,0,KC,free,Visa-free up to 14 days per visit
 intl,DXB,MNL,Manila,Philippines,2027-03-05,Fri,2027-03-15,10,5067,,1689,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
-intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-12,Mon,2027-04-21,9,5067,,1689,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
 intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-03,Sat,2027-04-09,6,5067,,1689,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
 intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-15,Thu,2027-04-23,8,5067,,1689,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-02-07,Sun,2027-02-16,9,5067,,1689,0,0,KC,free,Visa-free up to 14 days per visit
@@ -699,8 +698,8 @@ intl,DXB,GYD,Baku,Azerbaijan,2027-01-10,Sun,2027-01-15,5,5079,,1693,0,0,FZ,voa,V
 intl,DXB,NBO,Nairobi,Kenya,2027-01-16,Sat,2027-01-26,10,5079,,1693,0,0,KQ,evisa,eTA ~USD 30 pp
 from_in,DEL,DPS,Bali,Indonesia,2027-04-13,Tue,2027-04-20,7,5079,,1693,0,0,6E,voa,e-VoA / VoA about IDR 500k per person
 intl,DXB,MNL,Manila,Philippines,2027-01-29,Fri,2027-02-08,10,5079,,1693,0,0,5J,check,Visa-free 14 days for Indians since 2025; confirm before booking
+intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-12,Mon,2027-04-21,9,5079,,1693,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
 intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-03,Sat,2027-04-11,8,5079,,1693,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
-intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-15,Thu,2027-04-21,6,5079,,1693,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-04-10,Sat,2027-04-18,8,5079,,1693,0,0,KC,free,Visa-free up to 14 days per visit
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-04-09,Fri,2027-04-18,9,5079,,1693,0,0,KC,free,Visa-free up to 14 days per visit
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-02-25,Thu,2027-03-02,5,5079,,1693,0,0,KC,free,Visa-free up to 14 days per visit
@@ -713,6 +712,7 @@ from_in,DEL,ALA,Almaty,Kazakhstan,2027-02-07,Sun,2027-02-12,5,5088,,1696,0,0,KC,
 intl,SHJ,VIE,Vienna,Austria,2027-02-01,Mon,2027-02-08,7,5091,,1697,1,1,PC,hard,"Schengen visa: appointment, bank statements, insurance, bookings; EUR 90 per adult, EUR 45 per child 6-11, plus centre fee"
 intl,DXB,FCO,Rome,Italy,2027-07-04,Sun,2027-07-11,7,5091,,1697,1,1,KU,hard,"Schengen visa: appointment, bank statements, insurance, bookings; EUR 90 per adult, EUR 45 per child 6-11, plus centre fee"
 intl,AUH,GYD,Baku,Azerbaijan,2027-03-15,Mon,2027-03-21,6,5091,,1697,0,0,3L,voa,VoA reported for UAE residents; ASAN e-visa ~USD 26 is the safe route
+intl,DXB,KUL,Kuala Lumpur,Malaysia,2027-04-15,Thu,2027-04-21,6,5091,,1697,0,0,OD,evisa,Visa-free entry ends 31 Dec 2026; from 1 Jan 2027 Indians need a visa from the MyVISA portal before travel
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-04-12,Mon,2027-04-22,10,5091,,1697,0,0,KC,free,Visa-free up to 14 days per visit
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-04-13,Tue,2027-04-22,9,5091,,1697,0,0,KC,free,Visa-free up to 14 days per visit
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-02-02,Tue,2027-02-09,7,5091,,1697,0,0,KC,free,Visa-free up to 14 days per visit
@@ -735,6 +735,7 @@ from_in,DEL,ALA,Almaty,Kazakhstan,2027-03-18,Thu,2027-03-25,7,5133,,1711,0,0,KC,
 intl,AUH,BKK,Bangkok,Thailand,2027-03-17,Wed,2027-03-27,10,5145,,1715,1,1,IX,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-03-08,Mon,2027-03-16,8,5145,,1715,0,0,KC,free,Visa-free up to 14 days per visit
 intl,DWC,TAS,Tashkent,Uzbekistan,2027-01-14,Thu,2027-01-22,8,5147,,1329,0,0,HH,evisa,e-visa ~USD 20 pp
+intl,DXB,BKK,Bangkok,Thailand,2027-01-07,Thu,2027-01-17,10,5157,,1719,1,1,AI,free,Visa-free 30 days (cut from 60 on 15 Sep 2026); fill TDAC arrival card
 from_in,DEL,ALA,Almaty,Kazakhstan,2027-03-16,Tue,2027-03-25,9,5157,,1719,0,0,KC,free,Visa-free up to 14 days per visit
 intl,DXB,CMB,Colombo,Sri Lanka,2027-03-03,Wed,2027-03-12,9,5187,,1729,1,0,KU,voa,ETA required (often free for Indians); check eta.gov.lk
 india,AUH,DEL,Delhi,India,2027-01-05,Tue,2027-01-12,7,5190,,1730,1,1,6E,home,Home country
