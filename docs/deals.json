@@ -25,14 +25,14 @@
    "stops": 1
   },
   {
-   "dep": "2027-02-19",
+   "dep": "2027-02-08",
    "hit": false,
-   "place": "Mumbai",
-   "price": 3216,
-   "ret": "2027-02-25",
-   "stops": 1
+   "place": "DEL\u2192Bangkok",
+   "price": 3096,
+   "ret": "2027-02-16",
+   "stops": 0
   }
  ],
  "for": 3,
- "generated": "2026-12-31T04:44:13+00:00"
+ "generated": "2026-12-31T08:43:58+00:00"
 }
