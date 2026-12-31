@@ -84,9 +84,9 @@
    "seen": "2026-12-31"
   },
   "from_in:HAN": {
-   "dep": "2027-02-20",
-   "price": 3261,
-   "ret": "2027-02-26",
+   "dep": "2027-02-05",
+   "price": 3405,
+   "ret": "2027-02-13",
    "seen": "2026-12-31"
   },
   "from_in:HKG": {
@@ -138,8 +138,8 @@
    "seen": "2026-12-31"
   },
   "from_in:SGN": {
-   "dep": "2027-02-04",
-   "price": 2598,
+   "dep": "2027-02-06",
+   "price": 2610,
    "ret": "2027-02-13",
    "seen": "2026-12-31"
   },
@@ -174,9 +174,9 @@
    "seen": "2026-12-31"
   },
   "india:BOM": {
-   "dep": "2027-01-29",
-   "price": 3162,
-   "ret": "2027-02-05",
+   "dep": "2027-02-12",
+   "price": 3207,
+   "ret": "2027-02-22",
    "seen": "2026-12-31"
   },
   "india:CCJ": {
@@ -186,9 +186,9 @@
    "seen": "2026-12-31"
   },
   "india:CNN": {
-   "dep": "2027-01-08",
-   "price": 4122,
-   "ret": "2027-01-13",
+   "dep": "2027-01-11",
+   "price": 3822,
+   "ret": "2027-01-18",
    "seen": "2026-12-31"
   },
   "india:COK": {
@@ -420,9 +420,9 @@
    "seen": "2026-12-31"
   },
   "intl:NBO": {
-   "dep": "2027-02-01",
-   "price": 4605,
-   "ret": "2027-02-10",
+   "dep": "2027-06-14",
+   "price": 4626,
+   "ret": "2027-06-19",
    "seen": "2026-12-31"
   },
   "intl:NQZ": {
@@ -10781,25 +10781,25 @@
     "india:CNN": {
      "airline": "6E",
      "city": "Kannur",
-     "days": 5,
+     "days": 7,
      "deal": "DEAL: promo drop, 21% cheaper than the last scan (AED 5,190)",
-     "dep": "2027-01-08",
+     "dep": "2027-01-11",
      "dest": "CNN",
      "dest_query": "CNN",
-     "est": 4122,
+     "est": 3822,
      "group": "india",
      "hol": [],
      "live": false,
      "origin": "DXB",
      "origin_query": "DXB",
-     "pair": true,
-     "price": 4122,
-     "ret": "2027-01-13",
+     "pair": false,
+     "price": 3822,
+     "ret": "2027-01-18",
      "saver": false,
      "stops": 0,
-     "t": "2026-12-31T12:34:54+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA4agcIARIDRFhCcgcIARIDQ05OQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTEzagcIARIDQ05OcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2026-12-31T19:34:27+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTExagcIARIDRFhCcgcIARIDQ05OGh4SCjIwMjctMDEtMThqBwgBEgNDTk5yBwgBEgNEWEJAAUABQAJIAXABggELCP___________wGYAQE",
+     "url2": null
     },
     "india:COK": {
      "airline": "6E",
@@ -11877,7 +11877,8 @@
     "2026-12-31T04:44:13+00:00",
     "2026-12-31T08:43:58+00:00",
     "2026-12-31T12:34:54+00:00",
-    "2026-12-31T16:37:35+00:00"
+    "2026-12-31T16:37:35+00:00",
+    "2026-12-31T19:34:27+00:00"
    ]
   }
  },
@@ -12744,10 +12745,10 @@
    ],
    [
     "2026-12-31",
-    4122,
+    3822,
     null,
-    "2027-01-08",
-    "2027-01-13"
+    "2027-01-11",
+    "2027-01-18"
    ]
   ],
   "india:COK": [
@@ -15426,7 +15427,7 @@
  },
  "last_daily": "2026-12-31",
  "last_full": "2026-12-31",
- "last_run": "2026-12-31T16:37:36",
+ "last_run": "2026-12-31T19:34:28",
  "ow_method": {
   "date": "2026-12-24",
   "days": 51,
@@ -16065,6 +16066,19 @@
    "fares": 11231,
    "matched": 1014,
    "t": "2026-12-31T16:37:36+00:00"
+  },
+  {
+   "best": {
+    "from_in": 1950,
+    "india": 3207,
+    "intl": 1686,
+    "to_uae": 4341
+   },
+   "dests": 64,
+   "errors": 0,
+   "fares": 11081,
+   "matched": 1004,
+   "t": "2026-12-31T19:34:28+00:00"
   }
  ],
  "sales_fit": {
@@ -16119,7 +16133,7 @@
   }
  },
  "serp_left": {
-  "at": "2026-12-31T16:37:35+00:00",
+  "at": "2026-12-31T19:34:27+00:00",
   "left": 232,
   "renew": "2027-01-26",
   "total": 250
