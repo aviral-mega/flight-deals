@@ -4,7 +4,7 @@
    "dep": "2027-01-22",
    "hit": true,
    "place": "DEL\u2192Kathmandu",
-   "price": 1971,
+   "price": 2081,
    "ret": "2027-01-30",
    "stops": 0
   },
@@ -12,27 +12,27 @@
    "dep": "2027-03-27",
    "hit": false,
    "place": "Cairo",
-   "price": 2709,
+   "price": 2861,
    "ret": "2027-04-03",
    "stops": 1
+  },
+  {
+   "dep": "2027-01-04",
+   "hit": false,
+   "place": "DEL\u2192Kuala Lumpur",
+   "price": 3095,
+   "ret": "2027-01-13",
+   "stops": 0
   },
   {
    "dep": "2027-02-07",
    "hit": false,
    "place": "DEL\u2192Bangkok",
-   "price": 2976,
+   "price": 3143,
    "ret": "2027-02-16",
    "stops": 0
-  },
-  {
-   "dep": "2027-03-16",
-   "hit": false,
-   "place": "Colombo",
-   "price": 3537,
-   "ret": "2027-03-25",
-   "stops": 1
   }
  ],
  "for": 3,
- "generated": "2027-01-01T08:42:53+00:00"
+ "generated": "2027-01-01T12:32:37+00:00"
 }

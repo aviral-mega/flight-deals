@@ -10,6 +10,11 @@
    "deal": false,
    "price": 1896
   },
+  "from_in:KUL": {
+   "date": "2027-01-01",
+   "deal": true,
+   "price": 3095
+  },
   "from_in:SGN": {
    "date": "2026-12-26",
    "deal": true,
@@ -56,36 +61,44 @@
    "reason": "DEAL: promo drop, 16% cheaper than the last scan (AED 3,306) \u00b7 under your AED 2,200 alert price for 2 adults",
    "ret": "2027-07-18",
    "t": "2026-12-29T19:42:08+00:00"
+  },
+  {
+   "dep": "2027-01-04",
+   "key": "from_in:KUL",
+   "price": 3095,
+   "reason": "DEAL: 17% below the 30-day average (AED 3,729) \u00b7 under your AED 2,200 alert price for 2 adults",
+   "ret": "2027-01-13",
+   "t": "2027-01-01T12:32:38+00:00"
   }
  ],
  "best": {
   "from_in:ALA": {
    "dep": "2027-01-31",
-   "price": 4881,
+   "price": 5154,
    "ret": "2027-02-06",
    "seen": "2027-01-01"
   },
   "from_in:BKK": {
    "dep": "2027-07-08",
-   "price": 2766,
+   "price": 2921,
    "ret": "2027-07-18",
    "seen": "2027-01-01"
   },
   "from_in:CMB": {
    "dep": "2027-04-14",
-   "price": 3525,
+   "price": 3722,
    "ret": "2027-04-22",
    "seen": "2027-01-01"
   },
   "from_in:DPS": {
    "dep": "2027-03-08",
-   "price": 5025,
+   "price": 5306,
    "ret": "2027-03-13",
    "seen": "2027-01-01"
   },
   "from_in:HAN": {
    "dep": "2027-02-02",
-   "price": 3009,
+   "price": 3178,
    "ret": "2027-02-06",
    "seen": "2027-01-01"
   },
@@ -97,31 +110,31 @@
   },
   "from_in:HKT": {
    "dep": "2027-02-04",
-   "price": 3447,
+   "price": 3640,
    "ret": "2027-02-13",
    "seen": "2027-01-01"
   },
   "from_in:KBV": {
    "dep": "2027-02-13",
-   "price": 4605,
+   "price": 4863,
    "ret": "2027-02-18",
    "seen": "2027-01-01"
   },
   "from_in:KTM": {
    "dep": "2027-01-13",
-   "price": 1950,
+   "price": 2059,
    "ret": "2027-01-23",
    "seen": "2027-01-01"
   },
   "from_in:KUL": {
-   "dep": "2027-03-13",
-   "price": 4143,
-   "ret": "2027-03-20",
+   "dep": "2027-01-04",
+   "price": 3095,
+   "ret": "2027-01-13",
    "seen": "2027-01-01"
   },
   "from_in:MLE": {
    "dep": "2027-02-24",
-   "price": 4296,
+   "price": 4537,
    "ret": "2027-03-01",
    "seen": "2027-01-01"
   },
@@ -139,31 +152,31 @@
   },
   "from_in:PQC": {
    "dep": "2027-03-11",
-   "price": 3615,
+   "price": 3817,
    "ret": "2027-03-18",
    "seen": "2027-01-01"
   },
   "from_in:SGN": {
    "dep": "2027-03-08",
-   "price": 3282,
+   "price": 3466,
    "ret": "2027-03-13",
    "seen": "2027-01-01"
   },
   "from_in:SIN": {
    "dep": "2027-03-01",
-   "price": 3438,
+   "price": 3631,
    "ret": "2027-03-06",
    "seen": "2027-01-01"
   },
   "from_in:TBS": {
    "dep": "2027-02-01",
-   "price": 6237,
+   "price": 6586,
    "ret": "2027-02-09",
    "seen": "2027-01-01"
   },
   "india:AMD": {
    "dep": "2027-01-12",
-   "price": 4881,
+   "price": 5154,
    "ret": "2027-01-17",
    "seen": "2027-01-01"
   },
@@ -175,61 +188,61 @@
   },
   "india:BLR": {
    "dep": "2027-02-28",
-   "price": 3306,
+   "price": 3491,
    "ret": "2027-03-09",
    "seen": "2027-01-01"
   },
   "india:BOM": {
    "dep": "2027-02-12",
-   "price": 3207,
+   "price": 3387,
    "ret": "2027-02-22",
    "seen": "2027-01-01"
   },
   "india:CCJ": {
    "dep": "2027-01-07",
-   "price": 4860,
+   "price": 5132,
    "ret": "2027-01-14",
    "seen": "2027-01-01"
   },
   "india:CNN": {
    "dep": "2027-01-11",
-   "price": 3822,
+   "price": 4036,
    "ret": "2027-01-18",
    "seen": "2027-01-01"
   },
   "india:COK": {
    "dep": "2027-02-11",
-   "price": 3216,
+   "price": 3396,
    "ret": "2027-02-18",
    "seen": "2027-01-01"
   },
   "india:DEL": {
    "dep": "2027-04-11",
-   "price": 3603,
+   "price": 3805,
    "ret": "2027-04-17",
    "seen": "2027-01-01"
   },
   "india:GOI": {
    "dep": "2027-02-19",
-   "price": 3669,
+   "price": 3874,
    "ret": "2027-02-28",
    "seen": "2027-01-01"
   },
   "india:HYD": {
    "dep": "2027-02-13",
-   "price": 3240,
+   "price": 3421,
    "ret": "2027-02-18",
    "seen": "2027-01-01"
   },
   "india:LKO": {
    "dep": "2027-01-02",
-   "price": 5862,
+   "price": 6190,
    "ret": "2027-01-09",
    "seen": "2027-01-01"
   },
   "india:MAA": {
    "dep": "2027-01-23",
-   "price": 3249,
+   "price": 3431,
    "ret": "2027-01-31",
    "seen": "2027-01-01"
   },
@@ -247,31 +260,31 @@
   },
   "intl:ALA": {
    "dep": "2027-01-18",
-   "price": 5289,
+   "price": 5585,
    "ret": "2027-01-26",
    "seen": "2027-01-01"
   },
   "intl:AMM": {
    "dep": "2027-01-05",
-   "price": 2964,
+   "price": 3130,
    "ret": "2027-01-15",
    "seen": "2027-01-01"
   },
   "intl:ATH": {
    "dep": "2027-03-16",
-   "price": 4848,
+   "price": 5119,
    "ret": "2027-03-23",
    "seen": "2027-01-01"
   },
   "intl:BAH": {
    "dep": "2027-03-13",
-   "price": 2304,
+   "price": 2433,
    "ret": "2027-03-23",
    "seen": "2027-01-01"
   },
   "intl:BKK": {
    "dep": "2027-03-12",
-   "price": 4152,
+   "price": 4385,
    "ret": "2027-03-18",
    "seen": "2027-01-01"
   },
@@ -289,13 +302,13 @@
   },
   "intl:CAI": {
    "dep": "2027-03-27",
-   "price": 2709,
+   "price": 2861,
    "ret": "2027-04-03",
    "seen": "2027-01-01"
   },
   "intl:CMB": {
    "dep": "2027-02-22",
-   "price": 3372,
+   "price": 3561,
    "ret": "2027-03-04",
    "seen": "2027-01-01"
   },
@@ -307,25 +320,25 @@
   },
   "intl:DOH": {
    "dep": "2027-01-07",
-   "price": 3987,
+   "price": 4210,
    "ret": "2027-01-15",
    "seen": "2027-01-01"
   },
   "intl:DPS": {
    "dep": "2027-02-16",
-   "price": 6081,
+   "price": 6422,
    "ret": "2027-02-26",
    "seen": "2027-01-01"
   },
   "intl:EVN": {
-   "dep": "2027-02-01",
-   "price": 4296,
-   "ret": "2027-02-09",
+   "dep": "2027-02-16",
+   "price": 4537,
+   "ret": "2027-02-22",
    "seen": "2027-01-01"
   },
   "intl:GYD": {
    "dep": "2027-01-11",
-   "price": 4518,
+   "price": 4771,
    "ret": "2027-01-21",
    "seen": "2027-01-01"
   },
@@ -337,19 +350,19 @@
   },
   "intl:HRG": {
    "dep": "2027-03-05",
-   "price": 7284,
+   "price": 7692,
    "ret": "2027-03-13",
    "seen": "2027-01-01"
   },
   "intl:IST": {
    "dep": "2027-04-28",
-   "price": 2556,
+   "price": 2699,
    "ret": "2027-05-06",
    "seen": "2027-01-01"
   },
   "intl:JED": {
    "dep": "2027-03-09",
-   "price": 2490,
+   "price": 2629,
    "ret": "2027-03-16",
    "seen": "2027-01-01"
   },
@@ -361,103 +374,103 @@
   },
   "intl:KTM": {
    "dep": "2027-02-03",
-   "price": 4869,
+   "price": 5142,
    "ret": "2027-02-12",
    "seen": "2027-01-01"
   },
   "intl:KUL": {
    "dep": "2027-04-05",
-   "price": 4869,
+   "price": 5142,
    "ret": "2027-04-11",
    "seen": "2027-01-01"
   },
   "intl:KWI": {
    "dep": "2027-01-05",
-   "price": 1686,
+   "price": 1780,
    "ret": "2027-01-10",
    "seen": "2027-01-01"
   },
   "intl:LON": {
    "dep": "2027-01-26",
-   "price": 5037,
+   "price": 5319,
    "ret": "2027-02-04",
    "seen": "2027-01-01"
   },
   "intl:MCT": {
    "dep": "2027-02-03",
-   "price": 2082,
+   "price": 2199,
    "ret": "2027-02-10",
    "seen": "2027-01-01"
   },
   "intl:MED": {
    "dep": "2027-02-16",
-   "price": 2577,
+   "price": 2721,
    "ret": "2027-02-26",
    "seen": "2027-01-01"
   },
   "intl:MIL": {
    "dep": "2027-02-25",
-   "price": 4230,
+   "price": 4467,
    "ret": "2027-03-03",
    "seen": "2027-01-01"
   },
   "intl:MLE": {
    "dep": "2027-02-10",
-   "price": 5742,
+   "price": 6064,
    "ret": "2027-02-16",
    "seen": "2027-01-01"
   },
   "intl:MNL": {
    "dep": "2027-03-05",
-   "price": 5067,
+   "price": 5351,
    "ret": "2027-03-15",
    "seen": "2027-01-01"
   },
   "intl:MOW": {
    "dep": "2027-04-19",
-   "price": 5673,
+   "price": 5991,
    "ret": "2027-04-25",
    "seen": "2027-01-01"
   },
   "intl:MRU": {
-   "dep": "2027-06-09",
-   "price": 9981,
-   "ret": "2027-06-17",
+   "dep": "2027-05-14",
+   "price": 10226,
+   "ret": "2027-05-20",
    "seen": "2027-01-01"
   },
   "intl:NBO": {
    "dep": "2027-06-14",
-   "price": 4626,
+   "price": 4885,
    "ret": "2027-06-19",
    "seen": "2027-01-01"
   },
   "intl:NQZ": {
    "dep": "2027-01-06",
-   "price": 6369,
+   "price": 6726,
    "ret": "2027-01-13",
    "seen": "2027-01-01"
   },
   "intl:ROM": {
-   "dep": "2027-07-04",
-   "price": 5091,
-   "ret": "2027-07-11",
+   "dep": "2027-02-04",
+   "price": 4153,
+   "ret": "2027-02-11",
    "seen": "2027-01-01"
   },
   "intl:SEZ": {
    "dep": "2027-01-14",
-   "price": 5652,
+   "price": 5969,
    "ret": "2027-01-20",
    "seen": "2027-01-01"
   },
   "intl:SIN": {
    "dep": "2027-01-09",
-   "price": 6024,
+   "price": 6361,
    "ret": "2027-01-19",
    "seen": "2027-01-01"
   },
   "intl:SLL": {
    "dep": "2027-01-11",
-   "price": 3492,
+   "price": 3688,
    "ret": "2027-01-17",
    "seen": "2027-01-01"
   },
@@ -475,19 +488,19 @@
   },
   "intl:TBS": {
    "dep": "2027-01-15",
-   "price": 4209,
+   "price": 4445,
    "ret": "2027-01-21",
    "seen": "2027-01-01"
   },
   "intl:VIE": {
    "dep": "2027-01-14",
-   "price": 4692,
+   "price": 4955,
    "ret": "2027-01-21",
    "seen": "2027-01-01"
   },
   "intl:ZNZ": {
    "dep": "2027-01-18",
-   "price": 4683,
+   "price": 4945,
    "ret": "2027-01-28",
    "seen": "2027-01-01"
   },
@@ -12082,25 +12095,25 @@
     "from_in:KUL": {
      "airline": "OD",
      "city": "Kuala Lumpur",
-     "days": 7,
-     "deal": null,
-     "dep": "2027-03-13",
+     "days": 9,
+     "deal": "DEAL: 17% below the 30-day average (AED 3,729)",
+     "dep": "2027-01-04",
      "dest": "KUL",
      "dest_query": "KUL",
-     "est": 4143,
+     "est": 3095,
      "group": "from_in",
      "hol": [],
      "live": false,
      "origin": "DEL",
      "origin_query": "DEL",
-     "pair": true,
-     "price": 4143,
-     "ret": "2027-03-20",
+     "pair": false,
+     "price": 3095,
+     "ret": "2027-01-13",
      "saver": false,
      "stops": 0,
-     "t": "2027-01-01T04:48:48+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAzLTEzagcIARIDREVMcgcIARIDS1VMQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAzLTIwagcIARIDS1VMcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2027-01-01T12:32:36+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA0agcIARIDREVMcgcIARIDS1VMGh4SCjIwMjctMDEtMTNqBwgBEgNLVUxyBwgBEgNERUxAAUABQAJIAXABggELCP___________wGYAQE",
+     "url2": null
     },
     "from_in:MLE": {
      "airline": "6E",
@@ -13123,27 +13136,27 @@
      "url2": null
     },
     "intl:ROM": {
-     "airline": "KU",
+     "airline": "PC",
      "city": "Rome",
      "days": 7,
-     "deal": null,
-     "dep": "2027-07-04",
+     "deal": "DEAL: 19% below the 30-day average (AED 5,116)",
+     "dep": "2027-02-04",
      "dest": "FCO",
      "dest_query": "ROM",
-     "est": 5091,
+     "est": 4153,
      "group": "intl",
      "hol": [],
      "live": false,
-     "origin": "DXB",
-     "origin_query": "DXB",
-     "pair": false,
-     "price": 5091,
-     "ret": "2027-07-11",
+     "origin": "AUH",
+     "origin_query": "AUH",
+     "pair": true,
+     "price": 4153,
+     "ret": "2027-02-11",
      "saver": false,
      "stops": 2,
-     "t": "2027-01-01T04:48:48+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTA3LTA0agcIARIDRFhCcgcIARIDRkNPGh4SCjIwMjctMDctMTFqBwgBEgNGQ09yBwgBEgNEWEJAAUABQAJIAXABggELCP___________wGYAQE",
-     "url2": null
+     "t": "2027-01-01T12:32:36+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTA0agcIARIDQVVIcgcIARIDRkNPQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTExagcIARIDRkNPcgcIARIDRFhCQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "intl:SEZ": {
      "airline": "6E",
@@ -13357,7 +13370,8 @@
    },
    "runs": [
     "2027-01-01T04:48:48+00:00",
-    "2027-01-01T08:42:53+00:00"
+    "2027-01-01T08:42:53+00:00",
+    "2027-01-01T12:32:36+00:00"
    ]
   }
  },
@@ -13794,10 +13808,10 @@
    ],
    [
     "2027-01-01",
-    4143,
+    3095,
     null,
-    "2027-03-13",
-    "2027-03-20"
+    "2027-01-04",
+    "2027-01-13"
    ]
   ],
   "from_in:MLE": [
@@ -16730,10 +16744,10 @@
    ],
    [
     "2027-01-01",
-    5091,
+    4153,
     null,
-    "2027-07-04",
-    "2027-07-11"
+    "2027-02-04",
+    "2027-02-11"
    ]
   ],
   "intl:SEZ": [
@@ -17349,7 +17363,7 @@
  },
  "last_daily": "2027-01-01",
  "last_full": "2027-01-01",
- "last_run": "2027-01-01T08:42:54",
+ "last_run": "2027-01-01T12:32:38",
  "ow_method": {
   "date": "2027-01-01",
   "days": 29,
@@ -18027,6 +18041,18 @@
    "fares": 10721,
    "matched": 918,
    "t": "2027-01-01T08:42:54+00:00"
+  },
+  {
+   "best": {
+    "from_in": 2059,
+    "india": 3387,
+    "intl": 1780
+   },
+   "dests": 61,
+   "errors": 0,
+   "fares": 10665,
+   "matched": 877,
+   "t": "2027-01-01T12:32:38+00:00"
   }
  ],
  "sales_fit": {
@@ -18035,17 +18061,17 @@
    "our": [
     [
      "DEL\u2192Kathmandu",
-     2016,
+     2129,
      "2027-01-08"
     ],
     [
      "DEL\u2192Bangkok",
-     3315,
+     3501,
      "2027-06-05"
     ],
     [
      "DEL\u2192Phuket",
-     3714,
+     3922,
      "2027-02-18"
     ]
    ]
@@ -18151,7 +18177,7 @@
   }
  },
  "serp_left": {
-  "at": "2027-01-01T08:42:44+00:00",
+  "at": "2027-01-01T12:32:36+00:00",
   "left": 229,
   "renew": "2027-01-26",
   "total": 250
