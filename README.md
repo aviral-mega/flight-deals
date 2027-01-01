@@ -337,3 +337,5 @@ Another phone can be allowed to change alerts and the list: Gold page, "Let anot
 Search dates: go and come back, exact or ± 3 days (`--dates 2027-01-15_2027-01-21_3`), or one way (`2027-01-15_ow_3`, any date `any_ow_0`); one Google search covers all UAE airports. The automatic Google checks only use trips that start in the UAE.
 
 The search button asks where to look: Aviasales (free) and Google Flights (uses the monthly searches; `--google no` leaves it out). The app shows these two as One Saver and One Live. Skyscanner, the third tick, opens its own site with the trip filled in.
+
+Gold history: **Purchased** on a booked article asks for the date, rate and what was paid (on top of the advance) and moves it from `items` to `hist` in `docs/gold/settings.json`; old bills can be added there too. This file is public: no names of people, phone or bill numbers.
