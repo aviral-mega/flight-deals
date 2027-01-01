@@ -84,9 +84,9 @@
    "seen": "2027-01-01"
   },
   "from_in:HAN": {
-   "dep": "2027-02-05",
-   "price": 3405,
-   "ret": "2027-02-13",
+   "dep": "2027-02-02",
+   "price": 3009,
+   "ret": "2027-02-06",
    "seen": "2027-01-01"
   },
   "from_in:HKG": {
@@ -99,6 +99,12 @@
    "dep": "2027-02-04",
    "price": 3447,
    "ret": "2027-02-13",
+   "seen": "2027-01-01"
+  },
+  "from_in:KBV": {
+   "dep": "2027-02-13",
+   "price": 4605,
+   "ret": "2027-02-18",
    "seen": "2027-01-01"
   },
   "from_in:KTM": {
@@ -138,9 +144,9 @@
    "seen": "2027-01-01"
   },
   "from_in:SGN": {
-   "dep": "2027-02-06",
-   "price": 2610,
-   "ret": "2027-02-13",
+   "dep": "2027-03-08",
+   "price": 3282,
+   "ret": "2027-03-13",
    "seen": "2027-01-01"
   },
   "from_in:SIN": {
@@ -229,8 +235,8 @@
   },
   "india:TRV": {
    "dep": "2027-02-21",
-   "price": 3330,
-   "ret": "2027-03-02",
+   "price": 3711,
+   "ret": "2027-03-01",
    "seen": "2027-01-01"
   },
   "intl:AHB": {
@@ -283,7 +289,7 @@
   },
   "intl:CAI": {
    "dep": "2027-03-27",
-   "price": 2700,
+   "price": 2709,
    "ret": "2027-04-03",
    "seen": "2027-01-01"
   },
@@ -320,7 +326,7 @@
   "intl:GYD": {
    "dep": "2027-01-11",
    "price": 4518,
-   "ret": "2027-01-18",
+   "ret": "2027-01-21",
    "seen": "2027-01-01"
   },
   "intl:HKT": {
@@ -508,6 +514,10 @@
   "india:TRV": {
    "n": 6,
    "r": 0.971
+  },
+  "intl:CMB": {
+   "n": 1,
+   "r": 1.056
   },
   "intl:TAS": {
    "n": 2,
@@ -11980,25 +11990,25 @@
     "from_in:HAN": {
      "airline": "6E",
      "city": "Hanoi",
-     "days": 8,
+     "days": 4,
      "deal": null,
-     "dep": "2027-02-05",
+     "dep": "2027-02-02",
      "dest": "HAN",
      "dest_query": "HAN",
-     "est": 3405,
+     "est": 3009,
      "group": "from_in",
      "hol": [],
      "live": false,
      "origin": "DEL",
      "origin_query": "DEL",
-     "pair": true,
-     "price": 3405,
-     "ret": "2027-02-13",
-     "saver": false,
+     "pair": false,
+     "price": 3009,
+     "ret": "2027-02-06",
+     "saver": true,
      "stops": 0,
-     "t": "2027-01-01T04:48:48+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTA1agcIARIDREVMcgcIARIDSEFOQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTEzagcIARIDSEFOcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "t": "2027-01-01T08:42:53+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTAyagcIARIDREVMcgcIARIDSEFOGh4SCjIwMjctMDItMDZqBwgBEgNIQU5yBwgBEgNERUxAAUABQAJIAXABggELCP___________wGYAQE",
+     "url2": null
     },
     "from_in:HKT": {
      "airline": "6E",
@@ -12022,6 +12032,29 @@
      "t": "2027-01-01T04:48:48+00:00",
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTA0agcIARIDREVMcgcIARIDSEtUGh4SCjIwMjctMDItMTNqBwgBEgNIS1RyBwgBEgNERUxAAUABQAJIAXABggELCP___________wGYAQE",
      "url2": null
+    },
+    "from_in:KBV": {
+     "airline": "XJ",
+     "city": "Krabi",
+     "days": 5,
+     "deal": null,
+     "dep": "2027-02-13",
+     "dest": "KBV",
+     "dest_query": "KBV",
+     "est": 4605,
+     "group": "from_in",
+     "hol": [],
+     "live": false,
+     "origin": "DEL",
+     "origin_query": "DEL",
+     "pair": true,
+     "price": 4605,
+     "ret": "2027-02-18",
+     "saver": false,
+     "stops": 2,
+     "t": "2027-01-01T08:42:53+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTEzagcIARIDREVMcgcIARIDS0JWQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTE4agcIARIDS0JWcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "from_in:KTM": {
      "airline": "6E",
@@ -13323,7 +13356,8 @@
     }
    },
    "runs": [
-    "2027-01-01T04:48:48+00:00"
+    "2027-01-01T04:48:48+00:00",
+    "2027-01-01T08:42:53+00:00"
    ]
   }
  },
@@ -13582,10 +13616,10 @@
    ],
    [
     "2027-01-01",
-    3405,
+    3009,
     null,
-    "2027-02-05",
-    "2027-02-13"
+    "2027-02-02",
+    "2027-02-06"
    ]
   ],
   "from_in:HKG": [
@@ -13653,6 +13687,15 @@
     null,
     "2027-02-04",
     "2027-02-13"
+   ]
+  ],
+  "from_in:KBV": [
+   [
+    "2027-01-01",
+    4605,
+    null,
+    "2027-02-13",
+    "2027-02-18"
    ]
   ],
   "from_in:KTM": [
@@ -15268,7 +15311,7 @@
    [
     "2027-01-01",
     3372,
-    null,
+    3560,
     "2027-02-22",
     "2027-03-04"
    ]
@@ -17306,7 +17349,7 @@
  },
  "last_daily": "2027-01-01",
  "last_full": "2027-01-01",
- "last_run": "2027-01-01T04:48:50",
+ "last_run": "2027-01-01T08:42:54",
  "ow_method": {
   "date": "2027-01-01",
   "days": 29,
@@ -17971,6 +18014,19 @@
    "fares": 10762,
    "matched": 956,
    "t": "2027-01-01T04:48:50+00:00"
+  },
+  {
+   "best": {
+    "from_in": 1950,
+    "india": 3207,
+    "intl": 1686,
+    "to_uae": 4341
+   },
+   "dests": 63,
+   "errors": 0,
+   "fares": 10721,
+   "matched": 918,
+   "t": "2027-01-01T08:42:54+00:00"
   }
  ],
  "sales_fit": {
@@ -17983,14 +18039,14 @@
      "2027-01-08"
     ],
     [
+     "DEL\u2192Bangkok",
+     3315,
+     "2027-06-05"
+    ],
+    [
      "DEL\u2192Phuket",
      3714,
      "2027-02-18"
-    ],
-    [
-     "Goa",
-     3801,
-     "2027-03-10"
     ]
    ]
   },
@@ -18007,6 +18063,80 @@
  },
  "sellers": 4,
  "serp_cache": {
+  "DXB-CMB-2027-02-22-2027-03-04": {
+   "result": {
+    "airlines": "Kuwait Airways",
+    "duration": 655,
+    "layover": "KWI 3h40",
+    "level": "low",
+    "options": [
+     [
+      3560,
+      "Kuwait Airways",
+      1,
+      "18:55",
+      "07:20",
+      655,
+      "DXB",
+      "CMB"
+     ],
+     [
+      4820,
+      "SriLankan",
+      0,
+      "23:10",
+      "05:00",
+      260,
+      "DXB",
+      "CMB"
+     ],
+     [
+      5220,
+      "Qatar Airways",
+      1,
+      "18:20",
+      "02:45",
+      415,
+      "DXB",
+      "CMB"
+     ],
+     [
+      5470,
+      "Emirates",
+      0,
+      "16:05",
+      "21:55",
+      260,
+      "DXB",
+      "CMB"
+     ],
+     [
+      5625,
+      "flydubai",
+      0,
+      "02:15",
+      "08:15",
+      270,
+      "DXB",
+      "CMB"
+     ],
+     [
+      5625,
+      "flydubai",
+      0,
+      "10:20",
+      "16:20",
+      270,
+      "DXB",
+      "CMB"
+     ]
+    ],
+    "price": 3560,
+    "stops": 1,
+    "url": "https://www.google.com/travel/flights?hl=en&gl=ae&curr=AED&tfs=CBwQAhonEgoyMDI3LTAyLTIyKAFqBwgBEgNEWEJyBwgBEgNDTUKIAR6QAfABGicSCjIwMjctMDMtMDQoAWoHCAESA0NNQnIHCAESA0RYQogBHpAB8AFAAUABQAJIAXABmAEB&tfu=EgIIAQ"
+   },
+   "ts": 1798792964.2917347
+  },
   "SHJ-TRV-2027-02-21-2027-03-02-TRVDXB": {
    "result": {
     "airlines": "IndiGo / Kuwait Airways",
@@ -18021,12 +18151,12 @@
   }
  },
  "serp_left": {
-  "at": "2027-01-01T04:48:32+00:00",
-  "left": 230,
+  "at": "2027-01-01T08:42:44+00:00",
+  "left": 229,
   "renew": "2027-01-26",
   "total": 250
  },
  "serp_used": {
-  "2027-01-01": 2
+  "2027-01-01": 3
  }
 }
