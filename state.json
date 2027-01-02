@@ -121,7 +121,7 @@
    "seen": "2027-01-02"
   },
   "from_in:KTM": {
-   "dep": "2027-01-13",
+   "dep": "2027-01-18",
    "price": 2059,
    "ret": "2027-01-23",
    "seen": "2027-01-02"
@@ -146,7 +146,7 @@
   },
   "from_in:MRU": {
    "dep": "2027-01-07",
-   "price": 9691,
+   "price": 9681,
    "ret": "2027-01-16",
    "seen": "2027-01-02"
   },
@@ -199,9 +199,9 @@
    "seen": "2027-01-02"
   },
   "india:CCJ": {
-   "dep": "2027-02-02",
-   "price": 3387,
-   "ret": "2027-02-10",
+   "dep": "2027-01-07",
+   "price": 5132,
+   "ret": "2027-01-14",
    "seen": "2027-01-02"
   },
   "india:CNN": {
@@ -229,9 +229,9 @@
    "seen": "2027-01-02"
   },
   "india:HYD": {
-   "dep": "2027-02-13",
-   "price": 3421,
-   "ret": "2027-02-18",
+   "dep": "2027-01-05",
+   "price": 4910,
+   "ret": "2027-01-11",
    "seen": "2027-01-02"
   },
   "india:LKO": {
@@ -242,8 +242,8 @@
   },
   "india:MAA": {
    "dep": "2027-01-23",
-   "price": 3431,
-   "ret": "2027-01-31",
+   "price": 3162,
+   "ret": "2027-02-02",
    "seen": "2027-01-02"
   },
   "india:TRV": {
@@ -331,8 +331,8 @@
    "seen": "2027-01-02"
   },
   "intl:EVN": {
-   "dep": "2027-02-16",
-   "price": 4537,
+   "dep": "2027-02-14",
+   "price": 4559,
    "ret": "2027-02-22",
    "seen": "2027-01-02"
   },
@@ -340,6 +340,12 @@
    "dep": "2027-01-11",
    "price": 4771,
    "ret": "2027-01-21",
+   "seen": "2027-01-02"
+  },
+  "intl:HKG": {
+   "dep": "2027-04-01",
+   "price": 7549,
+   "ret": "2027-04-08",
    "seen": "2027-01-02"
   },
   "intl:HKT": {
@@ -355,9 +361,9 @@
    "seen": "2027-01-01"
   },
   "intl:IST": {
-   "dep": "2027-04-28",
-   "price": 2699,
-   "ret": "2027-05-06",
+   "dep": "2027-08-26",
+   "price": 2991,
+   "ret": "2027-09-03",
    "seen": "2027-01-02"
   },
   "intl:JED": {
@@ -373,9 +379,9 @@
    "seen": "2026-12-29"
   },
   "intl:KTM": {
-   "dep": "2027-02-10",
-   "price": 5189,
-   "ret": "2027-02-16",
+   "dep": "2027-01-17",
+   "price": 5202,
+   "ret": "2027-01-27",
    "seen": "2027-01-02"
   },
   "intl:KUL": {
@@ -13643,18 +13649,18 @@
      "dep": "2027-01-07",
      "dest": "MRU",
      "dest_query": "MRU",
-     "est": 9691,
+     "est": 9681,
      "group": "from_in",
      "hol": [],
      "live": false,
      "origin": "DEL",
      "origin_query": "DEL",
      "pair": true,
-     "price": 9691,
+     "price": 9681,
      "ret": "2027-01-16",
      "saver": false,
      "stops": 1,
-     "t": "2027-01-02T04:52:53+00:00",
+     "t": "2027-01-02T16:23:35+00:00",
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA3agcIARIDREVMcgcIARIDTVJVQAFAAUACSAFwAYIBCwj___________8BmAEC",
      "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE2agcIARIDTVJVcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
@@ -13987,25 +13993,25 @@
     "india:MAA": {
      "airline": "6E",
      "city": "Chennai",
-     "days": 8,
+     "days": 10,
      "deal": null,
      "dep": "2027-01-23",
      "dest": "MAA",
      "dest_query": "MAA",
-     "est": 3431,
+     "est": 3162,
      "group": "india",
      "hol": [],
      "live": false,
      "origin": "AUH",
      "origin_query": "AUH",
      "pair": true,
-     "price": 3431,
-     "ret": "2027-01-31",
+     "price": 3162,
+     "ret": "2027-02-02",
      "saver": false,
-     "stops": 1,
-     "t": "2027-01-02T04:52:53+00:00",
+     "stops": 0,
+     "t": "2027-01-02T16:23:35+00:00",
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTIzagcIARIDQVVIcgcIARIDTUFBQAFAAUACSAFwAYIBCwj___________8BmAEC",
-     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTMxagcIARIDTUFBcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTAyagcIARIDTUFBcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "india:TRV": {
      "airline": "6E",
@@ -14305,6 +14311,29 @@
      "t": "2027-01-02T04:52:53+00:00",
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTExagcIARIDQVVIcgcIARIDR1lEQAFAAUACSAFwAYIBCwj___________8BmAEC",
      "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTIxagcIARIDR1lEcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC"
+    },
+    "intl:HKG": {
+     "airline": "6E",
+     "city": "Hong Kong",
+     "days": 7,
+     "deal": null,
+     "dep": "2027-04-01",
+     "dest": "HKG",
+     "dest_query": "HKG",
+     "est": 7549,
+     "group": "intl",
+     "hol": [],
+     "live": false,
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": false,
+     "price": 7549,
+     "ret": "2027-04-08",
+     "saver": false,
+     "stops": 2,
+     "t": "2027-01-02T16:23:35+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTA0LTAxagcIARIDRFhCcgcIARIDSEtHGh4SCjIwMjctMDQtMDhqBwgBEgNIS0dyBwgBEgNEWEJAAUABQAJIAXABggELCP___________wGYAQE",
+     "url2": null
     },
     "intl:IST": {
      "airline": "XQ",
@@ -14868,7 +14897,8 @@
    "runs": [
     "2027-01-02T04:52:53+00:00",
     "2027-01-02T08:35:49+00:00",
-    "2027-01-02T12:25:44+00:00"
+    "2027-01-02T12:25:44+00:00",
+    "2027-01-02T16:23:35+00:00"
    ]
   }
  },
@@ -15500,7 +15530,7 @@
    ],
    [
     "2027-01-02",
-    9691,
+    9681,
     null,
     "2027-01-07",
     "2027-01-16"
@@ -16442,10 +16472,10 @@
    ],
    [
     "2027-01-02",
-    3431,
+    3162,
     null,
     "2027-01-23",
-    "2027-01-31"
+    "2027-02-02"
    ]
   ],
   "india:TRV": [
@@ -17409,6 +17439,15 @@
     null,
     "2027-01-11",
     "2027-01-21"
+   ]
+  ],
+  "intl:HKG": [
+   [
+    "2027-01-02",
+    7549,
+    null,
+    "2027-04-01",
+    "2027-04-08"
    ]
   ],
   "intl:HKT": [
@@ -19308,7 +19347,7 @@
  },
  "last_daily": "2027-01-02",
  "last_full": "2027-01-02",
- "last_run": "2027-01-02T12:25:46",
+ "last_run": "2027-01-02T16:23:36",
  "ow_method": {
   "date": "2027-01-01",
   "days": 29,
@@ -20059,6 +20098,18 @@
    "fares": 10435,
    "matched": 807,
    "t": "2027-01-02T12:25:46+00:00"
+  },
+  {
+   "best": {
+    "from_in": 2059,
+    "india": 3162,
+    "intl": 2199
+   },
+   "dests": 62,
+   "errors": 0,
+   "fares": 10259,
+   "matched": 779,
+   "t": "2027-01-02T16:23:36+00:00"
   }
  ],
  "sales_fit": {
@@ -20071,14 +20122,14 @@
      "2027-01-11"
     ],
     [
-     "Kozhikode",
-     3387,
-     "2027-02-02"
-    ],
-    [
      "DEL\u2192Bangkok",
      3501,
      "2027-06-05"
+    ],
+    [
+     "DEL\u2192Phuket",
+     3618,
+     "2027-02-04"
     ]
    ]
   },
@@ -20171,7 +20222,7 @@
   }
  },
  "serp_left": {
-  "at": "2027-01-02T12:25:44+00:00",
+  "at": "2027-01-02T16:23:35+00:00",
   "left": 228,
   "renew": "2027-01-26",
   "total": 250
