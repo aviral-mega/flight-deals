@@ -17,22 +17,22 @@
    "stops": 0
   },
   {
+   "dep": "2027-02-16",
+   "hit": false,
+   "place": "Muscat",
+   "price": 2408,
+   "ret": "2027-02-24",
+   "stops": 0
+  },
+  {
    "dep": "2027-03-27",
    "hit": false,
    "place": "Cairo",
    "price": 2861,
    "ret": "2027-04-03",
    "stops": 1
-  },
-  {
-   "dep": "2027-01-04",
-   "hit": false,
-   "place": "DEL\u2192Kuala Lumpur",
-   "price": 3095,
-   "ret": "2027-01-13",
-   "stops": 0
   }
  ],
  "for": 3,
- "generated": "2027-01-02T08:35:49+00:00"
+ "generated": "2027-01-02T12:25:44+00:00"
 }

@@ -116,7 +116,7 @@
   },
   "from_in:KBV": {
    "dep": "2027-02-13",
-   "price": 4955,
+   "price": 4876,
    "ret": "2027-02-18",
    "seen": "2027-01-02"
   },
@@ -181,10 +181,10 @@
    "seen": "2027-01-02"
   },
   "india:ATQ": {
-   "dep": "2026-12-25",
-   "price": 6666,
-   "ret": "2027-01-03",
-   "seen": "2026-12-24"
+   "dep": "2027-01-11",
+   "price": 5911,
+   "ret": "2027-01-17",
+   "seen": "2027-01-02"
   },
   "india:BLR": {
    "dep": "2027-02-28",
@@ -199,9 +199,9 @@
    "seen": "2027-01-02"
   },
   "india:CCJ": {
-   "dep": "2027-01-07",
-   "price": 5132,
-   "ret": "2027-01-14",
+   "dep": "2027-02-02",
+   "price": 3387,
+   "ret": "2027-02-10",
    "seen": "2027-01-02"
   },
   "india:CNN": {
@@ -415,9 +415,9 @@
    "seen": "2027-01-02"
   },
   "intl:MLE": {
-   "dep": "2027-02-10",
-   "price": 6064,
-   "ret": "2027-02-16",
+   "dep": "2027-02-01",
+   "price": 6735,
+   "ret": "2027-02-08",
    "seen": "2027-01-02"
   },
   "intl:MNL": {
@@ -511,10 +511,10 @@
    "seen": "2027-01-01"
   },
   "to_uae:DEL>AUH": {
-   "dep": "2027-01-07",
-   "price": 4938,
-   "ret": "2027-01-16",
-   "seen": "2026-12-28"
+   "dep": "2027-01-06",
+   "price": 6225,
+   "ret": "2027-01-12",
+   "seen": "2027-01-02"
   },
   "to_uae:DEL>DXB": {
    "dep": "2027-01-18",
@@ -13551,18 +13551,18 @@
      "dep": "2027-02-13",
      "dest": "KBV",
      "dest_query": "KBV",
-     "est": 4955,
+     "est": 4876,
      "group": "from_in",
      "hol": [],
      "live": false,
      "origin": "DEL",
      "origin_query": "DEL",
      "pair": true,
-     "price": 4955,
+     "price": 4876,
      "ret": "2027-02-18",
      "saver": false,
      "stops": 2,
-     "t": "2027-01-02T04:52:53+00:00",
+     "t": "2027-01-02T12:25:44+00:00",
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTEzagcIARIDREVMcgcIARIDS0JWQAFAAUACSAFwAYIBCwj___________8BmAEC",
      "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTE4agcIARIDS0JWcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
@@ -13775,6 +13775,29 @@
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTEyagcIARIDRFhCcgcIARIDQU1EQAFAAUACSAFwAYIBCwj___________8BmAEC",
      "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE3agcIARIDQU1EcgcIARIDRFhCQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
+    "india:ATQ": {
+     "airline": "6E",
+     "city": "Amritsar",
+     "days": 6,
+     "deal": null,
+     "dep": "2027-01-11",
+     "dest": "ATQ",
+     "dest_query": "ATQ",
+     "est": 5911,
+     "group": "india",
+     "hol": [],
+     "live": false,
+     "origin": "DXB",
+     "origin_query": "DXB",
+     "pair": true,
+     "price": 5911,
+     "ret": "2027-01-17",
+     "saver": false,
+     "stops": 1,
+     "t": "2027-01-02T12:25:44+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTExagcIARIDRFhCcgcIARIDQVRRQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE3agcIARIDQVRRcgcIARIDU0hKQAFAAUACSAFwAYIBCwj___________8BmAEC"
+    },
     "india:BLR": {
      "airline": "IX",
      "city": "Bengaluru",
@@ -13826,25 +13849,25 @@
     "india:CCJ": {
      "airline": "6E",
      "city": "Kozhikode",
-     "days": 7,
-     "deal": null,
-     "dep": "2027-01-07",
+     "days": 8,
+     "deal": "DEAL: promo drop, 34% cheaper than the last scan (AED 5,132)",
+     "dep": "2027-02-02",
      "dest": "CCJ",
      "dest_query": "CCJ",
-     "est": 5132,
+     "est": 3387,
      "group": "india",
      "hol": [],
      "live": false,
-     "origin": "DXB",
-     "origin_query": "DXB",
-     "pair": false,
-     "price": 5132,
-     "ret": "2027-01-14",
+     "origin": "AUH",
+     "origin_query": "AUH",
+     "pair": true,
+     "price": 3387,
+     "ret": "2027-02-10",
      "saver": false,
-     "stops": 0,
-     "t": "2027-01-02T04:52:53+00:00",
-     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA3agcIARIDRFhCcgcIARIDQ0NKGh4SCjIwMjctMDEtMTRqBwgBEgNDQ0pyBwgBEgNEWEJAAUABQAJIAXABggELCP___________wGYAQE",
-     "url2": null
+     "stops": 1,
+     "t": "2027-01-02T12:25:44+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTAyagcIARIDQVVIcgcIARIDQ0NKQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAyLTEwagcIARIDQ0NKcgcIARIDU0hKQAFAAUACSAFwAYIBCwj___________8BmAEC"
     },
     "india:CNN": {
      "airline": "6E",
@@ -14817,11 +14840,35 @@
      "t": "2027-01-02T04:52:53+00:00",
      "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTE4agcIARIDRFhCcgcIARIDWk5aGh4SCjIwMjctMDEtMjhqBwgBEgNaTlpyBwgBEgNEWEJAAUABQAJIAXABggELCP___________wGYAQE",
      "url2": null
+    },
+    "to_uae:DEL>AUH": {
+     "airline": "6E",
+     "city": "Abu Dhabi",
+     "days": 6,
+     "deal": null,
+     "dep": "2027-01-06",
+     "dest": "AUH",
+     "dest_query": "AUH",
+     "est": 6225,
+     "group": "to_uae",
+     "hol": [],
+     "live": false,
+     "origin": "DEL",
+     "origin_query": "DEL",
+     "pair": true,
+     "price": 6225,
+     "ret": "2027-01-12",
+     "saver": false,
+     "stops": 1,
+     "t": "2027-01-02T12:25:44+00:00",
+     "url": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTA2agcIARIDREVMcgcIARIDQVVIQAFAAUACSAFwAYIBCwj___________8BmAEC",
+     "url2": "https://www.google.com/travel/flights/search?hl=en&gl=ae&curr=AED&tfs=CBwQAhoeEgoyMDI3LTAxLTEyagcIARIDRFhCcgcIARIDREVMQAFAAUACSAFwAYIBCwj___________8BmAEC"
     }
    },
    "runs": [
     "2027-01-02T04:52:53+00:00",
-    "2027-01-02T08:35:49+00:00"
+    "2027-01-02T08:35:49+00:00",
+    "2027-01-02T12:25:44+00:00"
    ]
   }
  },
@@ -15205,7 +15252,7 @@
    ],
    [
     "2027-01-02",
-    4955,
+    4876,
     null,
     "2027-02-13",
     "2027-02-18"
@@ -15756,6 +15803,13 @@
     null,
     "2026-12-25",
     "2027-01-03"
+   ],
+   [
+    "2027-01-02",
+    5911,
+    null,
+    "2027-01-11",
+    "2027-01-17"
    ]
   ],
   "india:BLR": [
@@ -15926,10 +15980,10 @@
    ],
    [
     "2027-01-02",
-    5132,
+    3387,
     null,
-    "2027-01-07",
-    "2027-01-14"
+    "2027-02-02",
+    "2027-02-10"
    ]
   ],
   "india:CNN": [
@@ -19191,6 +19245,13 @@
     null,
     "2027-01-06",
     "2027-01-16"
+   ],
+   [
+    "2027-01-02",
+    6225,
+    null,
+    "2027-01-06",
+    "2027-01-12"
    ]
   ],
   "to_uae:DEL>DXB": [
@@ -19247,7 +19308,7 @@
  },
  "last_daily": "2027-01-02",
  "last_full": "2027-01-02",
- "last_run": "2027-01-02T08:35:52",
+ "last_run": "2027-01-02T12:25:46",
  "ow_method": {
   "date": "2027-01-01",
   "days": 29,
@@ -19985,6 +20046,19 @@
    "fares": 10456,
    "matched": 809,
    "t": "2027-01-02T08:35:52+00:00"
+  },
+  {
+   "best": {
+    "from_in": 2059,
+    "india": 3387,
+    "intl": 2199,
+    "to_uae": 6225
+   },
+   "dests": 63,
+   "errors": 0,
+   "fares": 10435,
+   "matched": 807,
+   "t": "2027-01-02T12:25:46+00:00"
   }
  ],
  "sales_fit": {
@@ -19997,14 +20071,14 @@
      "2027-01-11"
     ],
     [
+     "Kozhikode",
+     3387,
+     "2027-02-02"
+    ],
+    [
      "DEL\u2192Bangkok",
      3501,
      "2027-06-05"
-    ],
-    [
-     "DEL\u2192Phuket",
-     3618,
-     "2027-02-04"
     ]
    ]
   },
@@ -20097,7 +20171,7 @@
   }
  },
  "serp_left": {
-  "at": "2027-01-02T08:35:49+00:00",
+  "at": "2027-01-02T12:25:44+00:00",
   "left": 228,
   "renew": "2027-01-26",
   "total": 250
