@@ -1,6 +1,23 @@
 {
 "items": [
 {
+"id": "c6406ea16e71",
+"al": "SQ",
+"air": "Singapore Airlines",
+"codes": [
+"SQ"
+],
+"t": "Singapore Airlines Launches New Year Sale With Return Flights From $188 to 36 Destinations Till 24 Jan 2027",
+"src": "MoneyDigest",
+"u": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQamIwWTdjTHB2TkUtc2p2MmVKVGtPYUx2cVMtbUJ6ZGZtV01kYXZVcDhMUTVTdUN2YnRyUUFZdTRUckk5OWIyUDg4REtrTUdfOEFldG1SSWVlRURQRXlNR2xwVGRJT3BuSC10MVkxU3NCVTRTVVRsbkl1eEpfMDFWeFliNDFDWWxGMG1Ubi01OHFTd2cxb1BjZ3VJbE9JSWlzSE9ETGJPX3NhWk1vOUZ6WmVSTkZvbkxGdnhVcElVeDFWNFQ5UkJNYlAyaGVvdVk?oc=5",
+"d": "2027-01-02",
+"home": false,
+"tries": 1,
+"tm": {
+"till": "2027-01-24"
+}
+},
+{
 "id": "0bb88f2b5b79",
 "al": "6E",
 "air": "IndiGo",
